@@ -52,6 +52,10 @@ Var TxtTip
 
 ; WM_SETTEXT / WM_SETFONT تأتي من WinMessages.nsh (nsDialogs يستدعيها)
 
+; كل واجهتنا تخصّ المثبّت فقط — electron-builder يبني ملف الإزالة في تمريرة
+; منفصلة بدون سكربتات الصفحات (وقسم الإزالة يتولاه هو بالكامل).
+!ifndef BUILD_UNINSTALLER
+
 ; ===========================================================================
 ;  الخطوط: Cairo ME تُحمَّل للعملية الحالية فقط (بدون تثبيت في الويندوز)
 ; ===========================================================================
@@ -412,42 +416,4 @@ Function .onGUIInit
   Call CashMeWelcomeShow
 FunctionEnd
 
-; ---------------------------------------------------------------------------
-;  باني ملف الإزالة: electron-builder يبني المثبّت مرتين؛ في المرة الثانية
-;  (BUILD_UNINSTALLER) يجب أن يكتب ملف الإزالة فقط ثم يخرج.
-; ---------------------------------------------------------------------------
-!ifdef BUILD_UNINSTALLER
-  SilentInstall silent
-  Function .onInit
-    WriteUninstaller "${UNINSTALLER_OUT_FILE}"
-    Quit
-  FunctionEnd
-  Section
-  SectionEnd
-  Function un.onInit
-  FunctionEnd
-  Section "Uninstall"
-  SectionEnd
-!else
-
-; صفحة MUI واحدة مخفية تماماً: كل الرسم من عندنا
-Page custom CashMeDummyShow CashMeDummyLeave
-Function CashMeDummyShow
-FunctionEnd
-Function CashMeDummyLeave
-FunctionEnd
-
-!endif
-
-; ===========================================================================
-;  إزالة البرنامج
-; ===========================================================================
-Section "Uninstall"
-  !ifndef BUILD_UNINSTALLER
-  Delete "$DESKTOP\CASH ME.lnk"
-  RMDir /r "$SMPROGRAMS\CASH ME"
-  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME"
-  DeleteRegKey HKCU "Software\CASH ME"
-  RMDir /r "$INSTDIR"
-  !endif
-SectionEnd
+!endif ; BUILD_UNINSTALLER
