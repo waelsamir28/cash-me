@@ -149,10 +149,8 @@ Function CashMePaintPage
   StrCpy $6 "0%"
   Call CashMeLabel
 
-  ; مدة تحديث النصائح
+  ; تحديث النصائح يتم من ${Timer} داخل الحلقة (انظر CashMeInstallLoop)
   StrCpy $TipIndex 0
-  ${ nsDialogs::CreateTimer }
-  Pop $TipsTimer
 FunctionEnd
 
 ; ===========================================================================
@@ -265,11 +263,7 @@ FunctionEnd
 ; ===========================================================================
 ;  الأزرار: أوامر
 ; ===========================================================================
-Function .onGUIEnd
-  ${If} $TipsTimer != 0
-    ${ nsDialogs::KillTimer }
-  ${EndIf}
-FunctionEnd
+
 
 Function CashMeOnCommand
   ; $0 = control id
