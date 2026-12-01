@@ -31,7 +31,8 @@ jobs:
           Write-Host "NSISDIR -> $nsisDir"
           Get-ChildItem $nsisDir | Select-Object -First 8 Name
           $env:NSISDIR = $nsisDir
-          & $mk /INPUTCHARSET UTF8 /V3 desktop\build\nsis-check.nsi 2>&1 | Tee-Object check.log
+          $res = Join-Path $PWD "desktop\build"
+          & $mk /INPUTCHARSET UTF8 /V3 "/DBUILD_RESOURCES_DIR=$res" desktop\build\nsis-check.nsi 2>&1 | Tee-Object check.log
           if ($LASTEXITCODE -ne 0) {
             $lines = Get-Content check.log
             $n = 0

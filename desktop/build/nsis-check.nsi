@@ -15,8 +15,10 @@
 !define UNINSTALL_REGISTRY_KEY "Software\CASH ME"
 !define INSTALL_REGISTRY_KEY "Software\CASH ME"
 !define MUI_ABORTWARNING
-!define BUILD_RESOURCES_DIR "${__FILEDIR__}"
-!define APP_64 "${__FILEDIR__}\art\page-welcome.bmp"   ; بديل رمزي وقت الفحص
+!ifndef BUILD_RESOURCES_DIR
+  !error "BUILD_RESOURCES_DIR must be passed on the command line (-DBUILD_RESOURCES_DIR=...)"
+!endif
+!define APP_64 "${BUILD_RESOURCES_DIR}\art\page-welcome.bmp"   ; بديل رمزي وقت الفحص
 
 Unicode true
 Name "CASH ME"
