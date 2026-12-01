@@ -30,6 +30,7 @@
   !error "BUILD_RESOURCES_DIR must be passed on the command line (-DBUILD_RESOURCES_DIR=...)"
 !endif
 
+!define COMPRESSION_METHOD "7z"
 !define APP_64 "${BUILD_RESOURCES_DIR}\art\page-welcome.bmp"   ; بديل رمزي وقت الفحص
 !define UNINSTALLER_OUT_FILE "${BUILD_RESOURCES_DIR}\nsis-check-uninstaller.exe"
 
@@ -43,6 +44,7 @@ RequestExecutionLevel user
 !include "LogicLib.nsh"      ; مطلوب لنسيج electron-builder
 !include "x64.nsh"
 !include "WinVer.nsh"
+!include "installUtil.nsh"      ; copyFile / moveFile / handleUninstallResult
 !include "installer.nsh"        ; نسيج electron-builder (installApplicationFiles + الإزالة)
 !include "installer-ui.nsh"     ; واجهتنا
 
