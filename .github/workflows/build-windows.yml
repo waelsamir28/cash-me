@@ -1,4 +1,4 @@
-name: Build CASHYOU (VB.NET single-file EXE)
+name: Build CASHYOU Native EXE (VB.NET)
 
 # Alternative build: a small native WPF/SQLite build of the app.
 # The full POS (Next.js + embedded PostgreSQL) is produced by

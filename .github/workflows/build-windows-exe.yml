@@ -1,4 +1,4 @@
-name: Build CASH YOU Windows EXE
+name: Build CASH YOU Windows EXE (Installer + Portable)
 
 on:
   push:
