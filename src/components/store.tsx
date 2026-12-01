@@ -96,7 +96,7 @@ export function PosProvider({ children }: { children: ReactNode }) {
     refresh().catch((error: Error) => { notify(error.message, "error"); setHydrated(true); });
     const started = Date.now();
     const timer = setTimeout(() => {
-      setPhase((current) => current === "splash" ? (dataRef.current.settings.login.enabled ? "login" : "app") : current);
+      setPhase((current) => current === "splash" ? "login" : current);
     }, Math.max(0, 2000 - (Date.now() - started)));
     return () => clearTimeout(timer);
   }, [refresh, notify]);
@@ -112,7 +112,8 @@ export function PosProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (phase === "app" && loadedRef.current && data.settings.login.enabled && !settingsTouchedRef.current) setPhase("login");
+    // جلسة واحدة فقط: أي فتح/تحديث للبرنامج يبدأ من شاشة الدخول (أو إنشاء المالك في أول تشغيل).
+    if (phase === "app" && loadedRef.current && !settingsTouchedRef.current) setPhase("login");
   }, [data.settings.login.enabled, phase]);
 
   const updateSettings = useCallback((patch: Partial<AppSettings> | ((current: AppSettings) => AppSettings)) => {
