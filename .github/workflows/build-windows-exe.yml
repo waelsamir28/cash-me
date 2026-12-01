@@ -73,6 +73,11 @@ jobs:
           npm run dist 2>&1 | Tee-Object -FilePath dist-build.log
           if ($LASTEXITCODE -ne 0) {
             Write-Host "::error::electron-builder failed — see annotations below"
+            Write-Host "===== NSIS compiler output ====="
+            Get-Content dist-build.log | Select-String -Pattern 'Error in script|error in script|!include|aborting|Invalid command|unknown variable|Var:' -Context 0,2 |
+              Select-Object -Last 30 | ForEach-Object {
+                Write-Host "::error::$($_.Line -replace '%', '%25' -replace "`r", '')"
+              }
             Write-Host "===== NSIS / build errors ====="
             Get-Content dist-build.log | Select-String -Pattern 'Error|error|invalid|Invalid|!include|unknown|Unknown|abort|Abort' |
               Select-Object -Last 40 | ForEach-Object {
