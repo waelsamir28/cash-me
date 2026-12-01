@@ -358,12 +358,19 @@ Function CashMeDoInstall
   !insertmacro CashMeProgress 12 "جاري فك ضغط ملفات البرنامج…"
   SetOutPath "$PLUGINSDIR"
   File /oname=cashme-app.7z "${APP_64}"
-  SetOutPath "$INSTDIR"
-  Nsis7z::Extract "$PLUGINSDIR\cashme-app.7z"
+  !ifndef CASHME_CHECK
+    File /oname=7za.exe "${BUILD_RESOURCES_DIR}\tools\7za.exe"
+  !endif
+  HideWindow
+  ExecWait '"$PLUGINSDIR\7za.exe" x "$PLUGINSDIR\cashme-app.7z" -o"$INSTDIR" -y' $R3
+  BringToFront
   Delete "$PLUGINSDIR\cashme-app.7z"
+  Delete "$PLUGINSDIR\7za.exe"
 
   !insertmacro CashMeProgress 88 "جاري إنشاء الاختصارات…"
-  File "/oname=Uninstall CASH ME.exe" "${UNINSTALLER_OUT_FILE}"
+  !ifndef CASHME_CHECK
+    File "/oname=Uninstall CASH ME.exe" "${UNINSTALLER_OUT_FILE}"
+  !endif
 
   CreateShortCut "$DESKTOP\CASH ME.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
   CreateDirectory "$SMPROGRAMS\CASH ME"

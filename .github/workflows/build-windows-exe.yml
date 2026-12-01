@@ -64,15 +64,22 @@ jobs:
             Write-Host "::warning::installer art step failed — using the BMPs committed in desktop/build"
           }
 
-      - name: Bundle NSIS plugins (Nsis7z) into the build dir
+      - name: Bundle 7za.exe for the installer
         shell: pwsh
         run: |
-          $res = "https://github.com/electron-userland/electron-builder-binaries/releases/download/nsis-resources-3.4.1/nsis-resources-3.4.1.7z"
-          Invoke-WebRequest -Uri $res -OutFile "$env:RUNNER_TEMP\res.7z"
-          & "${env:ProgramFiles}\7-Zip\7z.exe" x "$env:RUNNER_TEMP\res.7z" -o"$env:RUNNER_TEMP\res" -y | Out-Null
-          New-Item -ItemType Directory -Force desktop\build\x86-unicode | Out-Null
-          Copy-Item "$env:RUNNER_TEMP\res\plugins\x86-unicode\*" desktop\build\x86-unicode -Recurse -Force
-          Get-ChildItem desktop\build\x86-unicode | Select-Object Name
+          New-Item -ItemType Directory -Force desktop\build\tools | Out-Null
+          $candidates = @(
+            "desktop\node_modules\7zip-bin\win\x64\7za.exe",
+            "desktop\node_modules\7zip-bin\win\ia32\7za.exe"
+          )
+          $src = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $src) {
+            $src = (Get-ChildItem desktop\node_modules -Recurse -Filter 7za.exe -ErrorAction SilentlyContinue |
+                    Where-Object { $_.FullName -match 'win' } | Select-Object -First 1).FullName
+          }
+          if (-not $src) { Write-Host "::error::7za.exe not found"; exit 1 }
+          Copy-Item $src desktop\build\tools\7za.exe -Force
+          Get-Item desktop\build\tools\7za.exe | Select-Object Name, Length
 
       - name: Build Setup + Portable EXE with electron-builder
         working-directory: desktop
