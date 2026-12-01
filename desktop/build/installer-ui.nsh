@@ -23,7 +23,7 @@ ShowInstDetails hide
 
 !include "MUI2.nsh"
 !include "nsDialogs.nsh"
-!include "installUtil.nsh"   ; تعريفات electron-builder المطلوبة لملف الإزالة
+; installUtil يعتمد على تعريفات نسيج المثبّت، لذلك لا يُضمَّن هنا.
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
 
