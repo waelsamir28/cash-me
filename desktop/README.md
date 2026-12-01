@@ -21,12 +21,15 @@
 1. افتح تبويب **Actions** في المستودع.
 2. اختر **Build CASH YOU Windows EXE**.
 3. اضغط **Run workflow** وحدد الفرع المطلوب.
-4. بعد انتهاء التشغيل (٥–١٠ دقائق) نزّل الـ Artifact باسم **CASHYOU-Windows-EXE**.
-5. لنشر الإصدار للعملاء: أنشئ Tag مثل `v2.0.0` وادفعه — سيتم إنشاء **GitHub Release** تلقائيًا مع ملفات EXE.
+4. بعد انتهاء التشغيل (٢–٤ دقائق) نزّل الـ Artifact باسم **CASHYOU-Windows-EXE**.
+5. لنشر الإصدار للعملاء: أنشئ Tag مثل `v2.0.1` وادفعه — سيتم إنشاء **GitHub Release** تلقائيًا مع ملفات EXE
+   (الوسم `v2.0.0` موجود بالفعل وهذا هو الإصدار المنشور حاليًا).
    ```bash
-   git tag v2.0.0
-   git push origin v2.0.0
+   git tag v2.0.1
+   git push origin v2.0.1
    ```
+
+روابط التحميل الجاهزة: <https://github.com/waelsamir28/cash-me/releases>
 
 خطوات الـ Workflow (`../.github/workflows/build-windows-exe.yml`):
 
