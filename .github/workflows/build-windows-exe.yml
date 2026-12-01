@@ -55,6 +55,11 @@ jobs:
         working-directory: desktop
         run: npm install --no-audit --no-fund
 
+      - name: Refresh installer artwork (version stamp)
+        run: |
+          pip install --quiet pillow arabic-reshaper python-bidi
+          python scripts/make-installer-art.py
+
       - name: Build Setup + Portable EXE with electron-builder
         working-directory: desktop
         shell: pwsh

@@ -4,7 +4,6 @@
 ;  الخطافات المستخدمة: customWelcomePage / customFinishPage / MUI_CUSTOMFUNCTION_GUIINIT
 ; ============================================================================
 
-!define CASHME_VERSION "2.3.0"
 !define CASHME_SIGN "تنفيذ م/ وائل الجمال  |  01222355769"
 
 ; --- ألوان المثبّت (BGR) ----------------------------------------------------
@@ -12,7 +11,7 @@
 !define MUI_TEXTCOLOR    "E9EEF6"
 !define MUI_INSTFILESPAGE_COLORS "E9EEF6 0B121C"
 
-BrandingText "CASH ME ${CASHME_VERSION} — ${CASHME_SIGN}"
+BrandingText "CASH ME ${VERSION} — ${CASHME_SIGN}"
 ShowInstDetails show
 
 ; واجهة عربية من اليمين لليسار + ألوان داكنة (MUI2 يملك .onGUIInit لذلك نستخدم الخطاف)
