@@ -328,7 +328,11 @@ Function CashMeDoInstall
   System::Call 'user32::SetWindowText(p $HWND_STATUS, t "جاري فك ضغط ملفات البرنامج…")'
   CreateDirectory "$INSTDIR"
   SetOutPath "$INSTDIR"
-  Nsis7z::Extract "$PLUGINSDIR\app.7z"
+  !ifmacrodef extractAppPackage
+    !insertmacro extractAppPackage   ; نسيج electron-builder (يستخدم Nsis7z)
+  !else
+    Nsis7z::Extract "$PLUGINSDIR\app.7z"
+  !endif
 
   ; اختصارات + سجل الإزالة
   CreateShortCut "$DESKTOP\CASH ME.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
