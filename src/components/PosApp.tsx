@@ -43,6 +43,8 @@ function Desktop() {
     "--primary-pressed": settings.appearance.pressedColor,
     "--button-text": settings.appearance.textColor,
     "--font-scale": settings.appearance.fontScale / 100,
+    "--font-weight": settings.appearance.fontWeight ?? 600,
+    "--font-tracking": settings.appearance.letterSpacing ?? 0,
   } as CSSProperties;
   return <main className="app-shell" dir="rtl" data-theme={settings.appearance.theme} data-font={settings.appearance.fontFamily} data-button-style={settings.appearance.buttonStyle} data-button-motion={settings.animations.buttons} style={style}>
     <Header onMinimize={() => setMinimized(true)} />

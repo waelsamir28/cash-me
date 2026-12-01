@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import JsBarcode from "jsbarcode";
 import { BadgeCheck, Check, Cloud, Copy, Database, Download, HardDrive, Link2, ShieldCheck, Upload, Wifi } from "lucide-react";
 import { usePos } from "./store";
 import { AppIcon } from "./AppIcon";
 import { Toggle } from "./ui";
-import { generateLicenseKey, licensePlans } from "@/lib/license";
+import { generateLicenseKey, licensePlans, verifyLicenseKey } from "@/lib/license";
 import type { AppSettings, Product } from "@/lib/types";
 
 function ToolShell({ title, eyebrow, description, children }: { title: string; eyebrow: string; description: string; children: ReactNode }) {
@@ -35,17 +36,36 @@ export function ActivationTool() {
   const [key, setKey] = useState(settings.license.key);
   const [hardware, setHardware] = useState("");
   const [error, setError] = useState("");
-  useEffect(() => { let id = localStorage.getItem("cashyou-hardware"); if (!id) { id = `CY-${crypto.randomUUID().slice(0, 8).toUpperCase()}-${navigator.hardwareConcurrency ?? 4}C`; localStorage.setItem("cashyou-hardware", id); } setHardware(id); }, []);
+  const [celebrate, setCelebrate] = useState(false);
+  useEffect(() => {
+    let id = localStorage.getItem("cashyou-hardware");
+    if (!id) { id = `CY-${crypto.randomUUID().slice(0, 8).toUpperCase()}-${navigator.hardwareConcurrency ?? 4}C`; localStorage.setItem("cashyou-hardware", id); }
+    setHardware(id);
+  }, []);
   const activate = () => {
     const selected = licensePlans[plan];
     const entered = key.trim().toUpperCase();
-    const valid = entered === generateLicenseKey(hardware, selected.code) || entered === selected.legacyKey || (selected.id === "مدى الحياة" && entered === "CASHYOU-LIFE-WAEL");
-    if (!valid) { setError("مفتاح الترخيص لا يطابق كود هذا الجهاز والباقة المختارة"); return; }
+    if (!verifyLicenseKey(hardware, selected.code, entered)) { setError("مفتاح الترخيص لا يطابق كود هذا الجهاز والباقة المختارة"); return; }
     const expiry = selected.years ? new Date(Date.now() + selected.years * 365 * 86400000).toLocaleDateString("ar-EG") : "بدون انتهاء";
-    updateSettings({ license: { plan: selected.id, key: entered, expiry, status: "licensed" } }); setError(""); setKey(entered); notify(`تم تفعيل ${selected.title} وإلغاء حدود النسخة التجريبية`);
+    updateSettings({ license: { plan: selected.id, key: entered, expiry, status: "licensed" } });
+    setError(""); setKey(entered); setCelebrate(true);
+    window.setTimeout(() => setCelebrate(false), 6000);
+    notify(`تم تفعيل ${selected.title} وإلغاء حدود النسخة التجريبية`);
   };
   const usage = [{ label: "الأصناف", value: products.length }, { label: "الفواتير", value: invoices.length }, { label: "العملاء", value: parties.filter((party) => party.type === "customer" && party.id !== "c0").length }, { label: "المستخدمون", value: users.length }];
-  return <ToolShell eyebrow="ترخيص مرتبط بالجهاز" title="تفعيل برنامج Cash-Me" description="اختر الباقة وأدخل الكود الصادر لكود جهازك من مولّد التفعيل الخارجي."><section className="activation-page-hero"><div className="activation-brand"><span><BadgeCheck size={32} /></span><div><strong>{settings.license.status === "licensed" ? "النسخة الحالية مرخصة" : "النسخة التجريبية — حد 20 لكل نوع"}</strong><small>{settings.license.plan} — {settings.license.expiry}</small></div></div><label className="hardware-id"><span>كود الجهاز الذي ترسله للمسؤول</span><div><code dir="ltr">{hardware || "جاري إنشاء المعرّف..."}</code><button onClick={() => { void navigator.clipboard?.writeText(hardware); notify("تم نسخ كود الجهاز", "info"); }}><Copy size={16} /></button></div></label></section>{settings.license.status === "trial" && <div className="trial-usage-grid">{usage.map((item) => <div key={item.label}><span>{item.label}</span><strong>{item.value} / 20</strong><i><b style={{ width: `${Math.min(100, item.value / 20 * 100)}%` }} /></i></div>)}</div>}<div className="pricing-grid activation-page-plans">{licensePlans.map((item, index) => <button key={item.id} className={`pricing-card ${plan === index ? "selected" : ""}`} onClick={() => { setPlan(index); setError(""); }}><span className="plan-check">{plan === index && <Check size={14} />}</span><small>{item.text}</small><h3>{item.title}</h3><div className="plan-price"><strong>{item.price.toLocaleString("ar-EG")}</strong><span>ج.م</span></div><ul>{item.features.map((feature) => <li key={feature}><Check size={13} />{feature}</li>)}</ul></button>)}</div><section className="activation-page-key"><label><span>كود التفعيل الخاص بهذا الجهاز والباقة</span><input value={key} onChange={(event) => setKey(event.target.value)} dir="ltr" placeholder="CASHYOU-1Y-XXXXXXXX-XXXXXXXX" /></label><button className="primary-button" onClick={activate}><ShieldCheck size={18} />تفعيل البرنامج</button></section>{error && <div className="form-error">{error}</div>}<p className="activation-note">النسخة التجريبية تسمح بحد أقصى 20 صنفاً و20 فاتورة و20 عميلاً و20 مورداً و20 مستخدماً و20 تصنيفاً وسجلاً. التفعيل يزيل هذه الحدود فوراً.</p></ToolShell>;
+  return <ToolShell eyebrow="شاشة الدعم الفني — غير ظاهرة في القوائم" title="تفعيل برنامج Cash-Me" description="أدخل كود الجهاز، ثم اختر أحد الأكواد الثلاثة (سنة / سنتين / مدى الحياة) واضغط تفعيل.">
+    <section className="activation-page-hero"><div className="activation-brand"><span><BadgeCheck size={32} /></span><div><strong>{settings.license.status === "licensed" ? "النسخة الحالية مرخصة" : "النسخة التجريبية — حد 20 لكل نوع"}</strong><small>{settings.license.plan} — {settings.license.expiry}</small></div></div><label className="hardware-id"><span>كود الجهاز</span><div><code dir="ltr">{hardware || "جاري إنشاء المعرّف..."}</code><button onClick={() => { void navigator.clipboard?.writeText(hardware); notify("تم نسخ كود الجهاز", "info"); }}><Copy size={16} /></button></div></label></section>
+    {settings.license.status === "trial" && <div className="trial-usage-grid">{usage.map((item) => <div key={item.label}><span>{item.label}</span><strong>{item.value} / 20</strong><i><b style={{ width: `${Math.min(100, item.value / 20 * 100)}%` }} /></i></div>)}</div>}
+    <div className="pricing-grid activation-page-plans">{licensePlans.map((item, index) => <button key={item.id} className={`pricing-card ${plan === index ? "selected" : ""}`} onClick={() => { setPlan(index); setError(""); }}><span className="plan-check">{plan === index && <Check size={14} />}</span><small>{item.text}</small><h3>{item.title}</h3><div className="plan-price"><strong>{item.price.toLocaleString("ar-EG")}</strong><span>ج.م</span></div><ul>{item.features.map((feature) => <li key={feature}><Check size={13} />{feature}</li>)}</ul><code className="plan-generated-key" dir="ltr">{hardware ? generateLicenseKey(hardware, item.code) : "—"}</code><button className="plan-copy" onClick={(event) => { event.stopPropagation(); void navigator.clipboard?.writeText(generateLicenseKey(hardware, item.code)); notify(`تم نسخ كود ${item.title}`, "info"); }}>نسخ الكود</button></button>)}</div>
+    <section className="activation-page-key"><label><span>كود التفعيل الخاص بهذا الجهاز والباقة المختارة</span><input value={key} onChange={(event) => setKey(event.target.value)} dir="ltr" placeholder="CASHYOU-1Y-XXXXXXXX-XXXXXXXX" /></label><button className="primary-button" onClick={activate}><ShieldCheck size={18} />تفعيل البرنامج</button></section>
+    {error && <div className="form-error">{error}</div>}
+    <p className="activation-note">النسخة التجريبية تسمح بحد أقصى 20 صنفاً و20 فاتورة و20 عميلاً و20 مورداً و20 مستخدماً و20 تصنيفاً وسجلاً. التفعيل يزيل هذه الحدود فوراً.</p>
+    <AnimatePresence>{celebrate && <motion.div className="license-celebration" initial={{ opacity: 0, y: 24, scale: .92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: .95 }}>
+      <img src="/app-logo.png" alt="" />
+      <div><strong>ألف مبروك! تم تفعيل Cash-Me</strong><span>{licensePlans[plan].title} — {settings.license.plan === "مدى الحياة" ? "بدون انتهاء" : "ساري"}</span><small>كل حدود النسخة التجريبية أُلغيت الآن. شكراً لثقتك بنا.</small></div>
+      <button onClick={() => setCelebrate(false)}>تم</button>
+    </motion.div>}</AnimatePresence>
+  </ToolShell>;
 }
 
 export function DatabaseTool() {

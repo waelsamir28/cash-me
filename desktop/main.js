@@ -1,4 +1,5 @@
 const { app, BrowserWindow, dialog, shell, Menu } = require("electron");
+const { tourHtml, splashHtml: splash2Html } = require("./ui");
 const { spawn } = require("child_process");
 const http = require("http");
 const path = require("path");
@@ -20,28 +21,102 @@ function appIconPath() {
   return fs.existsSync(fallback) ? fallback : undefined;
 }
 
+/** Locate the splash artwork (packaged resources first, then the repo copy). */
+function splashArtPath() {
+  const candidates = [];
+  if (process.resourcesPath) candidates.push(path.join(process.resourcesPath, "tour", "splash-art.png"));
+  candidates.push(path.join(__dirname, "tour", "splash-art.png"));
+  candidates.push(path.join(__dirname, "build", "splash-art.png"));
+  return candidates.find((file) => file && fs.existsSync(file)) || "";
+}
+
 /** Instant, dependency-free splash shown while Next.js boots. */
-function splashHtml() {
-  const icon = appIconPath();
-  const image = icon ? `<img src="${"file://" + icon.replace(/\\/g, "/")}" alt="" />` : "";
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<style>
-:root{color-scheme:dark}
-*{margin:0;box-sizing:border-box}
-body{height:100vh;display:grid;place-items:center;font-family:"Segoe UI",Tahoma,Arial,sans-serif;
-background:radial-gradient(circle at 50% 15%,#1e3a8a,#0f172a 60%,#020617);color:#e2e8f0;overflow:hidden}
-.card{display:flex;flex-direction:column;align-items:center;gap:16px;padding:26px}
-img{width:190px;height:190px;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));animation:float 2.6s ease-in-out infinite}
-h1{font-size:26px;letter-spacing:1px;font-weight:800}
-h1 span{color:#fbbf24}
-.bar{width:250px;height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
-.bar i{display:block;height:100%;width:35%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#6366f1,#fbbf24);animation:slide 1.15s ease-in-out infinite}
-p{font-size:12px;color:#93a5bd}
-@keyframes float{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
-@keyframes slide{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
-</style></head>
-<body><div class="card">${image}<h1>Cash<span>-Me</span></h1><div class="bar"><i></i></div>
-<p>جاري تجهيز مساحة العمل…</p></div></body></html>`;
+function bootSplash() {
+  return splash2Html({ art: splashArtPath(), logo: appIconPath(), version: app.getVersion() });
+}
+
+function dataUrl(html) {
+  return `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
+}
+
+/* ------------------------------------------------------------------ *
+ * Welcome tour (shown once, right after the installer finishes)
+ * ------------------------------------------------------------------ */
+
+let tourWindow = null;
+let tourStep = 0;
+
+function tourDoneFile() {
+  return path.join(app.getPath("userData"), ".tour-done");
+}
+
+function shouldShowTour() {
+  if (process.argv.includes("--no-tour")) return false;
+  if (process.argv.includes("--tour")) return true;
+  return !fs.existsSync(tourDoneFile());
+}
+
+function markTourDone() {
+  try {
+    fs.mkdirSync(app.getPath("userData"), { recursive: true });
+    fs.writeFileSync(tourDoneFile(), new Date().toISOString());
+  } catch {
+    /* the tour simply shows again next launch */
+  }
+}
+
+function renderTour() {
+  if (!tourWindow || tourWindow.isDestroyed()) return;
+  tourWindow.loadURL(dataUrl(tourHtml(tourStep, { logo: appIconPath() })));
+}
+
+function closeTour() {
+  if (tourWindow && !tourWindow.isDestroyed()) {
+    const window = tourWindow;
+    tourWindow = null;
+    window.destroy();
+  }
+}
+
+/** @param {(action: "start" | "skip") => void} onDone */
+function createTourWindow(onDone) {
+  tourWindow = new BrowserWindow({
+    width: 1040,
+    height: 740,
+    minWidth: 900,
+    minHeight: 640,
+    show: false,
+    autoHideMenuBar: true,
+    backgroundColor: "#0b1220",
+    title: "CASH ME — جولة تعريفية",
+    icon: appIconPath(),
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  tourWindow.setMenu(null);
+  tourWindow.once("ready-to-show", () => {
+    tourWindow.show();
+    tourWindow.focus();
+  });
+  tourWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  tourWindow.webContents.on("will-navigate", (event, url) => {
+    if (!url.startsWith("https://tour.cashme/")) return;
+    event.preventDefault();
+    const action = url.slice("https://tour.cashme/".length).replace(/[^a-z]/g, "");
+    if (action === "next" && tourStep < 4) {
+      tourStep += 1;
+      renderTour();
+      return;
+    }
+    // "start" on the last step, "skip" from any step
+    markTourDone();
+    tourWindow.hide();
+    onDone(action === "next" ? "start" : "skip");
+    closeTour();
+  });
+  tourWindow.on("closed", () => {
+    tourWindow = null;
+  });
+  renderTour();
 }
 
 function log(message) {
@@ -194,6 +269,7 @@ function createWindow() {
     title: "Cash-Me — كاش مي",
     icon: appIconPath(),
     show: false,
+    fullscreen: process.env.CASHME_WINDOWED !== "1",
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -201,8 +277,12 @@ function createWindow() {
       spellcheck: false,
     },
   });
-  mainWindow.once("ready-to-show", () => mainWindow.show());
-  mainWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(splashHtml())}`);
+  mainWindow.once("ready-to-show", () => {
+    if (!shouldShowTour() && process.env.CASHME_WINDOWED !== "1") mainWindow.setFullScreen(true);
+    mainWindow.show();
+    mainWindow.focus();
+  });
+  mainWindow.loadURL(dataUrl(bootSplash()));
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/i.test(url)) shell.openExternal(url);
     return { action: "deny" };
@@ -212,11 +292,14 @@ function createWindow() {
   });
 }
 
-/** Shows the real app, then closes the splash window. */
+/** Shows the real app inside the same (already visible) window. */
 function openApp(port) {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   mainWindow.loadURL(`http://127.0.0.1:${port}/`);
-  log(`Window ready in ${Date.now() - startedAt} ms`);
+  mainWindow.webContents.once("did-finish-load", () => {
+    log(`Window ready in ${Date.now() - startedAt} ms`);
+    if (process.env.CASHME_WINDOWED !== "1" && !mainWindow.isFullScreen()) mainWindow.setFullScreen(true);
+  });
 }
 
 function buildMenu() {
@@ -226,6 +309,11 @@ function buildMenu() {
         label: "Cash-Me",
         submenu: [
           { label: "إعادة تحميل", accelerator: "F5", click: () => mainWindow && mainWindow.reload() },
+          {
+            label: "ملء الشاشة / استعادة",
+            accelerator: "F11",
+            click: () => mainWindow && mainWindow.setFullScreen(!mainWindow.isFullScreen()),
+          },
           { label: "تكبير", role: "zoomIn" },
           { label: "تصغير", role: "zoomOut" },
           { type: "separator" },
@@ -257,7 +345,17 @@ if (!gotLock) {
     buildMenu();
     try {
       const port = await startNextServer();
-      openApp(port);
+      if (shouldShowTour()) {
+        createTourWindow(() => {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.loadURL(dataUrl(bootSplash()));
+            mainWindow.show();
+          }
+          openApp(port);
+        });
+      } else {
+        openApp(port);
+      }
     } catch (err) {
       const detail = logs.slice(-25).join("\n");
       dialog.showErrorBox("Cash-Me", `${err && err.message ? err.message : String(err)}\n\n${detail}`);

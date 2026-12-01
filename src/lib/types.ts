@@ -128,11 +128,33 @@ export interface AppSettings {
     theme: string;
     fontFamily: string;
     fontScale: number;
+    /** 300 = رفيع … 900 = عريض (يُطبَّق على العناوين والأزرار) */
+    fontWeight: number;
+    /** تباعد الحروف، بالسالب أو الموجب */
+    letterSpacing: number;
     buttonStyle: string;
     primaryColor: string;
     hoverColor: string;
     pressedColor: string;
     textColor: string;
+  };
+  /** مظهر كروت الشاشة الرئيسية — الألوان والمقاسات */
+  cards: {
+    style: "light" | "colored" | "glass";
+    background: string;
+    textColor: string;
+    accentColor: string;
+    iconBackground: string;
+    radius: number;
+    gap: number;
+    /** عرض الكارت بالبكسل (أقل = كروت أصغر) */
+    width: number;
+    /** ارتفاع الكارت بالبكسل */
+    height: number;
+    titleSize: number;
+    iconSize: number;
+    shadow: boolean;
+    border: boolean;
   };
   menu: {
     backgroundColor: string;

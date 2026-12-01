@@ -1,6 +1,6 @@
 // Tiny preview server for tools/design-preview-v3.html  (node tools/preview.js)
 const http = require('http'), fs = require('fs'), path = require('path');
-const roots = { '/tools': path.join(__dirname), '/public': path.join(__dirname, '..', 'public'), '/node_modules': path.join(__dirname, '..', 'node_modules') };
+const roots = { '/tools': path.join(__dirname), '/fonts': path.join(__dirname, '..', 'public', 'fonts'), '/public': path.join(__dirname, '..', 'public'), '/node_modules': path.join(__dirname, '..', 'node_modules') };
 const mime = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.css': 'text/css' };
 http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);

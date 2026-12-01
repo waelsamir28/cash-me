@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, ChevronUp, ImagePlus, Trash2 } from "lucide-react";
-import { menuLabels } from "@/lib/modules";
+import type { CSSProperties } from "react";
+import { Check, ChevronDown, ChevronUp, ImagePlus, Sparkles, Trash2 } from "lucide-react";
+import { menuLabels, modules } from "@/lib/modules";
 import { summaryLabels, type AppSettings, type SummaryAlign, type SummaryKey } from "@/lib/types";
 import { usePos } from "./store";
 import { AppIcon } from "./AppIcon";
 import { StoreLogo, Toggle } from "./ui";
+import { fonts, fontWeights } from "@/lib/fonts";
 
 const sections = [
   { id: "store", label: "بيانات المحل واللوجو", icon: "store" },
   { id: "appearance", label: "الثيمات والألوان والخطوط", icon: "palette" },
+  { id: "cards", label: "كروت الرئيسية", icon: "boxes" },
   { id: "menu", label: "القائمة وخانات المبالغ", icon: "menu" },
   { id: "animations", label: "الحركات والأنيميشن", icon: "moves" },
   { id: "invoice", label: "الفاتورة وإخفاء العناصر", icon: "receipt" },
@@ -46,6 +49,7 @@ export function SettingsPage() {
   const updateStore = (patch: Partial<AppSettings["store"]>) => updateSettings({ store: { ...settings.store, ...patch } });
   const updateAppearance = (patch: Partial<AppSettings["appearance"]>) => updateSettings({ appearance: { ...settings.appearance, ...patch } });
   const updateMenu = (patch: Partial<AppSettings["menu"]>) => updateSettings({ menu: { ...settings.menu, ...patch } });
+  const updateCards = (patch: Partial<AppSettings["cards"]>) => updateSettings({ cards: { ...settings.cards, ...patch } });
   const updateInvoice = (patch: Partial<AppSettings["invoice"]>) => updateSettings({ invoice: { ...settings.invoice, ...patch } });
   const uploadBanner = (file?: File) => {
     if (!file) return;
@@ -82,9 +86,37 @@ export function SettingsPage() {
     {section === "appearance" && <section className="settings-section">
       <div className="settings-section-heading"><span>02</span><div><h2>الثيمات والألوان والخطوط</h2><p>قوالب فاتحة متكاملة مع تحكم مستقل في حالات الأزرار.</p></div></div>
       <div className="settings-card"><h3>قوالب الثيمات الفاتحة</h3><div className="theme-template-grid">{themes.map((theme) => <button key={theme.id} className={settings.appearance.theme === theme.id ? "selected" : ""} onClick={() => updateAppearance({ theme: theme.id, primaryColor: theme.primary, hoverColor: theme.hover, pressedColor: theme.pressed })}><div className="theme-preview" style={{ background: theme.colors[0] }}><i style={{ background: theme.colors[1] }} /><i style={{ background: theme.colors[1], opacity: .65 }} /><i style={{ background: theme.colors[1], opacity: .25 }} /></div><strong>{theme.name}</strong>{settings.appearance.theme === theme.id && <span><Check size={13} /></span>}</button>)}</div></div>
-      <div className="settings-layout-two"><div className="settings-card"><h3>قوالب الخطوط</h3><div className="font-templates">{[["cairo", "Cairo / ويندوز الحديث", "Segoe UI"], ["tahoma", "Tahoma / واضح ومضغوط", "Tahoma"], ["arial", "Arial / تقليدي", "Arial"], ["traditional", "Traditional Arabic / كلاسيكي", "Traditional Arabic"]].map(([id, name, family]) => <button key={id} className={settings.appearance.fontFamily === id ? "selected" : ""} onClick={() => updateAppearance({ fontFamily: id })} style={{ fontFamily: family }}><strong>كاش مي</strong><span>{name}</span></button>)}</div><RangeField label="حجم الخط العام" value={settings.appearance.fontScale} min={85} max={120} suffix="%" onChange={(fontScale) => updateAppearance({ fontScale })} /></div>
+      <div className="settings-layout-two"><div className="settings-card typography-card"><h3>الخطوط — النوع والوزن والحجم</h3><div className="font-templates">{fonts.map((font) => <button key={font.id} className={settings.appearance.fontFamily === font.id ? "selected" : ""} onClick={() => updateAppearance({ fontFamily: font.id })} style={{ fontFamily: font.family, fontWeight: settings.appearance.fontWeight }}><strong>Cash-Me — كاش مي ١٢٣</strong><span>{font.label}</span><small>{font.note}</small></button>)}</div>
+        <div className="font-weight-block"><span className="block-label">وزن الخط (من رفيع إلى عريض)</span><div className="font-weight-grid">{fontWeights.map((weight) => <button key={weight.value} className={settings.appearance.fontWeight === weight.value ? "active" : ""} onClick={() => updateAppearance({ fontWeight: weight.value })} style={{ fontWeight: weight.value }}>{weight.label}</button>)}</div>
+        <div className="font-live-sample" style={{ fontFamily: fonts.find((font) => font.id === settings.appearance.fontFamily)?.family, fontWeight: settings.appearance.fontWeight, letterSpacing: settings.appearance.letterSpacing }}><b>فاتورة بيع سريع</b><span>الإجمالي ١,٢٥٠٫٠٠ ج.م — الباقي ١٥٠٫٠٠ ج.م</span></div></div>
+        <div className="typography-ranges"><RangeField label="حجم الخط العام" value={settings.appearance.fontScale} min={85} max={130} suffix="%" onChange={(fontScale) => updateAppearance({ fontScale })} /><RangeField label="تباعد الحروف" value={settings.appearance.letterSpacing} min={-1} max={3} suffix="px" onChange={(letterSpacing) => updateAppearance({ letterSpacing })} /></div></div>
         <div className="settings-card"><h3>قوالب الأزرار</h3><div className="button-templates">{[["rounded", "زوايا ويندوز"], ["soft", "حواف ناعمة"], ["pill", "كبسولة"], ["square", "هندسي"]].map(([id, label]) => <button key={id} data-style={id} className={settings.appearance.buttonStyle === id ? "selected" : ""} onClick={() => updateAppearance({ buttonStyle: id })}>{label}</button>)}</div><div className="button-preview"><button data-motion={settings.animations.buttons}>معاينة الزر وحركته</button></div></div></div>
       <div className="settings-card"><h3>ألوان الأزرار والنصوص</h3><div className="color-control-grid"><ColorField label="اللون الأساسي للزر" value={settings.appearance.primaryColor} onChange={(primaryColor) => updateAppearance({ primaryColor })} /><ColorField label="لون المرور Hover" value={settings.appearance.hoverColor} onChange={(hoverColor) => updateAppearance({ hoverColor })} /><ColorField label="لون الضغط Pressed" value={settings.appearance.pressedColor} onChange={(pressedColor) => updateAppearance({ pressedColor })} /><ColorField label="لون كلام الزر" value={settings.appearance.textColor} onChange={(textColor) => updateAppearance({ textColor })} /></div></div>
+    </section>}
+
+    {section === "cards" && <section className="settings-section">
+      <div className="settings-section-heading"><span>03</span><div><h2>كروت الشاشة الرئيسية</h2><p>تحكم كامل في لون الكروت وخلفيتها ومقاساتها وعددها المعروض.</p></div></div>
+      <div className="settings-layout-two">
+        <div className="settings-card"><h3>شكل الكروت</h3>
+          <div className="card-style-options">{[["light", "فاتح أبيض", "الأوضح للقراءة الطويلة"], ["colored", "ملون", "كل وحدة بلونها"], ["glass", "زجاجي داكن", "أسلوب Windows 11"]].map(([id, name, note]) => <button key={id} data-style={id} className={settings.cards.style === id ? "active" : ""} onClick={() => updateCards({ style: id as AppSettings["cards"]["style"] })}><i /><strong>{name}</strong><small>{note}</small></button>)}</div>
+          <div className="color-control-grid"><ColorField label="خلفية الكارت" value={settings.cards.background} onChange={(background) => updateCards({ background })} /><ColorField label="لون النص" value={settings.cards.textColor} onChange={(textColor) => updateCards({ textColor })} /><ColorField label="اللون المميز (الأيقونة والسهم)" value={settings.cards.accentColor} onChange={(accentColor) => updateCards({ accentColor })} /><ColorField label="خلفية مربع الأيقونة" value={settings.cards.iconBackground} onChange={(iconBackground) => updateCards({ iconBackground })} /></div>
+          <div className="toggle-grid two"><Toggle checked={settings.cards.shadow} onChange={(shadow) => updateCards({ shadow })} label="ظل الكارت" /><Toggle checked={settings.cards.border} onChange={(border) => updateCards({ border })} label="إطار خفيف" /></div>
+        </div>
+        <div className="settings-card"><h3>المقاسات</h3>
+          <RangeField label="عرض الكارت" value={settings.cards.width} min={110} max={230} suffix="px" onChange={(width) => updateCards({ width })} />
+          <RangeField label="ارتفاع الكارت" value={settings.cards.height} min={70} max={150} suffix="px" onChange={(height) => updateCards({ height })} />
+          <RangeField label="المسافة بين الكروت" value={settings.cards.gap} min={4} max={22} suffix="px" onChange={(gap) => updateCards({ gap })} />
+          <RangeField label="استدارة الزوايا" value={settings.cards.radius} min={0} max={26} suffix="px" onChange={(radius) => updateCards({ radius })} />
+          <RangeField label="حجم عنوان الكارت" value={settings.cards.titleSize} min={8} max={16} suffix="px" onChange={(titleSize) => updateCards({ titleSize })} />
+          <RangeField label="حجم أيقونة الكارت" value={settings.cards.iconSize} min={14} max={36} suffix="px" onChange={(iconSize) => updateCards({ iconSize })} />
+        </div>
+      </div>
+      <div className="settings-card cards-live-preview"><div className="card-title-line"><h3>معاينة مباشرة</h3><span className="muted">9 كروت في المنتصف + زر عرض الكل</span></div>
+        <div className={`dashboard-grid cards-style-${settings.cards.style}`} style={{ "--card-bg": settings.cards.style === "colored" ? "transparent" : settings.cards.background, "--card-text": settings.cards.textColor, "--card-accent": settings.cards.accentColor, "--card-icon-bg": settings.cards.iconBackground, "--card-radius": settings.cards.radius, "--card-gap": settings.cards.gap, "--card-width": settings.cards.width, "--card-height": settings.cards.height, "--card-title-size": settings.cards.titleSize, "--card-icon-size": settings.cards.iconSize, "--card-shadow": settings.cards.shadow ? "0 8px 18px rgba(15,23,42,.09)" : "none", "--card-border": settings.cards.border ? "rgba(226,232,240,.95)" : "transparent" } as CSSProperties}>
+          {modules.slice(0, 9).map((module) => <div key={module.id} className="dashboard-card" style={settings.cards.style === "colored" ? { "--card-bg": `linear-gradient(145deg,${module.color},color-mix(in srgb,${module.color} 72%,#000))` } as CSSProperties : undefined}><span className="dashboard-card-icon"><AppIcon name={module.icon} size={settings.cards.iconSize} /></span><strong>{module.title}</strong><i><AppIcon name="next" size={13} /></i></div>)}
+        </div>
+        <div className="cards-centered"><span className="cards-show-all">عرض كل الوحدات ({modules.length})</span><button className="magic-style-button static" title="تجربة الشكل التالي"><Sparkles size={15} /></button></div>
+      </div>
     </section>}
 
     {section === "menu" && <section className="settings-section">

@@ -1,9 +1,9 @@
 {
   "name": "cash-me-desktop",
-  "version": "2.1.0",
-  "description": "Cash-Me — كاش مي | نظام المبيعات ونقاط البيع (Windows Desktop)",
+  "version": "2.3.0",
+  "description": "CASH ME — نظام المبيعات ونقاط البيع (Windows Desktop)",
   "main": "main.js",
-  "author": "م/وائل الجمال",
+  "author": "م/ وائل الجمال",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "com.cashme.pos",
-    "productName": "Cash-Me",
+    "productName": "CASH ME",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -40,7 +40,7 @@
           ]
         }
       ],
-      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "artifactName": "CASH-ME-${version}-${arch}.${ext}",
       "icon": "build/icon.ico"
     },
     "nsis": {
@@ -49,22 +49,37 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Cash-Me",
+      "shortcutName": "CASH ME",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico",
-      "differentialPackage": false
+      "differentialPackage": false,
+      "include": "build/installer.nsh",
+      "installerHeader": "build/installerHeader.bmp",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/installerSidebar.bmp",
+      "installerLanguages": [
+        "ar_EG"
+      ],
+      "language": "1053",
+      "multiLanguageInstaller": false,
+      "uninstallDisplayName": "CASH ME ${version}",
+      "artifactName": "CASH-ME-${version}-Setup.${ext}"
     },
     "portable": {
-      "artifactName": "${productName}-${version}-Portable.${ext}"
+      "artifactName": "CASH-ME-${version}-Portable.${ext}"
     },
-    "copyright": "Cash-Me — م/وائل الجمال",
+    "copyright": "CASH ME — م/ وائل الجمال | 01222355769",
     "extraResources": [
       {
         "from": "payload",
         "to": "app"
+      },
+      {
+        "from": "tour",
+        "to": "tour"
       }
     ],
     "asar": true,
