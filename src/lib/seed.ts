@@ -80,8 +80,11 @@ export const seedParties: Party[] = [
   { id: "s4", type: "supplier", name: "دلتا للمنظفات", phone: "0403456789", address: "طنطا", balance: 1650 },
 ];
 
+/**
+ * أول تشغيل: لا يوجد مالك بعد — شاشتا «إنشاء حساب المالك» و«تسجيل الدخول».
+ * هؤلاء موظفون تجريبيون للعرض فقط، ويستطيع المالك مسحهم من شاشة المستخدمين.
+ */
 export const seedUsers: PosUser[] = [
-  { id: "u1", name: "م. وائل الجمال", username: "wael", password: "123456", role: "مدير النظام", active: true },
   { id: "u2", name: "أحمد سامي", username: "ahmed", password: "123456", role: "كاشير", active: true },
   { id: "u3", name: "منى خالد", username: "mona", password: "123456", role: "محاسب", active: true },
   { id: "u4", name: "كريم عادل", username: "karim", password: "123456", role: "مخزن", active: false },
@@ -91,14 +94,14 @@ const summary = (background: string, numberColor: string): { background: string;
 
 export const defaultSettings: AppSettings = {
   store: {
-    name: "كاش مي للتجارة",
-    englishName: "Cash-Me",
+    name: "CASH ME للتجارة",
+    englishName: "CASH ME",
     phone: "01222355769",
     address: "القاهرة - شارع التحرير",
     taxNumber: "123-456-789",
     commercialNumber: "98765",
     logo: "",
-    banner: { enabled: true, showLogo: true, title: "Cash-Me", subtitle: "إدارة أسرع.. بيع أذكى.. أرباح أوضح", height: 112, background: "linear-gradient(120deg,#075985,#2563eb 48%,#06b6d4)", image: "" },
+    banner: { enabled: true, showLogo: true, title: "CASH ME", subtitle: "إدارة أسرع.. بيع أذكى.. أرباح أوضح", height: 112, background: "linear-gradient(120deg,#7c2d12,#9a3412 42%,#ea580c)", image: "" },
   },
   appearance: { theme: "sky", fontFamily: "cairo", fontScale: 100, fontWeight: 600, letterSpacing: 0, buttonStyle: "rounded", primaryColor: "#ea580c", hoverColor: "#c2410c", pressedColor: "#9a3412", textColor: "#ffffff" },
   cards: { style: "light", background: "#ffffff", textColor: "#1e293b", accentColor: "#ea580c", iconBackground: "#fff3e8", radius: 12, gap: 10, width: 150, height: 96, titleSize: 11, iconSize: 24, shadow: true, border: true },
@@ -112,7 +115,7 @@ export const defaultSettings: AppSettings = {
   barcode: { width: 50, height: 32, style: "rounded", showName: true, showCode: true },
   invoice: { template: "thermal", header: "شكراً لتعاملكم معنا", footer: "البضاعة المباعة تُرد خلال 14 يوماً بحالتها الأصلية", showLogo: true, showTax: true, showBarcode: true },
   visibility: { globalSearch: true, sound: true, fullscreen: true, customerScreen: true, category: true, paymentMethod: true, instruction: true, invoiceNumber: true, productGrid: true, banner: true, previousBalance: true, afterBalance: true, login: false, windowControls: true },
-  login: { enabled: false, welcome: "مرحباً بك في كاش مي", username: "wael", password: "123456" },
+  login: { enabled: false, welcome: "مرحباً بك في CASH ME", username: "wael", password: "123456" },
   connection: { mode: "local", localPath: "C:\\CASHYOU\\Data\\cashyou.db", cloudUrl: "", lastStatus: "النظام متصل" },
   license: { plan: "سنة واحدة", key: "", expiry: "حد 20 لكل نوع", status: "trial" },
 };

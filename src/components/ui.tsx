@@ -35,9 +35,9 @@ export function Modal({ open, onClose, title, subtitle, children, width = 620, c
 
 export function StoreLogo({ src, size = 52, light = false }: { src?: string; size?: number; light?: boolean }) {
   const logoSrc = src || "/app-logo.png";
-  if (logoSrc) return <img src={logoSrc} alt="شعار Cash-Me" className="store-logo-image" style={{ width: size, height: size }} />;
+  if (logoSrc) return <img src={logoSrc} alt="شعار CASH ME" className="store-logo-image" style={{ width: size, height: size }} />;
   return (
-    <span className={`store-logo ${light ? "light" : ""}`} style={{ width: size, height: size }} aria-label="شعار Cash-Me">
+    <span className={`store-logo ${light ? "light" : ""}`} style={{ width: size, height: size }} aria-label="شعار CASH ME">
       <svg viewBox="0 0 64 64" width={size} height={size} fill="none" aria-hidden="true">
         <path d="M16 15h32a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V21a6 6 0 0 1 6-6Z" fill="currentColor" opacity=".16" />
         <path d="M19 10h26v29H19z" fill="currentColor" opacity=".92" />

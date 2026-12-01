@@ -40,10 +40,10 @@ export function SplashScreen() {
       <div className="splash-grid" /><div className="splash-orb one" /><div className="splash-orb two" />
       <section className="splash-content">
         <motion.div className="splash-logo-wrap" animate={{ y: [-9, 9, -9] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}>
-          <div className="splash-logo-ring"><img src="/logo-orange.png" alt="Cash-Me" className="splash-logo-img" /></div>
+          <div className="splash-logo-ring"><img src="/logo-orange.png" alt="CASH ME" className="splash-logo-img" /></div>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 }} className="splash-title">
-          <img src="/app-logo.png" alt="" className="splash-word" /><h1>كاش مي</h1><p>نظام إدارة المبيعات ونقاط البيع</p>
+          <img src="/app-logo.png" alt="" className="splash-word" /><h1>CASH ME</h1><p>نظام إدارة المبيعات ونقاط البيع</p>
         </motion.div>
         <div className="splash-progress"><motion.i initial={{ width: "3%" }} animate={{ width: "100%" }} transition={{ duration: 1.8, ease: "easeInOut" }} /></div>
         <small>جاري تجهيز مساحة العمل...</small>
@@ -93,8 +93,8 @@ export function LoginScreen() {
   return (
     <motion.main className="auth-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <section className="auth-brand-panel">
-        <img src="/logo-orange.png" alt="Cash-Me" className="auth-logo" />
-        <h2>أهلاً بك في Cash-Me</h2>
+        <img src="/logo-orange.png" alt="CASH ME" className="auth-logo" />
+        <h2>أهلاً بك في CASH ME</h2>
         <p>نظام المبيعات ونقاط البيع الذي يعمل على جهازك بدون إنترنت، مع قاعدة بيانات محلية ونسخ احتياطي بضغطة.</p>
         <ul>
           <li>فاتورة بيع سريع وباركود وشاشة زبون</li>
@@ -268,7 +268,7 @@ export function Dashboard() {
     <motion.i className="dashboard-scroll-progress" style={{ scaleX: scrollYProgress }} />
     <AnimatePresence>{settings.store.banner.enabled && settings.visibility.banner && <motion.section className="dashboard-banner" style={{ height: settings.store.banner.height, background: settings.store.banner.background, backgroundImage: settings.store.banner.image ? `linear-gradient(90deg,rgba(3,32,74,.78),rgba(3,32,74,.3)),url(${settings.store.banner.image})` : undefined, backgroundSize: "cover", backgroundPosition: "center", y: reduceMotion ? 0 : bannerY, scale: reduceMotion ? 1 : bannerScale, borderRadius: reduceMotion ? 15 : bannerRadius }} initial={{ opacity: 0, clipPath: "inset(0 50% 0 50%)" }} animate={{ opacity: 1, clipPath: "inset(0 0% 0 0%)" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: .65, ease: [0.22, 1, 0.36, 1] }}>
       <div className="banner-lines" /><div className="banner-quick-actions"><label title="رفع صورة للبانر"><ImagePlus size={15} /><input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadBanner(event.target.files?.[0])} /></label><button title="تخصيص البانر" onClick={() => navigate("settings")}><Palette size={15} /></button>{settings.store.banner.image && <button title="حذف صورة البانر" onClick={() => updateSettings({ store: { ...settings.store, banner: { ...settings.store.banner, image: "" } } })}><Trash2 size={14} /></button>}</div><div className="banner-copy"><small>نظام نقاط البيع الأكثر سهولة</small><h1>{settings.store.banner.title}</h1><p>{settings.store.banner.subtitle}</p></div>
-      {settings.store.banner.showLogo && <div className="banner-logo"><img src="/logo-orange.png" alt="Cash-Me" style={{ height: Math.max(46, Math.min(84, settings.store.banner.height - 20)), width: "auto", objectFit: "contain" }} /></div>}
+      {settings.store.banner.showLogo && <div className="banner-logo"><img src="/logo-orange.png" alt="CASH ME" style={{ height: Math.max(46, Math.min(84, settings.store.banner.height - 20)), width: "auto", objectFit: "contain" }} /></div>}
       <div className="banner-store"><strong>{settings.store.name}</strong><span>{settings.store.address}</span></div>
     </motion.section>}</AnimatePresence>
     <section className="dashboard-panel">

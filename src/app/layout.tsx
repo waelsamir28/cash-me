@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Cash-Me | كاش مي — نظام المبيعات ونقاط البيع",
-  description: "Cash-Me — نظام عربي متكامل لإدارة المبيعات والمشتريات والمخزون والحسابات — تصميم وتنفيذ م/وائل الجمال",
+  title: "CASH ME — نظام المبيعات ونقاط البيع",
+  description: "CASH ME — نظام عربي متكامل لإدارة المبيعات والمشتريات والمخزون والحسابات — تصميم وتنفيذ م/وائل الجمال",
   icons: { icon: "/favicon.ico", apple: "/app-logo.png" },
 };
 
