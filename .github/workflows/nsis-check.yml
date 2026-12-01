@@ -40,10 +40,12 @@ jobs:
           Get-ChildItem $nsisDir | Select-Object -First 8 Name
           $env:NSISDIR = $nsisDir
           # نسيج electron-builder يشارك في التركيب، فنشمله أيضاً
-          $tpl = "$PWD\ebtpl"
-          Copy-Item -Recurse "desktop\node_modules\app-builder-lib\templates\nsis" $tpl
+          # نُنسخ نسيج electron-builder بجوار سكربت الفحص (نفس أسماء الملفات تُظلّل
+          # desktop\build\installer.nsh القديم، لذا نستخدم مجلداً فرعياً)
+          New-Item -ItemType Directory -Force desktop\build\_fabric | Out-Null
+          Copy-Item -Recurse -Force "desktop\node_modules\app-builder-lib\templates\nsis\include\*" desktop\build\_fabric
           $res = Join-Path $PWD "desktop\build"
-          & $mk /INPUTCHARSET UTF8 /V3 "/DBUILD_RESOURCES_DIR=$res" "/X!addincludedir $tpl\include" "/X!addplugindir /x86-unicode $PWD\res\plugins\x86-unicode" desktop\build\nsis-check.nsi 2>&1 | Tee-Object check.log
+          & $mk /INPUTCHARSET UTF8 /V3 "/DBUILD_RESOURCES_DIR=$res" "/X!addincludedir desktop\build\_fabric" "/X!addplugindir /x86-unicode $PWD\res\plugins\x86-unicode" desktop\build\nsis-check.nsi 2>&1 | Tee-Object check.log
           if ($LASTEXITCODE -ne 0) {
             $lines = Get-Content check.log
             $n = 0
