@@ -332,14 +332,12 @@ FunctionEnd
 ; ===========================================================================
 !macro CashMeProgress PERCENT TEXT
   System::Call 'user32::SetWindowText(p $HWND_STATUS, t "${TEXT}")'
-  !ifdef CASHME_CHECK
-  !else
-    ; شريط التقدم BMP ممتد بحسب النسبة
-    Push $R2
-    IntOp $R2 ${PERCENT} * 466 / 100
-    System::Call 'user32::SetWindowPos(p $HWND_BAR_FILL, p 0, i 374, i 470, i $R2, i 8, i 0x0014)'
-    Pop $R2
-  !endif
+  ; شريط التقدم BMP ممتد بحسب النسبة
+  Push $R2
+  IntOp $R2 ${PERCENT} * 466
+  IntOp $R2 $R2 / 100
+  System::Call 'user32::SetWindowPos(p $HWND_BAR_FILL, p 0, i 374, i 470, i $R2, i 8, i 0x0014)'
+  Pop $R2
   Sleep 150
 !macroend
 
