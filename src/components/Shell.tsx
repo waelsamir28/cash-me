@@ -230,7 +230,7 @@ export function Dashboard() {
   const bannerScale = useTransform(scrollY, [0, 260], [1, 0.9]);
   const bannerRadius = useTransform(scrollY, [0, 260], [15, 32]);
   const filtered = useMemo(() => group === "الكل" ? modules : modules.filter((module) => module.group === group), [group]);
-  const visible = expanded ? filtered : filtered.slice(0, 9);
+  const visible = expanded ? filtered : filtered.slice(0, 15);
   const cards = settings.cards ?? { style: "light" as const, background: "#ffffff", textColor: "#1e293b", accentColor: "#ea580c", iconBackground: "#fff3e8", radius: 12, gap: 10, width: 150, height: 96, titleSize: 11, iconSize: 24, shadow: true, border: true };
   const cardVars = {
     "--card-bg": cards.style === "colored" ? "transparent" : cards.background,
@@ -280,8 +280,8 @@ export function Dashboard() {
         style={{ ...(cards.style === "colored" ? { ["--card-bg" as string]: `linear-gradient(145deg,${module.color},color-mix(in srgb,${module.color} 72%,#000))` } : {}) } as React.CSSProperties}
         initial={{ opacity: 0, y: 24, scale: .92 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: Math.min(index * .025, .45), duration: .35 }} layout
       ><span className="dashboard-card-shine" /><span className="dashboard-card-icon"><AppIcon name={module.icon} size={cards.iconSize} /></span><strong>{module.title}</strong><i><AppIcon name="next" size={13} /></i></motion.button>)}</motion.div>
-      {!expanded && filtered.length > 9 && <div className="cards-centered"><button className="cards-show-all" onClick={() => setExpanded(true)}>عرض كل الوحدات ({filtered.length})<ChevronLeft size={14} /></button></div>}
-      {expanded && filtered.length > 9 && <div className="cards-centered"><button className="cards-show-all" onClick={() => setExpanded(false)}>عرض أقل</button></div>}
+      {!expanded && filtered.length > 15 && <div className="cards-centered"><button className="cards-show-all" onClick={() => setExpanded(true)}>عرض كل الوحدات ({filtered.length})<ChevronLeft size={14} /></button></div>}
+      {expanded && filtered.length > 15 && <div className="cards-centered"><button className="cards-show-all" onClick={() => setExpanded(false)}>عرض أقل</button></div>}
     </section>
     <button className="magic-style-button" title="تغيير شكل الكروت فوراً" onClick={cycleCardStyle}><Sparkles size={15} /></button>
   </div>;
