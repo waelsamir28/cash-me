@@ -32,6 +32,7 @@ Var HWND_ART
 Var HWND_PANEL
 Var HWND_STATUS
 Var HWND_BAR
+Var HWND_BAR_FILL
 Var HWND_TIP
 Var HWND_BTN_NEXT
 Var HWND_BTN_BACK
@@ -120,6 +121,10 @@ Function CashMePaintPage
   System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x50000000, i 374, i 470, i 466, i 8, p $HWNDPARENT, p 0, p 0, p 0) p .$HWND_BAR'
   System::Call 'user32::SendMessage(p $HWND_BAR, i 0x00AC, i 0, t "$ArtDir\bar-track.bmp")'
 
+  ; تعبئة شريط التقدّم (تُوسَّع تدريجياً)
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x50000000, i 374, i 470, i 0, i 8, p $HWNDPARENT, p 0, p 0, p 0) p .$HWND_BAR_FILL'
+  System::Call 'user32::SendMessage(p $HWND_BAR_FILL, i 0x00AC, i 0, t "$ArtDir\bar-fill.bmp")'
+
   StrCpy $0 374
   StrCpy $1 440
   StrCpy $2 300
@@ -169,6 +174,10 @@ FunctionEnd
   ${If} $HWND_BAR != 0
     System::Call 'user32::DestroyWindow(p $HWND_BAR)'
     StrCpy $HWND_BAR 0
+  ${EndIf}
+  ${If} $HWND_BAR_FILL != 0
+    System::Call 'user32::DestroyWindow(p $HWND_BAR_FILL)'
+    StrCpy $HWND_BAR_FILL 0
   ${EndIf}
   ${If} $HWND_TIP != 0
     System::Call 'user32::DestroyWindow(p $HWND_TIP)'
@@ -319,40 +328,33 @@ Function CashMeBack
 FunctionEnd
 
 ; ===========================================================================
+;  تحديث شريط التقدّم والنص
+; ===========================================================================
+!macro CashMeProgress PERCENT TEXT
+  System::Call 'user32::SetWindowText(p $HWND_STATUS, t "${TEXT}")'
+  !ifdef CASHME_CHECK
+  !else
+    ; شريط التقدم BMP ممتد بحسب النسبة
+    Push $R2
+    IntOp $R2 ${PERCENT} * 466 / 100
+    System::Call 'user32::SetWindowPos(p $HWND_BAR_FILL, p 0, i 374, i 470, i $R2, i 8, i 0x0014)'
+    Pop $R2
+  !endif
+  Sleep 150
+!macroend
+
+; ===========================================================================
 ;  التثبيت الفعلي
 ; ===========================================================================
 Function CashMeDoInstall
-  SetOutPath "$PLUGINSDIR"
-  File /oname=app.7z "${APP_64}"
-
-  System::Call 'user32::SetWindowText(p $HWND_STATUS, t "جاري فك ضغط ملفات البرنامج…")'
+  !insertmacro CashMeProgress 5 "جاري تجهيز مجلد التثبيت…"
   CreateDirectory "$INSTDIR"
   SetOutPath "$INSTDIR"
-  !ifmacrodef extractAppPackage
-    !insertmacro extractAppPackage   ; نسيج electron-builder (يستخدم Nsis7z)
-  !else
-    Nsis7z::Extract "$PLUGINSDIR\app.7z"
-  !endif
-
-  ; اختصارات + سجل الإزالة
-  CreateShortCut "$DESKTOP\CASH ME.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
-  CreateDirectory "$SMPROGRAMS\CASH ME"
-  CreateShortCut "$SMPROGRAMS\CASH ME\CASH ME.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
-  CreateShortCut "$SMPROGRAMS\CASH ME\إزالة CASH ME.lnk" "$INSTDIR\Uninstall CASH ME.exe"
-
-  WriteRegStr HKCU "Software\CASH ME" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "DisplayName" "CASH ME ${VERSION}"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "Publisher" "م/ وائل الجمال"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "DisplayIcon" "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "UninstallString" '"$INSTDIR\Uninstall CASH ME.exe"'
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "InstallLocation" "$INSTDIR"
-  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "NoModify" 1
-  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "NoRepair" 1
-
-  ; شريط التقدم يكتمل ثم صفحة النهاية
+  !insertmacro installApplicationFiles     ; فك الضغط + الاختصارات + سجل الإزالة
+  !insertmacro CashMeProgress 92 "تم نسخ ملفات البرنامج…"
   System::Call 'user32::SetWindowText(p $HWND_STATUS, t "تم نسخ الملفات — تجهيز الاختصارات…")'
-  Sleep 400
+  Sleep 300
+  !insertmacro CashMeProgress 100 "تم التثبيت بنجاح"
   StrCpy $PageIndex 3
   !insertmacro CashMeClearPage
   Call CashMeFinishShow
@@ -373,6 +375,7 @@ Function .onGUIInit
   StrCpy $HWND_ART 0
   StrCpy $HWND_STATUS 0
   StrCpy $HWND_BAR 0
+  StrCpy $HWND_BAR_FILL 0
   StrCpy $HWND_TIP 0
   StrCpy $HWND_BTN_NEXT 0
   StrCpy $HWND_BTN_BACK 0
