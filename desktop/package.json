@@ -68,6 +68,6 @@
       }
     ],
     "asar": true,
-    "compression": "store"
+    "compression": "normal"
   }
 }
