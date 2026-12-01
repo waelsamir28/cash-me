@@ -1,7 +1,7 @@
 {
-  "name": "cashyou-desktop",
-  "version": "2.0.0",
-  "description": "CASH YOU — كاش يو | نظام المبيعات ونقاط البيع (Windows Desktop)",
+  "name": "cash-me-desktop",
+  "version": "2.1.0",
+  "description": "Cash-Me — كاش مي | نظام المبيعات ونقاط البيع (Windows Desktop)",
   "main": "main.js",
   "author": "م/وائل الجمال",
   "license": "UNLICENSED",
@@ -15,8 +15,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.cashyou.pos",
-    "productName": "CASH YOU",
+    "appId": "com.cashme.pos",
+    "productName": "Cash-Me",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -40,28 +40,35 @@
           ]
         }
       ],
-      "artifactName": "${productName}-${version}-${arch}.${ext}"
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "CASH YOU",
-      "perMachine": false,
+      "shortcutName": "Cash-Me",
       "runAfterFinish": true,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "solid": false,
+      "differentialPackage": false
     },
     "portable": {
       "artifactName": "${productName}-${version}-Portable.${ext}"
     },
-    "copyright": "CASH YOU — م/وائل الجمال",
+    "copyright": "Cash-Me — م/وائل الجمال",
     "extraResources": [
       {
         "from": "payload",
         "to": "app"
       }
     ],
-    "asar": true
+    "asar": true,
+    "compression": "store"
   }
 }

@@ -1,4 +1,4 @@
-name: Build CASH YOU Windows EXE
+name: Build Cash-Me Windows EXE
 
 on:
   push:
@@ -86,7 +86,7 @@ jobs:
       - name: Upload Windows EXE artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: CASHYOU-Windows-EXE
+          name: Cash-Me-Windows-EXE
           path: |
             desktop/dist/*.exe
             desktop/dist/latest.yml

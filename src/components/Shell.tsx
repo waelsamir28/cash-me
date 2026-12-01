@@ -43,7 +43,7 @@ export function SplashScreen() {
           <div className="splash-logo-ring"><StoreLogo src={settings.store.logo} size={94} light /></div>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 }} className="splash-title">
-          <span>CASH YOU</span><h1>كاش يو</h1><p>نظام إدارة المبيعات ونقاط البيع</p>
+          <span>Cash-Me</span><h1>كاش مي</h1><p>نظام إدارة المبيعات ونقاط البيع</p>
         </motion.div>
         <div className="splash-progress"><motion.i initial={{ width: "3%" }} animate={{ width: "100%" }} transition={{ duration: 1.8, ease: "easeInOut" }} /></div>
         <small>جاري تجهيز مساحة العمل...</small>
@@ -67,7 +67,7 @@ export function LoginScreen() {
       <div className="login-decoration" />
       <motion.form className="login-card" onSubmit={submit} initial={{ opacity: 0, y: 25, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }}>
         <StoreLogo src={settings.store.logo} size={72} />
-        <div className="login-brand">CASH YOU <span>كاش يو</span></div>
+        <div className="login-brand"><img src="/app-logo.png" alt="" width={28} height={28} className="brand-mark-logo" /> Cash-Me <span>كاش مي</span></div>
         <h1>{settings.login.welcome}</h1><p>سجّل الدخول للانتقال إلى الشاشة الرئيسية</p>
         <label className="login-field"><UserRound size={19} /><input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="اسم المستخدم" autoFocus /></label>
         <label className="login-field"><LockKeyhole size={19} /><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="كلمة المرور" /></label>

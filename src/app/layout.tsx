@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CASH YOU | كاش يو — نظام المبيعات ونقاط البيع",
-  description: "نظام عربي متكامل لإدارة المبيعات والمشتريات والمخزون والحسابات — تصميم وتنفيذ م/وائل الجمال",
+  title: "Cash-Me | كاش مي — نظام المبيعات ونقاط البيع",
+  description: "Cash-Me — نظام عربي متكامل لإدارة المبيعات والمشتريات والمخزون والحسابات — تصميم وتنفيذ م/وائل الجمال",
+  icons: { icon: "/favicon.ico", apple: "/app-logo.png" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1e293b" };

@@ -1,4 +1,4 @@
-name: Build CASHYOU Native EXE (VB.NET)
+name: Build Cash-Me Native EXE (VB.NET)
 
 # Alternative build: a small native WPF/SQLite build of the app.
 # The full POS (Next.js + embedded PostgreSQL) is produced by
@@ -44,7 +44,7 @@ jobs:
       - name: Upload CASH YOU EXE and activation tool
         uses: actions/upload-artifact@v4
         with:
-          name: CASHYOU-Native-Windows-x64
+          name: Cash-Me-Native-Windows-x64
           path: artifacts/CASHYOU-Windows-x64/**
           if-no-files-found: error
           retention-days: 30

@@ -48,3 +48,8 @@ button,input,select,textarea{font:inherit;text-align:center}button{cursor:pointe
 @media(max-width:900px){.barcode-designer-layout{grid-template-columns:1fr}.activation-page-hero{align-items:center;flex-direction:column}.activation-page-key{flex-direction:column;align-items:stretch}.trial-usage-grid{grid-template-columns:repeat(2,1fr)}.source-invoice-field{min-width:150px}.smart-supplier>span:last-child{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.splash-logo-wrap{transform:none!important}}
 @media print{@page{margin:5mm}html,body{height:auto;overflow:visible;background:#fff}body *{visibility:hidden!important}.print-receipt,.print-receipt *{visibility:visible!important}.print-receipt{position:absolute;top:0;right:0;left:0;margin:auto;box-shadow:none;border:0;max-height:none;overflow:visible;padding:0}.print-receipt.template-thermal,.print-receipt.template-compact{width:76mm;max-width:76mm}.print-receipt.template-a4{width:190mm;max-width:190mm}.barcode-print-sheet{width:100%;max-width:100%;position:absolute}.barcode-label-grid{grid-template-columns:repeat(2,80mm);gap:4mm}.barcode-label{break-inside:avoid}.modal-backdrop{position:static;background:#fff;padding:0}.print-actions,.modal-header{display:none!important}}
+
+/* Cash-Me logo (transparent PNG, letter-spacing tuned for the word-mark) */
+.store-logo-image{object-fit:contain;background:transparent}
+.brand-mark-logo{object-fit:contain;border-radius:6px}
+.brand-mark b{letter-spacing:.4px}

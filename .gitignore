@@ -14,8 +14,8 @@ desktop/payload/
 desktop/dist/
 desktop/node_modules/
 desktop/release/
-build/
-artifacts/
+/artifacts/
+# note: desktop/build holds the app icons and IS committed
 
 # local database & backups
 cashyou-data/

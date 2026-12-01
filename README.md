@@ -1,4 +1,4 @@
-# CASH YOU — كاش يو
+# Cash-Me — كاش مي
 
 نظام مبيعات ونقاط بيع (POS) عربي متكامل: أصناف، فواتير بيع وشراء، مرتجعات، مخزون، عملاء وموردين،
 تحصيلات، تقارير، نسخ احتياطي، وترخيص مرتبط بالجهاز.
@@ -15,10 +15,10 @@ npm start
 ## نسخة Windows EXE (بدون أي قاعدة بيانات خارجية)
 
 نسخة سطح المكتب تُغلَّف بـ Electron وتحتوي **PostgreSQL مدمج** (PGlite/WASM)، فيعمل البرنامج على أي جهاز Windows
-بدون تثبيت سيرفر قاعدة بيانات.
+بدون تثبيت سيرفر قاعدة بيانات. حجم المثبّت صغير والتثبيت سريع (بدون ضغط).
 
-- البناء عبر GitHub Actions: تبويب **Actions** ← **Build CASH YOU Windows EXE** ← **Run workflow** ← نزّل الـ Artifact
-  `CASHYOU-Windows-EXE`.
+- البناء عبر GitHub Actions: تبويب **Actions** ← **Build Cash-Me Windows EXE** ← **Run workflow** ← نزّل الـ Artifact
+  `Cash-Me-Windows-EXE`.
 - أو محلياً على Windows: `npm install` ثم `npm run dist:win` (الناتج في `desktop/dist`).
 
 التفاصيل الكاملة في [`desktop/README.md`](desktop/README.md).
@@ -40,6 +40,6 @@ tools/              مولّد أكواد التفعيل (HTML يعمل بدون
 | البيئة | كيف تعمل |
 | --- | --- |
 | ويب / سحابة | `DATABASE_URL` → PostgreSQL عادي عبر `pg` |
-| نسخة Windows | لا يوجد `DATABASE_URL` → PostgreSQL مدمج (PGlite) محفوظ في `%APPDATA%\CASH YOU\data\database` |
+| نسخة Windows | لا يوجد `DATABASE_URL` → PostgreSQL مدمج (PGlite) محفوظ في `%APPDATA%\Cash-Me\data\database` |
 
 الجداول تُنشأ تلقائياً عند أول تشغيل (`src/db/embedded-schema.ts`).

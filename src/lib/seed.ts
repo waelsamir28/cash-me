@@ -91,14 +91,14 @@ const summary = (background: string, numberColor: string): { background: string;
 
 export const defaultSettings: AppSettings = {
   store: {
-    name: "كاش يو للتجارة",
-    englishName: "CASH YOU",
+    name: "كاش مي للتجارة",
+    englishName: "Cash-Me",
     phone: "01222355769",
     address: "القاهرة - شارع التحرير",
     taxNumber: "123-456-789",
     commercialNumber: "98765",
     logo: "",
-    banner: { enabled: true, showLogo: true, title: "CASH YOU", subtitle: "إدارة أسرع.. بيع أذكى.. أرباح أوضح", height: 112, background: "linear-gradient(120deg,#075985,#2563eb 48%,#06b6d4)", image: "" },
+    banner: { enabled: true, showLogo: true, title: "Cash-Me", subtitle: "إدارة أسرع.. بيع أذكى.. أرباح أوضح", height: 112, background: "linear-gradient(120deg,#075985,#2563eb 48%,#06b6d4)", image: "" },
   },
   appearance: { theme: "sky", fontFamily: "cairo", fontScale: 100, buttonStyle: "rounded", primaryColor: "#2563eb", hoverColor: "#1d4ed8", pressedColor: "#1e40af", textColor: "#ffffff" },
   menu: {
@@ -111,7 +111,7 @@ export const defaultSettings: AppSettings = {
   barcode: { width: 50, height: 32, style: "rounded", showName: true, showCode: true },
   invoice: { template: "thermal", header: "شكراً لتعاملكم معنا", footer: "البضاعة المباعة تُرد خلال 14 يوماً بحالتها الأصلية", showLogo: true, showTax: true, showBarcode: true },
   visibility: { globalSearch: true, sound: true, fullscreen: true, customerScreen: true, category: true, paymentMethod: true, instruction: true, invoiceNumber: true, productGrid: true, banner: true, previousBalance: true, afterBalance: true, login: false, windowControls: true },
-  login: { enabled: false, welcome: "مرحباً بك في كاش يو", username: "wael", password: "123456" },
+  login: { enabled: false, welcome: "مرحباً بك في كاش مي", username: "wael", password: "123456" },
   connection: { mode: "local", localPath: "C:\\CASHYOU\\Data\\cashyou.db", cloudUrl: "", lastStatus: "النظام متصل" },
   license: { plan: "سنة واحدة", key: "", expiry: "حد 20 لكل نوع", status: "trial" },
 };
