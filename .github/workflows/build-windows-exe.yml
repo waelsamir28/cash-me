@@ -54,7 +54,7 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: '1'
 
-      - name: Prepare Electron payload (desktop/app)
+      - name: Prepare Electron payload (desktop/payload)
         run: node scripts/prepare-desktop.js
 
       - name: Install desktop dependencies (Electron)
@@ -63,10 +63,27 @@ jobs:
 
       - name: Build Setup + Portable EXE with electron-builder
         working-directory: desktop
-        run: npm run dist
+        shell: pwsh
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm run dist 2>&1 | Tee-Object -FilePath dist-build.log
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::electron-builder failed — see annotations below"
+            Get-Content dist-build.log -Tail 40 | ForEach-Object {
+              if ($_.Trim()) { Write-Host "::error::$($_ -replace '%', '%25' -replace "`r", '')" }
+            }
+            exit 1
+          }
+
+      - name: Upload electron-builder log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: electron-builder-log
+          path: desktop/dist-build.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Show produced files
         shell: pwsh
