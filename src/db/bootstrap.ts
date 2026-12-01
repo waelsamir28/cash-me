@@ -1,0 +1,57 @@
+import { desc } from "drizzle-orm";
+import { db } from "@/db";
+import { categories, invoices, parties, products, records, settings, users } from "./schema";
+import { defaultSettings, seedCategories, seedInvoices, seedParties, seedProducts, seedUsers } from "@/lib/seed";
+import type { AppSettings, BootstrapData, Invoice, PosRecord } from "@/lib/types";
+
+let seedPromise: Promise<void> | null = null;
+
+async function seed() {
+  const existing = await db.select({ id: settings.id }).from(settings).limit(1);
+  if (existing.length === 0) {
+    await db.insert(settings).values({ id: "default", data: defaultSettings }).onConflictDoNothing();
+    await db.insert(categories).values(seedCategories).onConflictDoNothing();
+    await db.insert(products).values(defaultSettings.license.status === "trial" ? seedProducts.slice(0, 20) : seedProducts).onConflictDoNothing();
+    await db.insert(parties).values(seedParties).onConflictDoNothing();
+    await db.insert(users).values(seedUsers).onConflictDoNothing();
+    const samples = seedInvoices();
+    await db.insert(invoices).values(samples.map(({ id: _id, createdAt, ...invoice }) => ({ ...invoice, createdAt: new Date(createdAt) }))).onConflictDoNothing();
+    await db.insert(records).values([
+      { kind: "activity", title: "تهيئة النظام", amount: 0, details: "تم تجهيز قاعدة البيانات وكتالوج الأصناف" },
+      { kind: "expense", title: "مصروفات نقل بضاعة", amount: 350, details: "نقل توريدات شركة النور للتموين" },
+      { kind: "note", title: "مراجعة نواقص المخزون", amount: 0, details: "مراجعة صنف أعواد القطن قبل نهاية الوردية" },
+    ]).onConflictDoNothing();
+  }
+}
+
+export async function ensureSeed() {
+  if (!seedPromise) seedPromise = seed().catch((error) => { seedPromise = null; throw error; });
+  return seedPromise;
+}
+
+function normalizeSettings(saved?: AppSettings): AppSettings {
+  if (!saved) return defaultSettings;
+  return { ...defaultSettings, ...saved, store: { ...defaultSettings.store, ...saved.store, banner: { ...defaultSettings.store.banner, ...saved.store.banner, image: saved.store.banner?.image ?? "" } }, barcode: { ...defaultSettings.barcode, ...saved.barcode } };
+}
+
+export async function getBootstrapData(): Promise<BootstrapData> {
+  await ensureSeed();
+  const [productRows, categoryRows, partyRows, invoiceRows, userRows, recordRows, settingRows] = await Promise.all([
+    db.select().from(products).orderBy(products.code),
+    db.select().from(categories).orderBy(categories.name),
+    db.select().from(parties).orderBy(parties.name),
+    db.select().from(invoices).orderBy(desc(invoices.number)),
+    db.select().from(users).orderBy(users.name),
+    db.select().from(records).orderBy(desc(records.createdAt)),
+    db.select().from(settings).limit(1),
+  ]);
+  return {
+    products: productRows.map((product) => ({ ...product, unitsPerBox: product.unitsPerBox || 12, boxPrice: product.boxPrice || product.price * (product.unitsPerBox || 12) })),
+    categories: categoryRows,
+    parties: partyRows as BootstrapData["parties"],
+    users: userRows as BootstrapData["users"],
+    settings: normalizeSettings(settingRows[0]?.data),
+    invoices: invoiceRows.map((row): Invoice => ({ ...row, type: row.type as Invoice["type"], paymentType: row.paymentType as Invoice["paymentType"], overpaymentMode: row.overpaymentMode as Invoice["overpaymentMode"], createdAt: row.createdAt.toISOString() })),
+    records: recordRows.map((row): PosRecord => ({ ...row, kind: row.kind as PosRecord["kind"], createdAt: row.createdAt.toISOString() })),
+  };
+}

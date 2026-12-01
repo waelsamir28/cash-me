@@ -1,0 +1,36 @@
+# CASH YOU — Desktop (Electron)
+
+تغليف تطبيق الويب (Next.js) كتطبيق Windows عبر Electron + electron-builder.
+
+## البناء محلياً
+
+```powershell
+# من جذر المشروع
+npm install --no-audit --no-fund
+npm run build
+
+# تجهيز ملفات standalone
+mkdir desktop\app
+xcopy /E /I .next\standalone\* desktop\app\
+xcopy /E /I public desktop\app\public
+xcopy /E /I .next\static desktop\app\.next\static
+
+# تثبيت Electron وبناء EXE
+cd desktop
+npm install --no-audit --no-fund
+npm run dist
+```
+
+الناتج في `desktop/dist/`:
+- `CASH YOU-1.9.1-x64.exe` (Setup)
+- `CASH YOU-1.9.1-Portable.exe` (Portable)
+- `latest.yml` (للتحديث التلقائي)
+
+## البناء عبر GitHub Actions
+
+الـWorkflow في `.github/workflows/build-windows-exe.yml` يعمل عند:
+- Push على `main`
+- Tag مثل `v1.9.1`
+- تشغيل يدوي من تبويب Actions
+
+ويرفع Artifact باسم `Fatora-Windows-EXE`، وينشر GitHub Release عند وجود Tag.

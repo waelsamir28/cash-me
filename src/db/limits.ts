@@ -1,0 +1,20 @@
+import { sql } from "drizzle-orm";
+import { db } from "@/db";
+import { settings } from "./schema";
+
+export type LimitedEntity = "products" | "invoices" | "customers" | "suppliers" | "users" | "categories" | "records";
+const arabicNames: Record<LimitedEntity, string> = { products: "الأصناف", invoices: "الفواتير", customers: "العملاء", suppliers: "الموردين", users: "المستخدمين", categories: "التصنيفات", records: "السجلات" };
+
+export async function assertCanCreate(entity: LimitedEntity) {
+  const [setting] = await db.select({ data: settings.data }).from(settings).limit(1);
+  if (setting?.data.license.status !== "trial") return;
+  let query = sql`select count(*)::int as value from pos_products`;
+  if (entity === "invoices") query = sql`select count(*)::int as value from pos_invoices`;
+  if (entity === "users") query = sql`select count(*)::int as value from pos_users`;
+  if (entity === "categories") query = sql`select count(*)::int as value from pos_categories`;
+  if (entity === "records") query = sql`select count(*)::int as value from pos_records where kind in ('expense','note')`;
+  if (entity === "customers") query = sql`select count(*)::int as value from pos_parties where type = 'customer' and id <> 'c0'`;
+  if (entity === "suppliers") query = sql`select count(*)::int as value from pos_parties where type = 'supplier' and id <> 's0'`;
+  const result = await db.execute(query);
+  if (Number(result.rows[0]?.value ?? 0) >= 20) throw new Error(`النسخة التجريبية محدودة بـ 20 في ${arabicNames[entity]}. فعّل البرنامج لإضافة المزيد`);
+}

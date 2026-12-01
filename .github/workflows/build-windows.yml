@@ -1,0 +1,40 @@
+name: Build CASH YOU Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - 'tools/cashyou-activation-generator.html'
+      - '.github/workflows/build-windows.yml'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore VB.NET WPF dependencies
+        run: dotnet restore desktop/CashYou/CashYou.vbproj
+
+      - name: Publish self-contained Windows executable
+        run: dotnet publish desktop/CashYou/CashYou.vbproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/CASHYOU-Windows-x64
+
+      - name: Include offline activation generator
+        run: Copy-Item tools/cashyou-activation-generator.html artifacts/CASHYOU-Windows-x64/cashyou-activation-generator.html
+        shell: pwsh
+
+      - name: Upload CASH YOU EXE and activation tool
+        uses: actions/upload-artifact@v4
+        with:
+          name: CASHYOU-Windows-x64
+          path: artifacts/CASHYOU-Windows-x64/**
+          if-no-files-found: error
+          retention-days: 30

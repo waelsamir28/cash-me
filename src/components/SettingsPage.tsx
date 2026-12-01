@@ -1,0 +1,116 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Check, ChevronDown, ChevronUp, ImagePlus, Trash2 } from "lucide-react";
+import { menuLabels } from "@/lib/modules";
+import { summaryLabels, type AppSettings, type SummaryAlign, type SummaryKey } from "@/lib/types";
+import { usePos } from "./store";
+import { AppIcon } from "./AppIcon";
+import { StoreLogo, Toggle } from "./ui";
+
+const sections = [
+  { id: "store", label: "بيانات المحل واللوجو", icon: "store" },
+  { id: "appearance", label: "الثيمات والألوان والخطوط", icon: "palette" },
+  { id: "menu", label: "القائمة وخانات المبالغ", icon: "menu" },
+  { id: "animations", label: "الحركات والأنيميشن", icon: "moves" },
+  { id: "invoice", label: "الفاتورة وإخفاء العناصر", icon: "receipt" },
+];
+const themes = [
+  { id: "sky", name: "سماء ويندوز", colors: ["#eff6ff", "#2563eb", "#1d4ed8", "#1e40af"], primary: "#2563eb", hover: "#1d4ed8", pressed: "#1e40af" },
+  { id: "mint", name: "نعناع فاتح", colors: ["#ecfdf5", "#059669", "#047857", "#065f46"], primary: "#059669", hover: "#047857", pressed: "#065f46" },
+  { id: "lavender", name: "لافندر هادئ", colors: ["#f5f3ff", "#7c3aed", "#6d28d9", "#5b21b6"], primary: "#7c3aed", hover: "#6d28d9", pressed: "#5b21b6" },
+  { id: "sand", name: "رملي دافئ", colors: ["#fffbeb", "#d97706", "#b45309", "#92400e"], primary: "#d97706", hover: "#b45309", pressed: "#92400e" },
+  { id: "rose", name: "وردي عصري", colors: ["#fff1f2", "#e11d48", "#be123c", "#9f1239"], primary: "#e11d48", hover: "#be123c", pressed: "#9f1239" },
+  { id: "ocean", name: "محيط صافٍ", colors: ["#ecfeff", "#0891b2", "#0e7490", "#155e75"], primary: "#0891b2", hover: "#0e7490", pressed: "#155e75" },
+  { id: "frost", name: "صقيع ويندوز", colors: ["#f8fafc", "#475569", "#334155", "#1e293b"], primary: "#475569", hover: "#334155", pressed: "#1e293b" },
+  { id: "pearl", name: "لؤلؤي هادئ", colors: ["#f5f7fb", "#6366f1", "#4f46e5", "#4338ca"], primary: "#6366f1", hover: "#4f46e5", pressed: "#4338ca" },
+  { id: "peach", name: "خوخي فاتح", colors: ["#fff7ed", "#f97316", "#ea580c", "#c2410c"], primary: "#f97316", hover: "#ea580c", pressed: "#c2410c" },
+  { id: "lime", name: "ليمون ناعم", colors: ["#f7fee7", "#65a30d", "#4d7c0f", "#3f6212"], primary: "#65a30d", hover: "#4d7c0f", pressed: "#3f6212" },
+  { id: "steel", name: "أزرق فولاذي", colors: ["#f0f9ff", "#0369a1", "#075985", "#0c4a6e"], primary: "#0369a1", hover: "#075985", pressed: "#0c4a6e" },
+];
+const animationOptions = {
+  screen: [["fade", "Fade — ظهور ناعم"], ["slideRight", "Slide Right — انزلاق يمين"], ["slideLeft", "Slide Left — انزلاق يسار"], ["zoom", "Zoom In — تقريب"], ["flip", "Flip — قلب"], ["slideUp", "Slide Up — صعود"]],
+  menu: [["dropdown", "Drop Down — نزول"], ["fadeExpand", "Fade Expand — اتساع"], ["slideIn", "Slide In — دخول جانبي"], ["bounce", "Bounce — ارتداد"], ["scale", "Scale — تكبير"], ["unfold", "Unfold — فتح"]],
+  buttons: [["lift", "Lift — رفع"], ["pulse", "Pulse — نبض"], ["tilt", "Tilt — ميلان"], ["ripple", "Ripple — موجة"], ["glow", "Glow — توهج"], ["flip", "Flip — قلب"]],
+};
+const visibilityLabels: Record<string, string> = {
+  globalSearch: "أيقونة البحث الشامل في الشريط العلوي", sound: "أيقونة الصوت الصغيرة", fullscreen: "زر تكبير الشاشة", windowControls: "أزرار التحكم في النافذة",
+  customerScreen: "زر شاشة الزبون", category: "قائمة التصنيفات في الفاتورة", paymentMethod: "اختيار طريقة الدفع", instruction: "شريط تعليمات الباركود",
+  invoiceNumber: "شارة رقم الفاتورة", productGrid: "شبكة الأصناف باللمس", banner: "بانر الشعار في الرئيسية", previousBalance: "خانة الرصيد السابق", afterBalance: "خانة الرصيد بعد الفاتورة",
+};
+
+export function SettingsPage() {
+  const { settings, updateSettings, notify } = usePos();
+  const [section, setSection] = useState("store");
+  useEffect(() => { const handler = (event: Event) => setSection((event as CustomEvent<string>).detail); window.addEventListener("settings-section", handler); return () => window.removeEventListener("settings-section", handler); }, []);
+  const updateStore = (patch: Partial<AppSettings["store"]>) => updateSettings({ store: { ...settings.store, ...patch } });
+  const updateAppearance = (patch: Partial<AppSettings["appearance"]>) => updateSettings({ appearance: { ...settings.appearance, ...patch } });
+  const updateMenu = (patch: Partial<AppSettings["menu"]>) => updateSettings({ menu: { ...settings.menu, ...patch } });
+  const updateInvoice = (patch: Partial<AppSettings["invoice"]>) => updateSettings({ invoice: { ...settings.invoice, ...patch } });
+  const uploadBanner = (file?: File) => {
+    if (!file) return;
+    if (file.size > 2_500_000) { notify("اختر صورة بانر أقل من 2.5 ميجابايت", "error"); return; }
+    const reader = new FileReader(); reader.onload = () => { updateStore({ banner: { ...settings.store.banner, image: String(reader.result) } }); notify("تم تحديث صورة البانر"); }; reader.readAsDataURL(file);
+  };
+  const uploadLogo = (file?: File) => {
+    if (!file) return;
+    if (file.size > 1_500_000) { notify("اختر صورة شعار أقل من 1.5 ميجابايت", "error"); return; }
+    const reader = new FileReader(); reader.onload = () => { updateStore({ logo: String(reader.result) }); notify("تم تحديث شعار المحل في البرنامج والفاتورة"); }; reader.readAsDataURL(file);
+  };
+  const moveMenuItem = (index: number, direction: -1 | 1) => {
+    const items = [...settings.menu.items]; const target = index + direction; if (target < 0 || target >= items.length) return;
+    [items[index], items[target]] = [items[target], items[index]]; updateMenu({ items });
+  };
+  const updateSummary = (key: SummaryKey, patch: Partial<AppSettings["summary"][SummaryKey]>) => updateSettings({ summary: { ...settings.summary, [key]: { ...settings.summary[key], ...patch } } });
+  const unifySummary = () => {
+    const base = settings.summary.net;
+    const summary = Object.fromEntries((Object.keys(settings.summary) as SummaryKey[]).map((key) => [key, { ...settings.summary[key], width: base.width, height: base.height, fontSize: base.fontSize }])) as AppSettings["summary"];
+    updateSettings({ summary }); notify("تم توحيد أبعاد خانات المبالغ وحجم أرقامها");
+  };
+
+  return <div className="settings-screen page-scroll">
+    <header className="page-title-row"><div><span className="eyebrow">تخصيص كامل ومحفوظ تلقائياً</span><h1>الإعدادات</h1><p>اضبط المحل والمظهر والقائمة والفاتورة لتناسب طريقة عملك.</p></div><span className="autosave-badge"><Check size={14} />الحفظ التلقائي مفعّل</span></header>
+    <nav className="settings-pills">{sections.map((item) => <button key={item.id} className={section === item.id ? "active" : ""} onClick={() => setSection(item.id)}><AppIcon name={item.icon} size={17} /><span>{item.label}</span></button>)}</nav>
+
+    {section === "store" && <section className="settings-section">
+      <div className="settings-section-heading"><span>01</span><div><h2>بيانات المحل واللوجو</h2><p>تُستخدم هذه البيانات في البانر والإيصالات وشاشة الترحيب.</p></div></div>
+      <div className="settings-layout-two"><div className="settings-card"><h3>بيانات النشاط</h3><div className="form-grid two"><SettingsInput label="اسم المحل" value={settings.store.name} onChange={(value) => updateStore({ name: value })} /><SettingsInput label="الاسم الإنجليزي" value={settings.store.englishName} onChange={(value) => updateStore({ englishName: value })} ltr /><SettingsInput label="رقم الهاتف" value={settings.store.phone} onChange={(value) => updateStore({ phone: value })} ltr /><SettingsInput label="العنوان" value={settings.store.address} onChange={(value) => updateStore({ address: value })} /><SettingsInput label="الرقم الضريبي" value={settings.store.taxNumber} onChange={(value) => updateStore({ taxNumber: value })} ltr /><SettingsInput label="السجل التجاري" value={settings.store.commercialNumber} onChange={(value) => updateStore({ commercialNumber: value })} ltr /></div></div>
+        <div className="settings-card logo-settings"><h3>شعار المحل</h3><div className="logo-uploader"><div className="logo-preview"><StoreLogo src={settings.store.logo} size={92} /></div><div><strong>شعار واضح بخلفية شفافة</strong><p>PNG أو JPG بحد أقصى 1.5 ميجابايت</p><label className="primary-button upload-label"><ImagePlus size={17} />رفع شعار<input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(e) => uploadLogo(e.target.files?.[0])} /></label>{settings.store.logo && <button className="text-danger" onClick={() => updateStore({ logo: "" })}><Trash2 size={14} />استعادة الشعار الافتراضي</button>}</div></div></div></div>
+      <div className="settings-card banner-settings"><div className="card-title-line"><h3>بانر الرئيسية</h3><Toggle checked={settings.store.banner.enabled} onChange={(enabled) => updateStore({ banner: { ...settings.store.banner, enabled } })} label="إظهار البانر" /></div><div className="form-grid three"><SettingsInput label="العنوان الرئيسي" value={settings.store.banner.title} onChange={(value) => updateStore({ banner: { ...settings.store.banner, title: value } })} /><SettingsInput label="النص التعريفي" value={settings.store.banner.subtitle} onChange={(value) => updateStore({ banner: { ...settings.store.banner, subtitle: value } })} /><SettingsInput label="خلفية CSS / تدرج لوني" value={settings.store.banner.background} onChange={(value) => updateStore({ banner: { ...settings.store.banner, background: value } })} ltr /><RangeField label="ارتفاع البانر" value={settings.store.banner.height} min={80} max={180} suffix="px" onChange={(value) => updateStore({ banner: { ...settings.store.banner, height: value } })} /><Toggle checked={settings.store.banner.showLogo} onChange={(showLogo) => updateStore({ banner: { ...settings.store.banner, showLogo } })} label="إظهار اللوجو داخل البانر" /></div><div className="banner-image-controls"><label className="secondary-button upload-label"><ImagePlus size={16} />رفع صورة للبانر<input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadBanner(event.target.files?.[0])} /></label>{settings.store.banner.image && <button className="text-danger" onClick={() => updateStore({ banner: { ...settings.store.banner, image: "" } })}><Trash2 size={14} />حذف صورة البانر</button>}</div><div className="banner-mini-preview" style={{ background: settings.store.banner.background, backgroundImage: settings.store.banner.image ? `linear-gradient(90deg,rgba(3,32,74,.72),rgba(3,32,74,.25)),url(${settings.store.banner.image})` : undefined, backgroundSize: "cover", backgroundPosition: "center", height: Math.min(110, settings.store.banner.height) }}>{settings.store.banner.showLogo && <StoreLogo src={settings.store.logo} size={65} light />}<div><strong>{settings.store.banner.title}</strong><span>{settings.store.banner.subtitle}</span></div></div></div>
+    </section>}
+
+    {section === "appearance" && <section className="settings-section">
+      <div className="settings-section-heading"><span>02</span><div><h2>الثيمات والألوان والخطوط</h2><p>قوالب فاتحة متكاملة مع تحكم مستقل في حالات الأزرار.</p></div></div>
+      <div className="settings-card"><h3>قوالب الثيمات الفاتحة</h3><div className="theme-template-grid">{themes.map((theme) => <button key={theme.id} className={settings.appearance.theme === theme.id ? "selected" : ""} onClick={() => updateAppearance({ theme: theme.id, primaryColor: theme.primary, hoverColor: theme.hover, pressedColor: theme.pressed })}><div className="theme-preview" style={{ background: theme.colors[0] }}><i style={{ background: theme.colors[1] }} /><i style={{ background: theme.colors[1], opacity: .65 }} /><i style={{ background: theme.colors[1], opacity: .25 }} /></div><strong>{theme.name}</strong>{settings.appearance.theme === theme.id && <span><Check size={13} /></span>}</button>)}</div></div>
+      <div className="settings-layout-two"><div className="settings-card"><h3>قوالب الخطوط</h3><div className="font-templates">{[["cairo", "Cairo / ويندوز الحديث", "Segoe UI"], ["tahoma", "Tahoma / واضح ومضغوط", "Tahoma"], ["arial", "Arial / تقليدي", "Arial"], ["traditional", "Traditional Arabic / كلاسيكي", "Traditional Arabic"]].map(([id, name, family]) => <button key={id} className={settings.appearance.fontFamily === id ? "selected" : ""} onClick={() => updateAppearance({ fontFamily: id })} style={{ fontFamily: family }}><strong>كاش يو</strong><span>{name}</span></button>)}</div><RangeField label="حجم الخط العام" value={settings.appearance.fontScale} min={85} max={120} suffix="%" onChange={(fontScale) => updateAppearance({ fontScale })} /></div>
+        <div className="settings-card"><h3>قوالب الأزرار</h3><div className="button-templates">{[["rounded", "زوايا ويندوز"], ["soft", "حواف ناعمة"], ["pill", "كبسولة"], ["square", "هندسي"]].map(([id, label]) => <button key={id} data-style={id} className={settings.appearance.buttonStyle === id ? "selected" : ""} onClick={() => updateAppearance({ buttonStyle: id })}>{label}</button>)}</div><div className="button-preview"><button data-motion={settings.animations.buttons}>معاينة الزر وحركته</button></div></div></div>
+      <div className="settings-card"><h3>ألوان الأزرار والنصوص</h3><div className="color-control-grid"><ColorField label="اللون الأساسي للزر" value={settings.appearance.primaryColor} onChange={(primaryColor) => updateAppearance({ primaryColor })} /><ColorField label="لون المرور Hover" value={settings.appearance.hoverColor} onChange={(hoverColor) => updateAppearance({ hoverColor })} /><ColorField label="لون الضغط Pressed" value={settings.appearance.pressedColor} onChange={(pressedColor) => updateAppearance({ pressedColor })} /><ColorField label="لون كلام الزر" value={settings.appearance.textColor} onChange={(textColor) => updateAppearance({ textColor })} /></div></div>
+    </section>}
+
+    {section === "menu" && <section className="settings-section">
+      <div className="settings-section-heading"><span>03</span><div><h2>تخصيص القائمة الرئيسية وخانات المبالغ</h2><p>رتّب عناصر القائمة وغيّر شفافيتها وشكّل كل خانة مالية على حدة.</p></div></div>
+      <div className="settings-layout-two menu-custom-layout"><div className="settings-card"><h3>ألوان القائمة والشفافية</h3><div className="color-control-grid three"><ColorField label="خلفية القائمة" value={settings.menu.backgroundColor} onChange={(backgroundColor) => updateMenu({ backgroundColor })} /><ColorField label="لون الكلام" value={settings.menu.textColor} onChange={(textColor) => updateMenu({ textColor })} /><ColorField label="لون الأزرار" value={settings.menu.buttonColor} onChange={(buttonColor) => updateMenu({ buttonColor })} /></div><RangeField label="شريط شفافية القائمة" value={settings.menu.opacity} min={35} max={100} suffix="%" onChange={(opacity) => updateMenu({ opacity })} /><div className="menu-style-preview" style={{ background: settings.menu.backgroundColor, opacity: settings.menu.opacity / 100 }}><div style={{ background: settings.menu.buttonColor, color: settings.menu.textColor }}><AppIcon name="home" size={16} /><span>الرئيسية</span><i /></div><div style={{ background: settings.menu.buttonColor, color: settings.menu.textColor }}><AppIcon name="receipt" size={16} /><span>فاتورة بيع سريع</span><i /></div></div></div>
+        <div className="settings-card menu-order-card"><h3>إظهار العناصر وترتيبها</h3><div className="menu-order-list">{settings.menu.items.map((item, index) => <div key={item.id}><input type="checkbox" checked={item.visible} onChange={(e) => updateMenu({ items: settings.menu.items.map((current) => current.id === item.id ? { ...current, visible: e.target.checked } : current) })} /><AppIcon name={menuLabels[item.id]?.icon ?? "menu"} size={15} /><span>{menuLabels[item.id]?.title ?? item.id}</span><button disabled={index === 0} onClick={() => moveMenuItem(index, -1)} title="تحريك لأعلى"><ChevronUp size={14} /></button><button disabled={index === settings.menu.items.length - 1} onClick={() => moveMenuItem(index, 1)} title="تحريك لأسفل"><ChevronDown size={14} /></button></div>)}</div></div></div>
+      <div className="settings-card summary-customizer"><div className="card-title-line"><h3>خانات المبالغ الخمس</h3><button className="secondary-button small" onClick={unifySummary}>توحيد المقاسات والأرقام</button></div><div className="summary-settings-grid">{(Object.keys(settings.summary) as SummaryKey[]).map((key) => { const style = settings.summary[key]; return <div className="summary-style-card" key={key}><div className="summary-style-title"><strong>{summaryLabels[key]}</strong><span className="summary-live-chip" style={{ background: style.background, color: style.numberColor, fontSize: Math.min(style.fontSize, 18) }}>0.00</span></div><div className="two-colors"><ColorField label="لون الخانة" value={style.background} onChange={(background) => updateSummary(key, { background })} /><ColorField label="لون الرقم" value={style.numberColor} onChange={(numberColor) => updateSummary(key, { numberColor })} /></div><RangeField label="العرض" value={style.width} min={110} max={240} suffix="px" onChange={(width) => updateSummary(key, { width })} /><RangeField label="الارتفاع" value={style.height} min={50} max={100} suffix="px" onChange={(height) => updateSummary(key, { height })} /><RangeField label="تكبير الرقم" value={style.fontSize} min={16} max={34} suffix="px" onChange={(fontSize) => updateSummary(key, { fontSize })} /><label className="alignment-select"><span>المحاذاة الداخلية</span><select value={style.align} onChange={(e) => updateSummary(key, { align: e.target.value as SummaryAlign })}><option value="center">الكل في المنتصف</option><option value="labelRight">العنوان يمين / الرقم يسار</option><option value="labelLeft">العنوان يسار / الرقم يمين</option><option value="stacked">العنوان أعلى / الرقم أسفل</option></select></label></div>; })}</div></div>
+    </section>}
+
+    {section === "animations" && <section className="settings-section"><div className="settings-section-heading"><span>04</span><div><h2>الحركات والأنيميشن</h2><p>ستة اختيارات مستقلة لكل نوع، مع احترام تقليل الحركة في النظام.</p></div></div><div className="animation-settings-grid">{(["screen", "menu", "buttons"] as const).map((kind, index) => <div className="settings-card" key={kind}><h3>{["حركات الانتقال بين الصفحات", "حركات القائمة العائمة", "حركات الأزرار والكروت"][index]}</h3><div className="animation-options">{animationOptions[kind].map(([id, label], optionIndex) => <button key={id} className={settings.animations[kind] === id ? "selected" : ""} onClick={() => updateSettings({ animations: { ...settings.animations, [kind]: id } })}><span className={`animation-demo demo-${id}`}><i />{optionIndex + 1}</span><strong>{label}</strong>{settings.animations[kind] === id && <Check size={15} />}</button>)}</div></div>)}</div><div className="animation-live-preview"><span>معاينة حركة الأزرار المختارة</span><button data-motion={settings.animations.buttons}>مرّر واضغط هنا</button></div></section>}
+
+    {section === "invoice" && <section className="settings-section">
+      <div className="settings-section-heading"><span>05</span><div><h2>قوالب الفاتورة وإخفاء العناصر</h2><p>اختر شكل الطباعة وتحكم في ظهور أدوات البرنامج وشاشة الدخول.</p></div></div>
+      <div className="settings-card"><h3>قوالب طباعة الفاتورة</h3><div className="invoice-template-grid">{[["thermal", "Thermal 80mm", "إيصال حراري سريع وواضح"], ["a4", "A4 Modern", "فاتورة كاملة للشركات والحسابات"], ["compact", "Compact Receipt", "إيصال مختصر موفر للورق"]].map(([id, title, text]) => <button key={id} className={settings.invoice.template === id ? "selected" : ""} onClick={() => updateInvoice({ template: id as AppSettings["invoice"]["template"] })}><div className={`invoice-paper-mini ${id}`}><i className="paper-logo" /><i /><i /><div><i /><i /><i /></div><b /></div><strong>{title}</strong><span>{text}</span>{settings.invoice.template === id && <em><Check size={13} />محدد</em>}</button>)}</div><div className="form-grid two invoice-text-settings"><SettingsInput label="عبارة أعلى الفاتورة" value={settings.invoice.header} onChange={(header) => updateInvoice({ header })} /><SettingsInput label="عبارة أسفل الفاتورة" value={settings.invoice.footer} onChange={(footer) => updateInvoice({ footer })} /></div><div className="toggle-grid three"><Toggle checked={settings.invoice.showLogo} onChange={(showLogo) => updateInvoice({ showLogo })} label="إظهار اللوجو في الفاتورة" /><Toggle checked={settings.invoice.showTax} onChange={(showTax) => updateInvoice({ showTax })} label="إظهار البيانات الضريبية" /><Toggle checked={settings.invoice.showBarcode} onChange={(showBarcode) => updateInvoice({ showBarcode })} label="إظهار باركود الفاتورة" /></div></div>
+      <div className="settings-layout-two"><div className="settings-card"><h3>إظهار وإخفاء عناصر البرنامج</h3><div className="visibility-list">{Object.entries(visibilityLabels).map(([key, label]) => <Toggle key={key} checked={settings.visibility[key] !== false} onChange={(checked) => updateSettings({ visibility: { ...settings.visibility, [key]: checked } })} label={label} />)}</div></div>
+        <div className="settings-card login-settings"><h3>شاشة الدخول</h3><Toggle checked={settings.login.enabled} onChange={(enabled) => updateSettings({ login: { ...settings.login, enabled }, visibility: { ...settings.visibility, login: enabled } })} label="تشغيل شاشة الدخول عند فتح البرنامج" /><div className="login-custom-fields"><SettingsInput label="العبارة الترحيبية" value={settings.login.welcome} onChange={(welcome) => updateSettings({ login: { ...settings.login, welcome } })} /><SettingsInput label="اسم المستخدم للدخول" value={settings.login.username} onChange={(username) => updateSettings({ login: { ...settings.login, username } })} ltr /><SettingsInput label="كلمة المرور" type="password" value={settings.login.password} onChange={(password) => updateSettings({ login: { ...settings.login, password } })} ltr /></div><p className="settings-note">عند تعطيلها ينتقل البرنامج بعد الشاشة الترحيبية مباشرة إلى «الرئيسية».</p></div></div>
+    </section>}
+  </div>;
+}
+
+function SettingsInput({ label, value, onChange, ltr = false, type = "text" }: { label: string; value: string; onChange: (value: string) => void; ltr?: boolean; type?: string }) {
+  return <label className="settings-input"><span>{label}</span><input type={type} dir={ltr ? "ltr" : "rtl"} value={value} onChange={(e) => onChange(e.target.value)} /></label>;
+}
+function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  return <label className="color-field"><span>{label}</span><div><input type="color" value={value} onChange={(e) => onChange(e.target.value)} /><input value={value} onChange={(e) => onChange(e.target.value)} dir="ltr" maxLength={7} /></div></label>;
+}
+function RangeField({ label, value, min, max, suffix, onChange }: { label: string; value: number; min: number; max: number; suffix: string; onChange: (value: number) => void }) {
+  return <label className="range-field"><span>{label}<b>{value}{suffix}</b></span><input type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} /></label>;
+}

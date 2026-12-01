@@ -1,0 +1,210 @@
+export type InvoiceType = "sale" | "purchase" | "saleReturn" | "purchaseReturn";
+export type PartyType = "customer" | "supplier";
+export type Screen =
+  | "home"
+  | "sale"
+  | "purchase"
+  | "saleReturn"
+  | "purchaseReturn"
+  | "products"
+  | "parties"
+  | "invoices"
+  | "reports"
+  | "settings"
+  | "users"
+  | `module:${string}`;
+
+export interface Category {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface Product {
+  id: string;
+  code: string;
+  barcode: string;
+  name: string;
+  categoryId: string;
+  unit: string;
+  price: number;
+  cost: number;
+  stock: number;
+  minStock: number;
+  unitsPerBox: number;
+  boxPrice: number;
+}
+
+export interface Party {
+  id: string;
+  type: PartyType;
+  name: string;
+  phone: string;
+  address: string;
+  balance: number;
+}
+
+export interface PosUser {
+  id: string;
+  name: string;
+  username: string;
+  password: string;
+  role: "مدير النظام" | "كاشير" | "محاسب" | "مخزن";
+  active: boolean;
+}
+
+export interface InvoiceLine {
+  productId: string;
+  code: string;
+  name: string;
+  unit: string;
+  qty: number;
+  price: number;
+  total: number;
+  factor: number;
+  saleUnit: "piece" | "box";
+}
+
+export interface Invoice {
+  id: number;
+  number: number;
+  type: InvoiceType;
+  partyId: string;
+  partyName: string;
+  paymentMethod: string;
+  paymentType: "نقدي" | "آجل";
+  items: InvoiceLine[];
+  net: number;
+  paid: number;
+  previousBalance: number;
+  balanceAfter: number;
+  overpaymentMode: "change" | "credit" | null;
+  createdAt: string;
+  userName: string;
+  sourceInvoiceId: number | null;
+}
+
+export interface PosRecord {
+  id: number;
+  kind: "expense" | "note" | "activity";
+  title: string;
+  amount: number;
+  details: string;
+  createdAt: string;
+}
+
+export type SummaryKey = "net" | "paid" | "remaining" | "previous" | "after";
+export type SummaryAlign = "center" | "labelRight" | "labelLeft" | "stacked";
+
+export interface SummaryStyle {
+  background: string;
+  numberColor: string;
+  width: number;
+  height: number;
+  align: SummaryAlign;
+  fontSize: number;
+}
+
+export interface AppSettings {
+  store: {
+    name: string;
+    englishName: string;
+    phone: string;
+    address: string;
+    taxNumber: string;
+    commercialNumber: string;
+    logo: string;
+    banner: {
+      enabled: boolean;
+      showLogo: boolean;
+      title: string;
+      subtitle: string;
+      height: number;
+      background: string;
+      image: string;
+    };
+  };
+  appearance: {
+    theme: string;
+    fontFamily: string;
+    fontScale: number;
+    buttonStyle: string;
+    primaryColor: string;
+    hoverColor: string;
+    pressedColor: string;
+    textColor: string;
+  };
+  menu: {
+    backgroundColor: string;
+    textColor: string;
+    buttonColor: string;
+    opacity: number;
+    items: { id: string; visible: boolean }[];
+  };
+  summary: Record<SummaryKey, SummaryStyle>;
+  animations: {
+    screen: string;
+    menu: string;
+    buttons: string;
+  };
+  paymentMethods: string[];
+  barcode: {
+    width: number;
+    height: number;
+    style: "classic" | "rounded" | "minimal" | "bold";
+    showName: boolean;
+    showCode: boolean;
+  };
+  invoice: {
+    template: "thermal" | "a4" | "compact";
+    header: string;
+    footer: string;
+    showLogo: boolean;
+    showTax: boolean;
+    showBarcode: boolean;
+  };
+  visibility: Record<string, boolean>;
+  login: {
+    enabled: boolean;
+    welcome: string;
+    username: string;
+    password: string;
+  };
+  connection: {
+    mode: "local" | "cloud";
+    localPath: string;
+    cloudUrl: string;
+    lastStatus: string;
+  };
+  license: {
+    plan: "سنة واحدة" | "سنتين" | "مدى الحياة";
+    key: string;
+    expiry: string;
+    status: "licensed" | "trial";
+  };
+}
+
+export interface BootstrapData {
+  products: Product[];
+  categories: Category[];
+  parties: Party[];
+  invoices: Invoice[];
+  users: PosUser[];
+  records: PosRecord[];
+  settings: AppSettings;
+}
+
+export const invoiceTitles: Record<InvoiceType, string> = {
+  sale: "فاتورة بيع سريع",
+  purchase: "فاتورة مشتريات",
+  saleReturn: "مرتجع مبيعات",
+  purchaseReturn: "مرتجع مشتريات",
+};
+
+export const summaryLabels: Record<SummaryKey, string> = {
+  net: "المبلغ الصافي",
+  paid: "المدفوع",
+  remaining: "المتبقي",
+  previous: "الرصيد السابق",
+  after: "الرصيد بعد الفاتورة",
+};
