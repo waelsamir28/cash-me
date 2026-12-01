@@ -69,29 +69,32 @@ jobs:
         shell: pwsh
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           npm run dist 2>&1 | Tee-Object -FilePath dist-build.log
           if ($LASTEXITCODE -ne 0) {
             Write-Host "::error::electron-builder failed — see annotations below"
-            Write-Host "===== uploading log to commit comment ====="
-            $sha = "${{ github.sha }}"
-            $lines = Get-Content dist-build.log
-            $body = ($lines -join "`n")
-            if ($body.Length -gt 60000) { $body = $body.Substring($body.Length - 60000) }
-            $payload = @{ body = "<!-- nsis-build-log -->`n``````n$body`n``````" } | ConvertTo-Json -Compress
-            $payload | Out-File -Encoding utf8 payload.json
-            $repo = "${{ github.repository }}"
-            try {
-              Invoke-RestMethod -Method Post -Uri "https://api.github.com/repos/$repo/commits/$sha/comments" `
-                -Headers @{ Authorization = "token $env:GH_TOKEN"; Accept = "application/vnd.github+json" } `
-                -ContentType "application/json" -InFile payload.json | Out-Null
-              Write-Host "log posted to commit comment"
-            } catch {
-              Write-Host "::error::could not post log: $($_.Exception.Message)"
-            }
             exit 1
           }
+
+      - name: Publish build log to the commit (on failure)
+        if: failure()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if (-not (Test-Path desktop/dist-build.log)) { exit 0 }
+          $lines = Get-Content desktop/dist-build.log
+          $body = ($lines -join "`n")
+          if ($body.Length -gt 60000) { $body = $body.Substring($body.Length - 60000) }
+          $payload = @{ body = "``````n$body`n``````" } | ConvertTo-Json -Compress
+          $payload | Out-File -Encoding utf8 payload.json
+          try {
+            Invoke-RestMethod -Method Post `
+              -Uri "https://api.github.com/repos/${{ github.repository }}/commits/${{ github.sha }}/comments" `
+              -Headers @{ Authorization = "token $env:GH_TOKEN"; Accept = "application/vnd.github+json" } `
+              -ContentType "application/json" -InFile payload.json | Out-Null
+            Write-Host "build log posted"
+          } catch { Write-Host "::warning::could not post log: $($_.Exception.Message)" }
 
       - name: Upload electron-builder log
         if: always()
