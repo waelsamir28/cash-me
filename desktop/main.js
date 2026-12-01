@@ -96,7 +96,14 @@ function markTourDone() {
 
 function renderTour() {
   if (!tourWindow || tourWindow.isDestroyed()) return;
-  tourWindow.loadURL(dataUrl(tourHtml(tourStep, { logo: appIconPath() })));
+  tourWindow.loadURL(
+    dataUrl(
+      tourHtml(tourStep, {
+        logo: appIconPath(),
+        font: resourcePath("fonts", "cairo-arabic.woff2"),
+      }),
+    ),
+  );
 }
 
 function closeTour() {

@@ -80,6 +80,10 @@ function tourHtml(index, options = {}) {
   const step = TOUR_STEPS[Math.max(0, Math.min(TOUR_STEPS.length - 1, index))];
   const image = tourAsset(step.file);
   const logo = options.logo ? fileUrl(options.logo) : "";
+  const fontFaces = options.font
+    ? `@font-face{font-family:"CairoTour";src:url("${fileUrl(options.font)}") format("woff2");font-weight:200 1000;font-display:swap}
+       @font-face{font-family:"CairoTour";src:url("${fileUrl(options.font)}") format("woff2");font-weight:200 1000;font-display:swap}`
+    : "";
   const dots = TOUR_STEPS.map((_, i) => `<i class="${i === index ? "on" : ""}"></i>`).join("");
   const points = step.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("");
   const nextLabel = step.last ? "ابدأ" : "التالي";
@@ -87,9 +91,10 @@ function tourHtml(index, options = {}) {
 
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <style>
+  ${fontFaces}
   :root{color-scheme:dark}
   *{margin:0;padding:0;box-sizing:border-box}
-  body{height:100vh;overflow:hidden;font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+  body{height:100vh;overflow:hidden;font-family:"CairoTour","Segoe UI",Tahoma,Arial,sans-serif;
     background:radial-gradient(120% 120% at 85% -10%,#1e293b,#0b1220 65%);color:#e8eef6;
     -webkit-app-region:drag;user-select:none}
   .wrap{height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:18px 22px}
