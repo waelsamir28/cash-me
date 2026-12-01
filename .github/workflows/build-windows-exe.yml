@@ -69,35 +69,26 @@ jobs:
         shell: pwsh
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           npm run dist 2>&1 | Tee-Object -FilePath dist-build.log
           if ($LASTEXITCODE -ne 0) {
             Write-Host "::error::electron-builder failed — see annotations below"
-            Write-Host "===== dist state ====="
-            Get-ChildItem desktop/dist -ErrorAction SilentlyContinue |
-              ForEach-Object { Write-Host "::error::dist/$($_.Name) $([math]::Round($_.Length/1MB,1))MB" }
-
-            Write-Host "===== NSIS compiler output ====="
+            Write-Host "===== uploading log to commit comment ====="
+            $sha = "${{ github.sha }}"
             $lines = Get-Content dist-build.log
-            $hits = @()
-            for ($i = 0; $i -lt $lines.Count; $i++) {
-              if ($lines[$i] -match 'Error in script|Invalid command|unknown variable|!include:|decompress|Nsis7z') { $hits += $i }
-            }
-            $n = 0
-            foreach ($h in $hits) {
-              if ($n -ge 4) { break }
-              $from = [Math]::Max(0, $h - 3)
-              $to = [Math]::Min($lines.Count - 1, $h + 3)
-              $chunk = ($lines[$from..$to] -join " || ") -replace '%', '%25' -replace "`r", ''
-              Write-Host "::error::[nsis] $chunk"
-              $n++
-            }
-            Write-Host "===== log tail ====="
-            $tailStart = [Math]::Max(0, $lines.Count - 60)
-            for ($k = $tailStart; $k -lt $lines.Count; $k += 12) {
-              $end2 = [Math]::Min($lines.Count - 1, $k + 11)
-              $chunk = ($lines[$k..$end2] -join " || ") -replace '%', '%25' -replace "`r", ''
-              if ($chunk.Trim().Length -gt 0) { Write-Host "::error::[tail] $chunk" }
+            $body = ($lines -join "`n")
+            if ($body.Length -gt 60000) { $body = $body.Substring($body.Length - 60000) }
+            $payload = @{ body = "<!-- nsis-build-log -->`n``````n$body`n``````" } | ConvertTo-Json -Compress
+            $payload | Out-File -Encoding utf8 payload.json
+            $repo = "${{ github.repository }}"
+            try {
+              Invoke-RestMethod -Method Post -Uri "https://api.github.com/repos/$repo/commits/$sha/comments" `
+                -Headers @{ Authorization = "token $env:GH_TOKEN"; Accept = "application/vnd.github+json" } `
+                -ContentType "application/json" -InFile payload.json | Out-Null
+              Write-Host "log posted to commit comment"
+            } catch {
+              Write-Host "::error::could not post log: $($_.Exception.Message)"
             }
             exit 1
           }
