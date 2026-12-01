@@ -57,7 +57,7 @@
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico",
       "differentialPackage": false,
-      "include": "build/installer.nsh",
+      "include": "build/installer-ui.nsh",
       "installerLanguages": [
         "ar_SA"
       ],
