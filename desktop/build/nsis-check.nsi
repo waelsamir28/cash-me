@@ -14,12 +14,13 @@
 !define APP_PACKAGE_NAME "cash-me"
 !define UNINSTALL_REGISTRY_KEY "Software\CASH ME"
 !define INSTALL_REGISTRY_KEY "Software\CASH ME"
+!define MUI_ABORTWARNING
 !define BUILD_RESOURCES_DIR "${__FILEDIR__}"
 !define APP_64 "${__FILEDIR__}\art\page-welcome.bmp"   ; بديل رمزي وقت الفحص
 
 Unicode true
 Name "CASH ME"
-OutFile "${__FILEDIR__}\nsis-check.exe"
+OutFile "nsis-check.exe"
 InstallDir "$LOCALAPPDATA\Programs\CASH ME"
 RequestExecutionLevel user
 
@@ -30,7 +31,7 @@ RequestExecutionLevel user
 Function CashMeCheckPre
 FunctionEnd
 
-!include "${__FILEDIR__}\installer-ui.nsh"
+!include installer-ui.nsh
 
 Section
 SectionEnd
