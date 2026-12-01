@@ -1,4 +1,4 @@
-name: Build CASH YOU Windows EXE (Installer + Portable)
+name: Build CASH YOU Windows EXE
 
 on:
   push:
@@ -12,12 +12,6 @@ on:
       - 'next.config.ts'
       - 'package.json'
       - 'package-lock.json'
-      - '.github/workflows/build-windows-exe.yml'
-  pull_request:
-    paths:
-      - 'src/**'
-      - 'desktop/**'
-      - 'scripts/**'
       - '.github/workflows/build-windows-exe.yml'
   workflow_dispatch:
 
