@@ -49,7 +49,7 @@ export interface PosUser {
   name: string;
   username: string;
   password: string;
-  role: "مدير النظام" | "كاشير" | "محاسب" | "مخزن";
+  role: "owner" | "مدير النظام" | "كاشير" | "محاسب" | "مخزن";
   active: boolean;
 }
 

@@ -35,6 +35,11 @@ type PosContextValue = BootstrapData & {
 };
 
 const PosContext = createContext<PosContextValue | null>(null);
+/** المالك هو من أنشأ حسابه من شاشة «إنشاء حساب المالك» (أول تشغيل). */
+export function isOwner(users: { role: string }[]) {
+  return users.some((user) => user.role === "owner");
+}
+
 const initialData: BootstrapData = { products: seedProducts, categories: seedCategories, parties: seedParties, users: seedUsers, invoices: [], records: [], settings: defaultSettings };
 
 export function PosProvider({ children }: { children: ReactNode }) {
@@ -166,7 +171,12 @@ export function PosProvider({ children }: { children: ReactNode }) {
     return false;
   }, [data.users, data.settings.login, beep]);
 
-  const logout = useCallback(() => { setScreen("home"); setPhase(data.settings.login.enabled ? "login" : "app"); }, [data.settings.login.enabled]);
+  const logout = useCallback(() => {
+    setScreen("home");
+    setPhase("login");
+    notify("تم قفل الجلسة — سجّل الدخول مرة أخرى", "info");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notify]);
   const prepareSmartPurchase = useCallback((lines: InvoiceLine[], partyId: string) => { setSmartDraft({ lines, partyId }); setScreen("purchase"); setModal(null); }, []);
   const clearSmartDraft = useCallback(() => setSmartDraft(null), []);
   const value = useMemo<PosContextValue>(() => ({ ...data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, setSound, navigate, openModal, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft }), [data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, navigate, openModal, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft]);

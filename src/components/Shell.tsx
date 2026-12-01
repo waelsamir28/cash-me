@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type Variants } from "framer-motion";
 import { Maximize2, Minimize2, Minus, Square, X, Volume2, VolumeX, Search, Settings2, Wifi, BadgeCheck, LogIn, LockKeyhole, UserRound, ImagePlus, Palette, Trash2, Sparkles, ChevronLeft, UserPlus, ShieldCheck } from "lucide-react";
-import { usePos } from "./store";
+import { isOwner, usePos } from "./store";
 import { AppIcon } from "./AppIcon";
 import { BrandMark, StoreLogo } from "./ui";
 import { groups, menuLabels, modules } from "@/lib/modules";
@@ -55,7 +55,7 @@ export function SplashScreen() {
 
 export function LoginScreen() {
   const { settings, login, updateSettings, users, notify, mutate } = usePos();
-  const needsOwner = users.length === 0 || !settings.login.username || users.every((user) => !user.active);
+  const needsOwner = !isOwner(users);
   const [mode, setMode] = useState<"register" | "login">(needsOwner ? "register" : "login");
   const [name, setName] = useState("");
   const [username, setUsername] = useState(needsOwner ? "" : settings.login.username);
