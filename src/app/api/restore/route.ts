@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureSchema } from "@/db";
 import { categories, invoices, parties, products, records, settings, users } from "@/db/schema";
 import type { BootstrapData } from "@/lib/types";
 
 export async function POST(request: Request) {
+  await ensureSchema();
   try {
     const backup = await request.json() as { application?: string; data?: BootstrapData };
     if (backup.application !== "CASH YOU" || !backup.data || !Array.isArray(backup.data.products) || !Array.isArray(backup.data.users)) return NextResponse.json({ error: "ملف النسخة الاحتياطية غير صالح أو غير مخصص لكاش يو" }, { status: 400 });

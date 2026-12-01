@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, ensureSchema } from "@/db";
 import { categories, parties, products, records, users } from "@/db/schema";
 import { assertCanCreate } from "@/db/limits";
 
@@ -8,6 +8,7 @@ type Mutation = { action: string; payload: Record<string, unknown> };
 const id = () => crypto.randomUUID();
 
 export async function POST(request: Request) {
+  await ensureSchema();
   try {
     const { action, payload } = await request.json() as Mutation;
     let item: unknown = null;

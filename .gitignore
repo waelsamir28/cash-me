@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# production / desktop packaging
+desktop/payload/
+desktop/dist/
+desktop/node_modules/
+desktop/release/
+build/
+artifacts/
+
+# local database & backups
+cashyou-data/
+*.sqlite
+*.sqlite3
+*.db
+
+# misc
+.DS_Store
+Thumbs.db
+.env
+.env*.local
+npm-debug.log*
+yarn-error.log*
+*.log

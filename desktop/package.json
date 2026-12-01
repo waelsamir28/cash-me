@@ -1,6 +1,6 @@
 {
   "name": "cashyou-desktop",
-  "version": "1.9.1",
+  "version": "2.0.0",
   "description": "CASH YOU — كاش يو | نظام المبيعات ونقاط البيع (Windows Desktop)",
   "main": "main.js",
   "author": "م/وائل الجمال",
@@ -18,17 +18,27 @@
     "appId": "com.cashyou.pos",
     "productName": "CASH YOU",
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "build"
     },
     "files": [
       "main.js",
-      "package.json",
-      "app/**/*"
+      "package.json"
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "artifactName": "${productName}-${version}-${arch}.${ext}"
     },
@@ -37,17 +47,21 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "CASH YOU"
+      "shortcutName": "CASH YOU",
+      "perMachine": false,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
     },
     "portable": {
       "artifactName": "${productName}-${version}-Portable.${ext}"
     },
-    "publish": [
+    "copyright": "CASH YOU — م/وائل الجمال",
+    "extraResources": [
       {
-        "provider": "github",
-        "owner": "waelalgamal",
-        "repo": "cashyou"
+        "from": "payload",
+        "to": "app"
       }
-    ]
+    ],
+    "asar": true
   }
 }

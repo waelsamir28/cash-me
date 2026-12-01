@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { Client } from "pg";
 import { sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, ensureSchema } from "@/db";
 
 export async function POST(request: Request) {
+  await ensureSchema();
   const { mode, url } = await request.json() as { mode: "local" | "cloud"; url?: string };
   try {
     if (mode === "local") {

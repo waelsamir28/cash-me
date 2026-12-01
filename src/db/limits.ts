@@ -7,7 +7,7 @@ const arabicNames: Record<LimitedEntity, string> = { products: "الأصناف",
 
 export async function assertCanCreate(entity: LimitedEntity) {
   const [setting] = await db.select({ data: settings.data }).from(settings).limit(1);
-  if (setting?.data.license.status !== "trial") return;
+  if (setting?.data?.license?.status !== "trial") return;
   let query = sql`select count(*)::int as value from pos_products`;
   if (entity === "invoices") query = sql`select count(*)::int as value from pos_invoices`;
   if (entity === "users") query = sql`select count(*)::int as value from pos_users`;
