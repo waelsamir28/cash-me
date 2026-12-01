@@ -120,6 +120,13 @@ export interface AppSettings {
       title: string;
       subtitle: string;
       height: number;
+      /** عرض البانر كنسبة من مساحة المحتوى (60–100%) */
+      width: number;
+      /** زوايا البانر px */
+      radius: number;
+      /** شريط عروض/إعلان أسفل البانر */
+      offer: boolean;
+      offerText: string;
       background: string;
       image: string;
     };

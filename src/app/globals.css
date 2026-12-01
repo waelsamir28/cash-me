@@ -159,3 +159,10 @@ button,input,select,textarea{font:inherit;text-align:center}button{cursor:pointe
 .license-celebration span{display:block;font-size:11px;color:#e2e8f0;margin-top:2px}
 .license-celebration small{display:block;font-size:10px;color:#94a3b8;margin-top:3px}
 .license-celebration button{border:0;background:#ea580c;color:#fff;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700}
+
+/* شريط عروض/إعلان أسفل بانر الرئيسية — قابل للتغيير من الإعدادات */
+.dashboard-banner .banner-offer{position:absolute;inset-inline:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:6px 14px;background:rgba(9,15,26,.42);backdrop-filter:blur(6px);border-top:1px solid rgba(255,255,255,.16);
+  color:#fff3e8;font-size:11px;font-weight:700;letter-spacing:.2px;border-end-start-radius:inherit;border-end-end-radius:inherit}
+.dashboard-banner .banner-offer svg{color:#fdba74;flex:0 0 auto}
+@media (max-width:820px){.dashboard-banner .banner-offer{font-size:9.5px;padding:4px 10px}}

@@ -101,7 +101,7 @@ export const defaultSettings: AppSettings = {
     taxNumber: "123-456-789",
     commercialNumber: "98765",
     logo: "",
-    banner: { enabled: true, showLogo: true, title: "CASH ME", subtitle: "إدارة أسرع.. بيع أذكى.. أرباح أوضح", height: 112, background: "linear-gradient(120deg,#7c2d12,#9a3412 42%,#ea580c)", image: "" },
+    banner: { enabled: true, showLogo: true, title: "CASH ME", subtitle: "إدارة أسرع.. بيع أذكى.. أرباح أوضح", height: 112, width: 100, radius: 16, offer: true, offerText: "خصم 10% على كل فاتورة فوق 500 ج.م — العرض ساري هذا الأسبوع", background: "linear-gradient(120deg,#7c2d12,#9a3412 42%,#ea580c)", image: "" },
   },
   appearance: { theme: "sky", fontFamily: "cairo", fontScale: 100, fontWeight: 600, letterSpacing: 0, buttonStyle: "rounded", primaryColor: "#ea580c", hoverColor: "#c2410c", pressedColor: "#9a3412", textColor: "#ffffff" },
   cards: { style: "light", background: "#ffffff", textColor: "#1e293b", accentColor: "#ea580c", iconBackground: "#fff3e8", radius: 12, gap: 10, width: 150, height: 96, titleSize: 11, iconSize: 24, shadow: true, border: true },
