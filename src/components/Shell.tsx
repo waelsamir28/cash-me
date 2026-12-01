@@ -193,5 +193,5 @@ export function Dashboard() {
 }
 
 export function MinimizedWindow({ onRestore }: { onRestore: () => void }) {
-  return <main className="minimized-window"><motion.button onClick={onRestore} initial={{ scale: .8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><BrandMark /><span>تم تصغير مساحة العمل</span><b>استعادة CASH YOU</b></motion.button></main>;
+  return <main className="minimized-window"><motion.button onClick={onRestore} initial={{ scale: .8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><BrandMark /><span>تم تصغير مساحة العمل</span><b>استعادة Cash-Me</b></motion.button></main>;
 }

@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   await ensureSchema();
   try {
     const backup = await request.json() as { application?: string; data?: BootstrapData };
-    if (!["Cash-Me", "CASH YOU"].includes(String(backup.application)) || !backup.data || !Array.isArray(backup.data.products) || !Array.isArray(backup.data.users)) return NextResponse.json({ error: "ملف النسخة الاحتياطية غير صالح أو غير مخصص لكاش يو" }, { status: 400 });
+    if (!["Cash-Me", "CASH YOU"].includes(String(backup.application)) || !backup.data || !Array.isArray(backup.data.products) || !Array.isArray(backup.data.users)) return NextResponse.json({ error: "ملف النسخة الاحتياطية غير صالح أو غير مخصص لبرنامج Cash-Me" }, { status: 400 });
     const data = backup.data;
     await db.transaction(async (tx) => {
       await tx.delete(invoices); await tx.delete(records); await tx.delete(products); await tx.delete(parties); await tx.delete(categories); await tx.delete(users);

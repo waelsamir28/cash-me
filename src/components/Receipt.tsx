@@ -21,7 +21,7 @@ export function Receipt({ invoice }: { invoice: Invoice }) {
     <table className="receipt-table"><thead><tr><th>م</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>{invoice.items.map((line, index) => <tr key={`${line.productId}-${index}`}><td>{index + 1}</td><td>{line.name}<small>{line.code}</small></td><td>{line.qty} {line.unit}</td><td>{line.price.toFixed(2)}</td><td>{line.total.toFixed(2)}</td></tr>)}</tbody></table>
     <div className="receipt-totals"><div><span>المبلغ الصافي</span><strong>{invoice.net.toFixed(2)} ج.م</strong></div><div><span>المدفوع</span><strong>{invoice.paid.toFixed(2)} ج.م</strong></div><div><span>المتبقي</span><strong>{remaining.toFixed(2)} ج.م</strong></div>{invoice.paid > invoice.net && <div><span>الباقي / الرصيد</span><strong>{(invoice.paid - invoice.net).toFixed(2)} ج.م</strong></div>}<div><span>الرصيد بعد الفاتورة</span><strong>{invoice.balanceAfter.toFixed(2)} ج.م</strong></div></div>
     <div className="receipt-thanks"><strong>{settings.invoice.header}</strong><p>{settings.invoice.footer}</p></div>
-    {settings.invoice.showBarcode && <div className="receipt-barcode" aria-label={`باركود الفاتورة ${invoice.number}`}><InvoiceBarcode value={`CY${invoice.number || 0}`} /><span>{String(invoice.number || 0).padStart(8, "0")} CASH YOU</span></div>}
+    {settings.invoice.showBarcode && <div className="receipt-barcode" aria-label={`باركود الفاتورة ${invoice.number}`}><InvoiceBarcode value={`CY${invoice.number || 0}`} /><span>{String(invoice.number || 0).padStart(8, "0")} Cash-Me</span></div>}
   </article>;
 }
 
