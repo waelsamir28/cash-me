@@ -55,7 +55,6 @@
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico",
-      "solid": false,
       "differentialPackage": false
     },
     "portable": {
