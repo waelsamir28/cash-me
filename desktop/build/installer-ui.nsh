@@ -350,9 +350,9 @@ Function CashMeDoInstall
   SetOutPath "$INSTDIR"
 
   ; ترقية: إزالة النسخة القديمة إن وُجدت (بصمت)
-  ${If} ${FileExists} "$INSTDIR\${UNINSTALL_FILENAME}"
+  ${If} ${FileExists} "$INSTDIR\Uninstall CASH ME.exe"
     System::Call 'user32::SetWindowText(p $HWND_STATUS, t "إزالة النسخة السابقة…")'
-    ExecWait '"$INSTDIR\${UNINSTALL_FILENAME}" /S _?=$INSTDIR'
+    ExecWait '"$INSTDIR\Uninstall CASH ME.exe" /S _?=$INSTDIR'
   ${EndIf}
 
   !insertmacro CashMeProgress 12 "جاري فك ضغط ملفات البرنامج…"
@@ -363,25 +363,25 @@ Function CashMeDoInstall
   Delete "$PLUGINSDIR\cashme-app.7z"
 
   !insertmacro CashMeProgress 88 "جاري إنشاء الاختصارات…"
-  File "/oname=${UNINSTALL_FILENAME}" "${UNINSTALLER_OUT_FILE}"
+  File "/oname=Uninstall CASH ME.exe" "${UNINSTALLER_OUT_FILE}"
 
-  CreateShortCut "$DESKTOP\${SHORTCUT_NAME}.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
-  CreateDirectory "$SMPROGRAMS\${MENU_FILENAME}"
-  CreateShortCut "$SMPROGRAMS\${MENU_FILENAME}\${SHORTCUT_NAME}.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
-  CreateShortCut "$SMPROGRAMS\${MENU_FILENAME}\إزالة CASH ME.lnk" "$INSTDIR\${UNINSTALL_FILENAME}"
+  CreateShortCut "$DESKTOP\CASH ME.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
+  CreateDirectory "$SMPROGRAMS\CASH ME"
+  CreateShortCut "$SMPROGRAMS\CASH ME\CASH ME.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
+  CreateShortCut "$SMPROGRAMS\${MENU_FILENAME}\إزالة CASH ME.lnk" "$INSTDIR\Uninstall CASH ME.exe"
 
   ; سجل الإزالة (يظهر في «إضافة أو إزالة البرامج»)
-  WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" InstallLocation "$INSTDIR"
-  WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" KeepShortcuts "true"
-  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" DisplayName "${UNINSTALL_DISPLAY_NAME}"
-  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" DisplayVersion "${VERSION}"
-  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" Publisher "تنفيذ م/ وائل الجمال | 01222355769"
-  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" DisplayIcon "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
-  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" InstallLocation "$INSTDIR"
-  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" UninstallString '"$INSTDIR\${UNINSTALL_FILENAME}"'
-  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" QuietUninstallString '"$INSTDIR\${UNINSTALL_FILENAME}" /S'
-  WriteRegDWORD HKCU "${UNINSTALL_REGISTRY_KEY}" NoModify 1
-  WriteRegDWORD HKCU "${UNINSTALL_REGISTRY_KEY}" NoRepair 1
+  WriteRegStr HKCU "Software\CASH ME" InstallLocation "$INSTDIR"
+  WriteRegStr HKCU "Software\CASH ME" KeepShortcuts "true"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" DisplayName "CASH ME ${VERSION}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" DisplayVersion "${VERSION}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" Publisher "تنفيذ م/ وائل الجمال | 01222355769"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" DisplayIcon "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" InstallLocation "$INSTDIR"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" UninstallString '"$INSTDIR\Uninstall CASH ME.exe"'
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" QuietUninstallString '"$INSTDIR\Uninstall CASH ME.exe" /S'
+  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" NoModify 1
+  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" NoRepair 1
 
   !insertmacro CashMeProgress 100 "تم التثبيت بنجاح"
   System::Call 'user32::SetWindowText(p $HWND_STATUS, t "البرنامج جاهز للعمل")'
