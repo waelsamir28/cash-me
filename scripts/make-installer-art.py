@@ -20,12 +20,29 @@ VERSION = json.loads((ROOT / "desktop" / "package.json").read_text())["version"]
 SIGN = "تنفيذ م/ وائل الجمال"
 
 ORANGE = (234, 88, 12)
-REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT_DIR = ROOT / "desktop" / "build" / "fonts"
+FALLBACKS = {
+    False: ["DejaVuSans.ttf", "tahoma.ttf", "arial.ttf", "segoeui.ttf"],
+    True: ["DejaVuSans-Bold.ttf", "tahomabd.ttf", "arialbd.ttf", "segoeuib.ttf"],
+}
 
 
 def font(size, bold=False):
-    return ImageFont.truetype(BOLD if bold else REG, size)
+    """يبحث عن خط عربي متاح على لينكس أو ويندوز — لا يفشل أبداً."""
+    candidates = [FONT_DIR / name for name in FALLBACKS[bold]]
+    candidates += [
+        pathlib.Path("/usr/share/fonts/truetype/dejavu") / name for name in FALLBACKS[bold]
+    ]
+    candidates += [
+        pathlib.Path("C:/Windows/Fonts") / name for name in FALLBACKS[bold]
+    ]
+    for candidate in candidates:
+        try:
+            if candidate.exists():
+                return ImageFont.truetype(str(candidate), size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
 
 
 def arabic(text):

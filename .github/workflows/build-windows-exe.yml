@@ -56,9 +56,14 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Refresh installer artwork (version stamp)
+        continue-on-error: true
+        shell: pwsh
         run: |
-          pip install --quiet pillow arabic-reshaper python-bidi
+          python -m pip install --quiet pillow arabic-reshaper python-bidi
           python scripts/make-installer-art.py
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::warning::installer art step failed — using the BMPs committed in desktop/build"
+          }
 
       - name: Build Setup + Portable EXE with electron-builder
         working-directory: desktop
