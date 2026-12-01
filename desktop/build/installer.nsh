@@ -1,7 +1,7 @@
 ; ============================================================================
 ;  CASH ME — تخصيص شاشات المثبّت (نسخة داكنة بأسلوب Windows 11 + عربي RTL)
 ;  يُستدعى من electron-builder عبر  nsis.include = build/installer.nsh
-;  الخطافات المستخدمة: customWelcomePage / customFinishPage / .onGUIInit
+;  الخطافات المستخدمة: customWelcomePage / customFinishPage / MUI_CUSTOMFUNCTION_GUIINIT
 ; ============================================================================
 
 !define CASHME_VERSION "2.3.0"
@@ -15,14 +15,11 @@
 BrandingText "CASH ME ${CASHME_VERSION} — ${CASHME_SIGN}"
 ShowInstDetails show
 
-; واجهة عربية من اليمين لليسار + خط عريض للمحتوى
-Function .onGUIInit
+; واجهة عربية من اليمين لليسار + ألوان داكنة (MUI2 يملك .onGUIInit لذلك نستخدم الخطاف)
+!define MUI_CUSTOMFUNCTION_GUIINIT CashMeGuiInit
+Function CashMeGuiInit
   System::Call "user32::SetProcessDefaultLayout(i 0x1)"
   SetCtlColors "E9EEF6" "0B121C"
-  FindWindow $0 "#32770" "" $HWNDPARENT
-  ${If} $0 != 0
-    SetCtlColors "E9EEF6" "0B121C" $0
-  ${EndIf}
 FunctionEnd
 
 ; ============================================================================

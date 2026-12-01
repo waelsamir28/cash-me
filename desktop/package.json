@@ -64,10 +64,9 @@
       "installerLanguages": [
         "ar_SA"
       ],
-      "language": "1025",
-      "multiLanguageInstaller": false,
       "uninstallDisplayName": "CASH ME ${version}",
-      "artifactName": "CASH-ME-${version}-Setup.${ext}"
+      "artifactName": "CASH-ME-${version}-Setup.${ext}",
+      "warningsAsErrors": false
     },
     "portable": {
       "artifactName": "CASH-ME-${version}-Portable.${ext}"
