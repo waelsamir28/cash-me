@@ -36,21 +36,25 @@ jobs:
         run: |
           $mk = (Get-ChildItem nsis -Recurse -Filter makensis.exe | Select-Object -First 1).FullName
           $nsisDir = (Get-ChildItem nsis -Recurse -Directory -Filter Stubs | Select-Object -First 1).Parent.FullName
-          Write-Host "NSISDIR -> $nsisDir"
-          Get-ChildItem $nsisDir | Select-Object -First 8 Name
           $env:NSISDIR = $nsisDir
-          # نسيج electron-builder يشارك في التركيب، فنشمله أيضاً
-          # نُنسخ نسيج electron-builder بجوار سكربت الفحص (نفس أسماء الملفات تُظلّل
-          # desktop\build\installer.nsh القديم، لذا نستخدم مجلداً فرعياً)
-          New-Item -ItemType Directory -Force desktop\build\_fabric | Out-Null
-          Copy-Item -Recurse -Force "desktop\node_modules\app-builder-lib\templates\nsis\include\*" desktop\build\_fabric
-          $res = Join-Path $PWD "desktop\build"
-          & $mk /INPUTCHARSET UTF8 /V3 "/DBUILD_RESOURCES_DIR=$res" "/X!addincludedir desktop\build\_fabric" "/X!addplugindir /x86-unicode $PWD\res\plugins\x86-unicode" desktop\build\nsis-check.nsi 2>&1 | Tee-Object check.log
+
+          # مجلد عمل نظيف: نسيج electron-builder + واجهتنا + الأصول
+          $work = Join-Path $PWD "_nsischeck"
+          Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force $work | Out-Null
+          Copy-Item -Recurse -Force "desktop\node_modules\app-builder-lib\templates\nsis\include\*" $work
+          Copy-Item -Force desktop\build\installer-ui.nsh $work
+          Copy-Item -Force desktop\build\nsis-check.nsi $work
+          Copy-Item -Recurse -Force desktop\build\art $work
+          Copy-Item -Recurse -Force desktop\build\fonts $work
+          Copy-Item -Force desktop\build\icon.ico $work
+
+          & $mk /INPUTCHARSET UTF8 /V3 "/DBUILD_RESOURCES_DIR=$work" "/X!addplugindir /x86-unicode $PWD\res\plugins\x86-unicode" "$work\nsis-check.nsi" 2>&1 | Tee-Object check.log
           if ($LASTEXITCODE -ne 0) {
             $lines = Get-Content check.log
             $n = 0
             for ($i = 0; $i -lt $lines.Count; $i++) {
-              if ($lines[$i] -match 'Error|error|Invalid|invalid|unknown|warning') {
+              if ($lines[$i] -match 'Error|error|Invalid|invalid|unknown|macro') {
                 $from = [Math]::Max(0, $i - 2); $to = [Math]::Min($lines.Count - 1, $i + 2)
                 Write-Host "::error::$(($lines[$from..$to] -join ' || ') -replace '%','%25')"
                 $n++; if ($n -ge 6) { break }

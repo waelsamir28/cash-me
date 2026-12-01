@@ -40,7 +40,7 @@ InstallDir "$LOCALAPPDATA\Programs\CASH ME"
 RequestExecutionLevel user
 
 !include "MUI2.nsh"
-!include "_fabric\installer.nsh"   ; نسيج electron-builder (installApplicationFiles + الإزالة)
+!include "installer.nsh"        ; نسيج electron-builder (installApplicationFiles + الإزالة)
 !include "installer-ui.nsh"     ; واجهتنا
 
 Section
