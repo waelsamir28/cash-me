@@ -27,7 +27,10 @@ jobs:
         shell: pwsh
         run: |
           $mk = (Get-ChildItem nsis -Recurse -Filter makensis.exe | Select-Object -First 1).FullName
-          $env:NSISDIR = Split-Path (Split-Path $mk -Parent) -Parent
+          $nsisDir = (Get-ChildItem nsis -Recurse -Directory -Filter Stubs | Select-Object -First 1).Parent.FullName
+          Write-Host "NSISDIR -> $nsisDir"
+          Get-ChildItem $nsisDir | Select-Object -First 8 Name
+          $env:NSISDIR = $nsisDir
           & $mk /INPUTCHARSET UTF8 /V3 desktop\build\nsis-check.nsi 2>&1 | Tee-Object check.log
           if ($LASTEXITCODE -ne 0) {
             $lines = Get-Content check.log
