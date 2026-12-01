@@ -23,6 +23,7 @@
     },
     "files": [
       "main.js",
+      "ui.js",
       "package.json"
     ],
     "win": {
