@@ -49,9 +49,7 @@ Var ArtDir
 Var TxtStatus
 Var TxtTip
 
-!define WM_SETTEXT 0x000C
-!define WM_SETFONT 0x0030
-!define WM_APP + 0x8000
+; WM_SETTEXT / WM_SETFONT تأتي من WinMessages.nsh (nsDialogs يستدعيها)
 
 ; ===========================================================================
 ;  الخطوط: Cairo ME تُحمَّل للعملية الحالية فقط (بدون تثبيت في الويندوز)
