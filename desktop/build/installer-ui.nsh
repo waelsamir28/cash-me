@@ -400,7 +400,7 @@ FunctionEnd
 ; ===========================================================================
 ;  نقطة البداية: نخفي صفحة MUI الافتراضية ونرسم واجهتنا
 ; ===========================================================================
-Function .onGUIInit
+Function CashMeStart
   Call CashMeFonts
   StrCpy $PageIndex 0
   StrCpy $HWND_ART 0
@@ -444,6 +444,22 @@ Function .onGUIInit
   ${EndIf}
 
   Call CashMeWelcomeShow
+FunctionEnd
+
+; ===========================================================================
+;  صفحات MUI: صفحة واحدة مخفية تماماً، والباقي رسمنا
+; ===========================================================================
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW CashMeStart
+Page custom CashMeDummyShow CashMeDummyLeave
+
+Function CashMeDummyShow
+FunctionEnd
+Function CashMeDummyLeave
+FunctionEnd
+
+; أزرار MUI المنطقية مخفية (نستخدم أزرارنا)
+!define MUI_CUSTOMFUNCTION_GUIINIT CashMeNothing
+Function CashMeNothing
 FunctionEnd
 
 !endif ; BUILD_UNINSTALLER
