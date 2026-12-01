@@ -44,8 +44,8 @@ RequestExecutionLevel user
 !include "LogicLib.nsh"      ; مطلوب لنسيج electron-builder
 !include "x64.nsh"
 !include "WinVer.nsh"
-!include "installUtil.nsh"      ; copyFile / moveFile / handleUninstallResult
-!include "installer.nsh"        ; نسيج electron-builder (installApplicationFiles + الإزالة)
+; نسيج electron-builder (installApplicationFiles) يُختبر في البناء الحقيقي؛
+; هنا نتحقق من صحة سكربت الواجهة نفسه فقط.
 !include "installer-ui.nsh"     ; واجهتنا
 
 Section

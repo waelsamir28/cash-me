@@ -350,7 +350,9 @@ Function CashMeDoInstall
   !insertmacro CashMeProgress 5 "جاري تجهيز مجلد التثبيت…"
   CreateDirectory "$INSTDIR"
   SetOutPath "$INSTDIR"
-  !insertmacro installApplicationFiles     ; فك الضغط + الاختصارات + سجل الإزالة
+  !ifndef CASHME_CHECK
+    !insertmacro installApplicationFiles   ; فك الضغط + الاختصارات + سجل الإزالة
+  !endif
   !insertmacro CashMeProgress 92 "تم نسخ ملفات البرنامج…"
   System::Call 'user32::SetWindowText(p $HWND_STATUS, t "تم نسخ الملفات — تجهيز الاختصارات…")'
   Sleep 300
