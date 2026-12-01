@@ -439,9 +439,11 @@ FunctionEnd
 ;  إزالة البرنامج
 ; ===========================================================================
 Section "Uninstall"
+  !ifndef BUILD_UNINSTALLER
   Delete "$DESKTOP\CASH ME.lnk"
   RMDir /r "$SMPROGRAMS\CASH ME"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME"
   DeleteRegKey HKCU "Software\CASH ME"
   RMDir /r "$INSTDIR"
+  !endif
 SectionEnd
