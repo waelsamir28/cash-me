@@ -51,6 +51,18 @@ function fileUrl(target) {
   return "file://" + target.replace(/\\/g, "/").replace(/#/g, "%23").replace(/\?/g, "%3F");
 }
 
+/** Read an image from disk and inline it as a data: URI (works inside data: pages). */
+function assetDataUrl(target) {
+  try {
+    if (!target || !fs.existsSync(target)) return "";
+    const ext = path.extname(target).toLowerCase().replace(".", "") || "png";
+    const mime = ext === "jpg" ? "jpeg" : ext;
+    return `data:image/${mime};base64,${fs.readFileSync(target).toString("base64")}`;
+  } catch {
+    return "";
+  }
+}
+
 function exists(target) {
   try {
     return !!target && fs.existsSync(target);
@@ -78,11 +90,11 @@ function escapeHtml(value) {
  */
 function tourHtml(index, options = {}) {
   const step = TOUR_STEPS[Math.max(0, Math.min(TOUR_STEPS.length - 1, index))];
-  const image = tourAsset(step.file);
-  const logo = options.logo ? fileUrl(options.logo) : "";
-  const fontFaces = options.font
-    ? `@font-face{font-family:"CairoTour";src:url("${fileUrl(options.font)}") format("woff2");font-weight:200 1000;font-display:swap}
-       @font-face{font-family:"CairoTour";src:url("${fileUrl(options.font)}") format("woff2");font-weight:200 1000;font-display:swap}`
+  const image = assetDataUrl(tourAsset(step.file));
+  const logo = assetDataUrl(options.logo);
+  const tourFont = assetDataUrl(options.font);
+  const fontFaces = tourFont
+    ? `@font-face{font-family:"CairoTour";src:url("${tourFont}") format("woff2");font-weight:200 1000;font-display:swap}`
     : "";
   const dots = TOUR_STEPS.map((_, i) => `<i class="${i === index ? "on" : ""}"></i>`).join("");
   const points = step.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("");
@@ -140,7 +152,7 @@ function tourHtml(index, options = {}) {
     <button class="close" data-go="skip" title="تخطي">✕</button>
   </header>
   <main>
-    <div class="shot">${image ? `<img src="${fileUrl(image)}" alt="">` : ""}<span class="badge">${escapeHtml(step.badge)}</span></div>
+    <div class="shot">${image ? `<img src="${image}" alt="">` : ""}<span class="badge">${escapeHtml(step.badge)}</span></div>
     <div class="copy">
       <h1>${escapeHtml(step.title)}</h1>
       <p>${escapeHtml(step.text)}</p>
@@ -174,16 +186,16 @@ function tourHtml(index, options = {}) {
 
 /** Second splash: art + Cairo text + rotating ring + real progress bar. */
 function splashHtml(options = {}) {
-  const art = options.art ? fileUrl(options.art) : "";
+  const art = assetDataUrl(options.art);
   const logo = options.logo ? fileUrl(options.logo) : "";
-  const font = options.font ? fileUrl(options.font) : "";
-  const bold = options.fontBold ? fileUrl(options.fontBold) : "";
+  const font = assetDataUrl(options.font);
+  const bold = assetDataUrl(options.fontBold) || font;
   const version = options.version || "";
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <style>
   :root{color-scheme:dark}
-  @font-face{font-family:"CairoBoot";src:url("${font}") format("woff2");font-weight:200 1000;font-display:swap}
-  @font-face{font-family:"CairoBoot";src:url("${bold}") format("woff2");font-weight:200 1000;font-display:swap}
+  ${font ? `@font-face{font-family:"CairoBoot";src:url("${font}") format("woff2");font-weight:400;font-display:swap}` : ""}
+  ${bold ? `@font-face{font-family:"CairoBoot";src:url("${bold}") format("woff2");font-weight:700 900;font-display:swap}` : ""}
   *{margin:0;box-sizing:border-box}
   body{height:100vh;overflow:hidden;font-family:"CairoBoot","Segoe UI",Tahoma,sans-serif;color:#eef4fb;
     background:radial-gradient(120% 120% at 18% -10%,#1b2b45,#0b1220 60%,#05090f);display:grid;place-items:center;
@@ -217,7 +229,7 @@ function splashHtml(options = {}) {
   .foot{font-size:10.5px;color:#5f7288;letter-spacing:.3px}
 </style></head>
 <body><div class="card">
-  <div class="ring">${logo ? `<img src="${logo}" alt="">` : ""}</div>
+  <div class="ring">${assetDataUrl(options.logo) ? `<img src="${assetDataUrl(options.logo)}" alt="">` : ""}</div>
   <h1>CASH ME<small>${version}</small></h1>
   <p class="sub" id="msg">جاري تحضير مساحة العمل…</p>
   <div class="bar"><i id="bar"></i></div>
