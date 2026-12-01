@@ -345,16 +345,47 @@ FunctionEnd
 ;  التثبيت الفعلي
 ; ===========================================================================
 Function CashMeDoInstall
-  !insertmacro CashMeProgress 5 "جاري تجهيز مجلد التثبيت…"
+  !insertmacro CashMeProgress 4 "جاري تجهيز مجلد التثبيت…"
   CreateDirectory "$INSTDIR"
   SetOutPath "$INSTDIR"
-  !ifndef CASHME_CHECK
-    !insertmacro installApplicationFiles   ; فك الضغط + الاختصارات + سجل الإزالة
-  !endif
-  !insertmacro CashMeProgress 92 "تم نسخ ملفات البرنامج…"
-  System::Call 'user32::SetWindowText(p $HWND_STATUS, t "تم نسخ الملفات — تجهيز الاختصارات…")'
-  Sleep 300
+
+  ; ترقية: إزالة النسخة القديمة إن وُجدت (بصمت)
+  ${If} ${FileExists} "$INSTDIR\${UNINSTALL_FILENAME}"
+    System::Call 'user32::SetWindowText(p $HWND_STATUS, t "إزالة النسخة السابقة…")'
+    ExecWait '"$INSTDIR\${UNINSTALL_FILENAME}" /S _?=$INSTDIR'
+  ${EndIf}
+
+  !insertmacro CashMeProgress 12 "جاري فك ضغط ملفات البرنامج…"
+  SetOutPath "$PLUGINSDIR"
+  File /oname=cashme-app.7z "${APP_64}"
+  SetOutPath "$INSTDIR"
+  Nsis7z::Extract "$PLUGINSDIR\cashme-app.7z"
+  Delete "$PLUGINSDIR\cashme-app.7z"
+
+  !insertmacro CashMeProgress 88 "جاري إنشاء الاختصارات…"
+  File "/oname=${UNINSTALL_FILENAME}" "${UNINSTALLER_OUT_FILE}"
+
+  CreateShortCut "$DESKTOP\${SHORTCUT_NAME}.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
+  CreateDirectory "$SMPROGRAMS\${MENU_FILENAME}"
+  CreateShortCut "$SMPROGRAMS\${MENU_FILENAME}\${SHORTCUT_NAME}.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
+  CreateShortCut "$SMPROGRAMS\${MENU_FILENAME}\إزالة CASH ME.lnk" "$INSTDIR\${UNINSTALL_FILENAME}"
+
+  ; سجل الإزالة (يظهر في «إضافة أو إزالة البرامج»)
+  WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" InstallLocation "$INSTDIR"
+  WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" KeepShortcuts "true"
+  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" DisplayName "${UNINSTALL_DISPLAY_NAME}"
+  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" DisplayVersion "${VERSION}"
+  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" Publisher "تنفيذ م/ وائل الجمال | 01222355769"
+  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" DisplayIcon "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" InstallLocation "$INSTDIR"
+  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" UninstallString '"$INSTDIR\${UNINSTALL_FILENAME}"'
+  WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" QuietUninstallString '"$INSTDIR\${UNINSTALL_FILENAME}" /S'
+  WriteRegDWORD HKCU "${UNINSTALL_REGISTRY_KEY}" NoModify 1
+  WriteRegDWORD HKCU "${UNINSTALL_REGISTRY_KEY}" NoRepair 1
+
   !insertmacro CashMeProgress 100 "تم التثبيت بنجاح"
+  System::Call 'user32::SetWindowText(p $HWND_STATUS, t "البرنامج جاهز للعمل")'
+  Sleep 400
   StrCpy $PageIndex 3
   !insertmacro CashMeClearPage
   Call CashMeFinishShow
