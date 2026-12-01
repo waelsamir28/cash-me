@@ -10,14 +10,10 @@
 ;  الصفحات: الترحيب → مكان التثبيت → التثبيت → النهاية
 ; ============================================================================
 
-Unicode true
-Name "CASH ME ${VERSION}"
-OutFile "${INSTALLER_OUT_FILE}"
-InstallDir "$LOCALAPPDATA\Programs\CASH ME"
+; ملاحظة: Unicode / OutFile / Name / InstallDir يمرّرها electron-builder
+; على سطر الأوامر — تكرارها هنا يوقف المُصرِّف (ويظهر كخطأ ENOENT).
 InstallDirRegKey HKCU "Software\CASH ME" "InstallLocation"
-RequestExecutionLevel user
 BrandingText "CASH ME ${VERSION} — تنفيذ م/ وائل الجمال | 01222355769"
-ShowInstDetails hide
 
 ; معلومات الإصدار يضيفها electron-builder تلقائياً (VIProductVersion)
 
