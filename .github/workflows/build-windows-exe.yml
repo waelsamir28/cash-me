@@ -74,10 +74,19 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             Write-Host "::error::electron-builder failed — see annotations below"
             Write-Host "===== NSIS compiler output ====="
-            Get-Content dist-build.log | Select-String -Pattern 'Error in script|error in script|!include|aborting|Invalid command|unknown variable|Var:' -Context 0,2 |
-              Select-Object -Last 30 | ForEach-Object {
-                Write-Host "::error::$($_.Line -replace '%', '%25' -replace "`r", '')"
+            $lines = Get-Content dist-build.log
+            $idx = 0
+            for ($i = 0; $i -lt $lines.Count; $i++) {
+              if ($lines[$i] -match 'Error in script|Invalid command|unknown variable') {
+                $from = [Math]::Max(0, $i - 4)
+                for ($j = $from; $j -le [Math]::Min($lines.Count - 1, $i + 4); $j++) {
+                  $msg = $lines[$j] -replace '%', '%25' -replace "`r", ''
+                  if ($msg.Trim().Length -gt 0) { Write-Host "::error line=$($j+1)::$msg" }
+                }
+                $idx++
+                if ($idx -ge 3) { break }
               }
+            }
             Write-Host "===== NSIS / build errors ====="
             Get-Content dist-build.log | Select-String -Pattern 'Error|error|invalid|Invalid|!include|unknown|Unknown|abort|Abort' |
               Select-Object -Last 40 | ForEach-Object {
