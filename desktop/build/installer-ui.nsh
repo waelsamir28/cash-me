@@ -19,12 +19,7 @@ RequestExecutionLevel user
 BrandingText "CASH ME ${VERSION} — تنفيذ م/ وائل الجمال | 01222355769"
 ShowInstDetails hide
 
-VIProductVersion "${VERSION}.0"
-VIAddVersionKey "ProductName" "CASH ME"
-VIAddVersionKey "CompanyName" "م/ وائل الجمال"
-VIAddVersionKey "FileDescription" "CASH ME — نظام المبيعات ونقاط البيع"
-VIAddVersionKey "FileVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "تنفيذ م/ وائل الجمال | 01222355769"
+; معلومات الإصدار يضيفها electron-builder تلقائياً (VIProductVersion)
 
 !include "MUI2.nsh"
 !include "nsDialogs.nsh"
