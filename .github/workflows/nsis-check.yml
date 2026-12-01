@@ -1,0 +1,44 @@
+name: NSIS compile check (fast)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'desktop/build/installer-ui.nsh'
+      - 'desktop/build/nsis-check.nsi'
+      - '.github/workflows/nsis-check.yml'
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get makensis
+        shell: pwsh
+        run: |
+          $url = "https://github.com/electron-userland/electron-builder-binaries/releases/download/nsis-3.0.4.1/nsis-3.0.4.1.7z"
+          Invoke-WebRequest -Uri $url -OutFile nsis.7z
+          & "${env:ProgramFiles}\7-Zip\7z.exe" x nsis.7z -o"$PWD\nsis" -y | Out-Null
+          Get-ChildItem nsis -Recurse -Filter makensis.exe | ForEach-Object { $_.FullName }
+
+      - name: Compile the installer UI
+        shell: pwsh
+        run: |
+          $mk = (Get-ChildItem nsis -Recurse -Filter makensis.exe | Select-Object -First 1).FullName
+          $env:NSISDIR = Split-Path (Split-Path $mk -Parent) -Parent
+          & $mk /INPUTCHARSET UTF8 /V3 desktop\build\nsis-check.nsi 2>&1 | Tee-Object check.log
+          if ($LASTEXITCODE -ne 0) {
+            $lines = Get-Content check.log
+            $n = 0
+            for ($i = 0; $i -lt $lines.Count; $i++) {
+              if ($lines[$i] -match 'Error|error|Invalid|invalid|unknown|warning') {
+                $from = [Math]::Max(0, $i - 2); $to = [Math]::Min($lines.Count - 1, $i + 2)
+                Write-Host "::error::$(($lines[$from..$to] -join ' || ') -replace '%','%25')"
+                $n++; if ($n -ge 6) { break }
+              }
+            }
+            exit 1
+          }
+          Write-Host "NSIS UI compiled cleanly"
