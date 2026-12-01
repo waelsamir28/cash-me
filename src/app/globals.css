@@ -55,14 +55,14 @@ button,input,select,textarea{font:inherit;text-align:center}button{cursor:pointe
 .brand-mark b{letter-spacing:.4px}
 
 /* ===== Cash-Me bundled fonts (offline, variable weight) ===== */
-@font-face{font-family:'CashMe Cairo';src:url('/fonts/cairo-arabic.woff2') format('woff2');font-weight:200 1000;font-display:block;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011}
-@font-face{font-family:'CashMe Cairo';src:url('/fonts/cairo-latin.woff2') format('woff2');font-weight:200 1000;font-display:block;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
-@font-face{font-family:'CashMe Noto';src:url('/fonts/noto-arabic.woff2') format('woff2');font-weight:100 900;font-display:block;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011}
-@font-face{font-family:'CashMe Noto';src:url('/fonts/noto-latin.woff2') format('woff2');font-weight:100 900;font-display:block;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
-@font-face{font-family:'CashMe Tajawal';src:url('/fonts/tajawal-700.woff2') format('woff2');font-weight:700;font-display:block}
-@font-face{font-family:'CashMe Tajawal';src:url('/fonts/tajawal-400.woff2') format('woff2');font-weight:400;font-display:block}
-@font-face{font-family:'CashMe Readex';src:url('/fonts/readex-700.woff2') format('woff2');font-weight:700;font-display:block}
-@font-face{font-family:'CashMe Readex';src:url('/fonts/readex-400.woff2') format('woff2');font-weight:400;font-display:block}
+@font-face{font-family:'CashMe Cairo';src:url('/fonts/cairo-arabic.woff2') format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011}
+@font-face{font-family:'CashMe Cairo';src:url('/fonts/cairo-latin.woff2') format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'CashMe Noto';src:url('/fonts/noto-arabic.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011}
+@font-face{font-family:'CashMe Noto';src:url('/fonts/noto-latin.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'CashMe Tajawal';src:url('/fonts/tajawal-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'CashMe Tajawal';src:url('/fonts/tajawal-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'CashMe Readex';src:url('/fonts/readex-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'CashMe Readex';src:url('/fonts/readex-400.woff2') format('woff2');font-weight:400;font-display:swap}
 
 /* font family + weight + tracking driven by settings */
 .app-shell{font-family:'CashMe Cairo',Tahoma,Arial,sans-serif;font-weight:var(--font-weight,600);letter-spacing:calc(var(--font-tracking,0) * 1px)}

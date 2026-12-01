@@ -75,7 +75,7 @@
     "extraResources": [
       {
         "from": "payload",
-        "to": "app"
+        "to": "app/app"
       },
       {
         "from": "tour",

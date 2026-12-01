@@ -30,9 +30,38 @@ function splashArtPath() {
   return candidates.find((file) => file && fs.existsSync(file)) || "";
 }
 
+/** Locate a bundled asset (resources first in the installed app, then the repo). */
+function resourcePath(...segments) {
+  const candidates = [];
+  if (process.resourcesPath) candidates.push(path.join(process.resourcesPath, "app", ...segments));
+  candidates.push(path.join(__dirname, "payload", ...segments));
+  candidates.push(path.join(__dirname, "..", "public", ...segments));
+  return candidates.find((file) => file && fs.existsSync(file)) || "";
+}
+
 /** Instant, dependency-free splash shown while Next.js boots. */
 function bootSplash() {
-  return splash2Html({ art: splashArtPath(), logo: appIconPath(), version: app.getVersion() });
+  return splash2Html({
+    art: splashArtPath(),
+    logo: appIconPath(),
+    version: app.getVersion(),
+    font: resourcePath("fonts", "cairo-arabic.woff2"),
+    fontBold: resourcePath("fonts", "cairo-latin.woff2"),
+  });
+}
+
+/** Sends a live progress update to the splash (if it is still on screen). */
+function splashProgress(percent, message) {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const script = `(() => {
+    const bar = document.getElementById("bar"), msg = document.getElementById("msg"), pct = document.getElementById("pct");
+    if (!bar) return "noop";
+    bar.style.width = "${percent}%";
+    if (pct) pct.textContent = "${percent}%";
+    if (msg && "${String(message).replace(/["\\]/g, " ")}") msg.textContent = ${JSON.stringify(String(message))};
+    return "ok";
+  })()`;
+  mainWindow.webContents.executeJavaScript(script, true).catch(() => {});
 }
 
 function dataUrl(html) {
@@ -127,14 +156,19 @@ function log(message) {
 }
 
 /**
- * The Next.js standalone server (copied into resources/app) needs a writable
- * working directory: Next reads/writes .next at startup and the embedded
- * PostgreSQL database lives in `cashyou-data`.
+ * Where the Next.js standalone server lives.
+ *
+ * It runs from its installed location (resources/app) — nothing is copied at
+ * startup any more, which keeps the first launch near-instant even with an
+ * antivirus scanning every file. The writable database lives in %APPDATA%.
  */
 function getAppDir() {
   // Packaged: resources/app ; Dev: desktop/payload
   const resources = process.resourcesPath || "";
   const packaged = resources ? path.join(resources, "app") : "";
+  // بعض إعدادات electron-builder تضع المحتوى في app/app — نجرّب الاثنين.
+  const nested = resources ? path.join(resources, "app", "app") : "";
+  if (nested && fs.existsSync(path.join(nested, "server.js"))) return nested;
   if (packaged && fs.existsSync(path.join(packaged, "server.js"))) return packaged;
   return path.join(__dirname, "payload");
 }
@@ -142,32 +176,23 @@ function getAppDir() {
 function getDataRoot() {
   // %APPDATA%/Cash-Me — survives app updates and never lives inside Program Files.
   const dir = path.join(app.getPath("userData"), "data");
-  fs.mkdirSync(path.join(dir, "runtime"), { recursive: true });
   fs.mkdirSync(path.join(dir, "database"), { recursive: true });
+  // Older builds copied the whole app into %APPDATA% before every launch; that
+  // copy is no longer used and only wastes ~40 MB of the customer's disk.
+  const legacyRuntime = path.join(dir, "runtime");
+  if (fs.existsSync(legacyRuntime)) {
+    try {
+      fs.rmSync(legacyRuntime, { recursive: true, force: true });
+      log("Removed the legacy runtime copy");
+    } catch {
+      /* locked file — harmless, it is ignored from now on */
+    }
+  }
   return dir;
 }
 
-/** Copy the bundled server into the writable data folder so Next can use cwd. */
-function prepareRuntime(appDir, dataRoot) {
-  const runtimeDir = path.join(dataRoot, "runtime");
-  const stampFile = path.join(runtimeDir, ".version");
-  const version = `${app.getVersion()}|${fs.statSync(path.join(appDir, "server.js")).mtimeMs}|${fs.statSync(path.join(appDir, ".next", "BUILD_ID")).mtimeMs}`;
-  const current = fs.existsSync(stampFile) ? fs.readFileSync(stampFile, "utf8") : "";
-  if (current === version && fs.existsSync(path.join(runtimeDir, "server.js"))) return runtimeDir;
-
-  log("Preparing runtime files…");
-  const started = Date.now();
-  for (const entry of fs.readdirSync(runtimeDir)) {
-    if (entry === "database") continue;
-    fs.rmSync(path.join(runtimeDir, entry), { recursive: true, force: true });
-  }
-  fs.cpSync(appDir, runtimeDir, { recursive: true });
-  fs.writeFileSync(stampFile, version);
-  log(`Runtime ready in ${Date.now() - started} ms`);
-  return runtimeDir;
-}
-
-function waitForServer(port, timeoutMs = 60000) {
+/** Polls the local server until the API answers (or the timeout hits). */
+function waitForServer(port, timeoutMs = 180000) {
   const started = Date.now();
   return new Promise((resolve, reject) => {
     const tryOnce = () => {
@@ -184,12 +209,31 @@ function waitForServer(port, timeoutMs = 60000) {
         return reject(new Error("توقف خادم التطبيق أثناء التشغيل"));
       }
       if (Date.now() - started > timeoutMs) {
-        return reject(new Error("انتهت مهلة تشغيل خادم Cash-Me. تأكد من عدم حجب البرنامج بواسطة برنامج الحماية."));
+        return reject(new Error(
+          "انتهت مهلة تشغيل البرنامج.\n\nأسباب شائعة:\n" +
+          "• مضاد الفيروسات يمنع تشغيل الملفات (أضف مجلد CASH ME إلى الاستثناءات).\n" +
+          "• باقي نسخة قديمة تعمل في الخلفية (أغلقها من مدير المهام ثم أعد المحاولة).\n" +
+          "• مساحة القرص ممتلئة أو مجلد البيانات غير قابل للكتابة.\n\n" +
+          "اضغط «إعادة المحاولة» بعد المعالجة، أو أرسل الصورة للدعم: 01222355769",
+        ));
       }
       setTimeout(tryOnce, 200);
     };
     tryOnce();
   });
+}
+
+/** Keeps the splash informative while the first (slow) launch finishes. */
+function watchStartup() {
+  const started = Date.now();
+  const timer = setInterval(() => {
+    const elapsed = Date.now() - started;
+    if (!serverProcess || serverProcess.exitCode !== null) return clearInterval(timer);
+    if (elapsed < 4000) splashProgress(26, "فتح قاعدة البيانات…");
+    else if (elapsed < 12000) splashProgress(48, "تهيئة الجداول والفهارس…");
+    else splashProgress(72, "أول تشغيل يستغرق وقتاً أطول — لحظات…");
+  }, 1500);
+  return () => clearInterval(timer);
 }
 
 function freePort() {
@@ -219,7 +263,10 @@ async function startNextServer() {
     throw new Error("ملفات التطبيق غير موجودة داخل النسخة المثبتة (server.js). أعد تثبيت البرنامج.");
   }
   const dataRoot = getDataRoot();
-  const runtimeDir = prepareRuntime(appDir, dataRoot);
+  // The app now runs directly from its installed folder (read-only is fine):
+  // copying ~35 MB of files into %APPDATA% took minutes on machines with an
+  // antivirus and made the first launch time out.
+  const runtimeDir = appDir;
 
   serverPort = await freePort();
   const env = {
@@ -250,11 +297,17 @@ async function startNextServer() {
     log(`Server exited with code ${code}`);
     if (!quitting && mainWindow && !mainWindow.isDestroyed()) {
       const detail = logs.slice(-25).join("\n");
-      dialog.showErrorBox("Cash-Me", `توقف خادم التطبيق (رمز ${code}).\nأعد تشغيل البرنامج.\n\n${detail}`);
+      dialog.showErrorBox("CASH ME", `توقف خادم التطبيق (رمز ${code}).\nأعد تشغيل البرنامج.\n\n${detail}`);
     }
   });
 
-  await waitForServer(serverPort);
+  const stopWatching = watchStartup();
+  try {
+    await waitForServer(serverPort);
+  } finally {
+    stopWatching();
+  }
+  splashProgress(92, "تجهيز شاشة البيع…");
   return serverPort;
 }
 
@@ -266,7 +319,7 @@ function createWindow() {
     minHeight: 700,
     backgroundColor: "#0f172a",
     autoHideMenuBar: true,
-    title: "Cash-Me — كاش مي",
+    title: "CASH ME — نظام المبيعات ونقاط البيع",
     icon: appIconPath(),
     show: false,
     fullscreen: process.env.CASHME_WINDOWED !== "1",
@@ -306,7 +359,7 @@ function buildMenu() {
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       {
-        label: "Cash-Me",
+        label: "CASH ME",
         submenu: [
           { label: "إعادة تحميل", accelerator: "F5", click: () => mainWindow && mainWindow.reload() },
           {
@@ -357,8 +410,24 @@ if (!gotLock) {
         openApp(port);
       }
     } catch (err) {
-      const detail = logs.slice(-25).join("\n");
-      dialog.showErrorBox("Cash-Me", `${err && err.message ? err.message : String(err)}\n\n${detail}`);
+      const message = err && err.message ? err.message : String(err);
+      log(`Startup failed: ${message}`);
+      const detail = logs.slice(-18).join("\n");
+      const { response } = await dialog.showMessageBox({
+        type: "error",
+        title: "CASH ME — تعذر التشغيل",
+        message: "لم يتمكن البرنامج من التشغيل",
+        detail: `${message}\n\n${detail}`,
+        buttons: ["إعادة المحاولة", "إغلاق"],
+        defaultId: 0,
+        cancelId: 1,
+        noLink: true,
+      });
+      if (response === 0) {
+        app.relaunch();
+        app.exit(0);
+        return;
+      }
       app.quit();
     }
     app.on("activate", () => {

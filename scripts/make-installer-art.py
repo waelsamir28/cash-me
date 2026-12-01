@@ -1,56 +1,42 @@
 #!/usr/bin/env python3
 """
-يرسم صور المثبّت (NSIS) بالنسخة الحالية:
+يرسم صور المثبّت (NSIS):
 
-  desktop/build/installerSidebar.bmp   164x314  24-bit  (صفحة الترحيب/النهاية)
-  desktop/build/installerHeader.bmp    150x57   24-bit  (شريط الصفحات)
+  desktop/build/installerSidebar.bmp   164x314   24-bit  (لوحة الترحيب/النهاية)
+  desktop/build/installerHeader.bmp    150x57    24-bit  (ترويسة الصفحات)
 
-النسخة تُقرأ تلقائياً من desktop/package.json حتى لا تختلف عن رقم البرنامج.
+النسخة تُقرأ من desktop/package.json فلا تختلف عن رقم البرنامج.
 
     python3 scripts/make-installer-art.py
 """
 import json
 import pathlib
+import sys
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from arabic_text import draw_arabic  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ROOT / "desktop" / "build"
 VERSION = json.loads((ROOT / "desktop" / "package.json").read_text())["version"]
 SIGN = "تنفيذ م/ وائل الجمال"
 
+BOLD = str(BUILD / "fonts" / "cairo-bold.ttf")
+REG = str(BUILD / "fonts" / "cairo-regular.ttf")
+
 ORANGE = (234, 88, 12)
-FONT_DIR = ROOT / "desktop" / "build" / "fonts"
-FALLBACKS = {
-    False: ["DejaVuSans.ttf", "tahoma.ttf", "arial.ttf", "segoeui.ttf"],
-    True: ["DejaVuSans-Bold.ttf", "tahomabd.ttf", "arialbd.ttf", "segoeuib.ttf"],
-}
+_FONT_CACHE: dict[tuple[str, int], ImageFont.FreeTypeFont] = {}
 
 
-def font(size, bold=False):
-    """يبحث عن خط عربي متاح على لينكس أو ويندوز — لا يفشل أبداً."""
-    candidates = [FONT_DIR / name for name in FALLBACKS[bold]]
-    candidates += [
-        pathlib.Path("/usr/share/fonts/truetype/dejavu") / name for name in FALLBACKS[bold]
-    ]
-    candidates += [
-        pathlib.Path("C:/Windows/Fonts") / name for name in FALLBACKS[bold]
-    ]
-    for candidate in candidates:
-        try:
-            if candidate.exists():
-                return ImageFont.truetype(str(candidate), size)
-        except OSError:
-            continue
-    return ImageFont.load_default()
-
-
-def arabic(text):
-    """NSIS/Windows يرسم العربية بنفسه؛ هنا نحتاج تشكيلها لأن PIL لا يدعمه."""
-    import arabic_reshaper
-    from bidi.algorithm import get_display
-
-    return get_display(arabic_reshaper.reshape(text))
+def font(path: str, size: int) -> ImageFont.FreeTypeFont:
+    """Pillow يخزّن الخط حسب المسار+الحجم فقط، وCairo Regular/Bold بنفس الاسم؛
+    لذلك نحمّل كل ملف في كائن مستقل حتى لا يُستبدل الخط بالخطأ."""
+    key = (path, size)
+    if key not in _FONT_CACHE:
+        _FONT_CACHE[key] = ImageFont.truetype(path, size)
+    return _FONT_CACHE[key]
 
 
 def vertical(width, height, top, bottom):
@@ -95,17 +81,16 @@ def main():
     side = vertical(W, H, (9, 15, 27), (20, 33, 54))
     side = glow(side, (82, 92), 150, ORANGE, 120)
     side = glow(side, (60, 310), 130, (56, 189, 248), 45)
-    size = 112
-    x, y = (W - size) // 2, 52
-    side.alpha_composite(shadow(size, 26, 12, 150, 5), (x - 5, y - 5))
-    side.alpha_composite(plate(logo, size, 26, 84), (x, y))
+    size = 104
+    x, y = (W - size) // 2, 46
+    side.alpha_composite(shadow(size, 24, 12, 150, 5), (x - 5, y - 5))
+    side.alpha_composite(plate(logo, size, 24, 80), (x, y))
     draw = ImageDraw.Draw(side)
-    draw.text((W // 2, 196), "CASH ME", font=font(20, True), fill=(255, 255, 255), anchor="ma")
-    draw.text((W // 2, 224), arabic("نظام المبيعات ونقاط البيع"), font=font(10), fill=(148, 163, 184), anchor="ma")
-    draw.line([(30, 248), (W - 30, 248)], fill=ORANGE, width=2)
-    draw.text((W // 2, 258), arabic("إصدار"), font=font(9), fill=(203, 213, 225), anchor="ma")
-    draw.text((W // 2, 272), VERSION, font=font(10, True), fill=(203, 213, 225), anchor="ma")
-    draw.text((W // 2, 290), arabic(SIGN), font=font(9), fill=(251, 146, 60), anchor="ma")
+    draw_arabic(draw, (W // 2, 172), "CASH ME", BOLD, 21, (255, 255, 255), "ma")
+    draw_arabic(draw, (W // 2, 204), "نظام المبيعات ونقاط البيع", REG, 9, (148, 163, 184), "ma")
+    draw.line([(30, 232), (W - 30, 232)], fill=ORANGE, width=2)
+    draw_arabic(draw, (W // 2, 246), f"إصدار {VERSION}", REG, 9, (203, 213, 225), "ma")
+    draw_arabic(draw, (W // 2, 274), SIGN, REG, 9, (251, 146, 60), "ma")
     side.convert("RGB").save(BUILD / "installerSidebar.bmp", "BMP")
 
     # ---------- ترويسة الصفحات 150x57 ----------
@@ -114,10 +99,10 @@ def main():
     head = glow(head, (128, 6), 95, ORANGE, 100)
     draw = ImageDraw.Draw(head)
     art = logo.copy()
-    art.thumbnail((36, 36), Image.LANCZOS)
-    head.alpha_composite(art, (10, (HH - art.height) // 2))
-    draw.text((52, 12), "CASH ME", font=font(15, True), fill=(255, 255, 255))
-    draw.text((52, 33), arabic(f"نقاط البيع · إصدار {VERSION}"), font=font(8), fill=(251, 146, 60))
+    art.thumbnail((34, 34), Image.LANCZOS)
+    head.alpha_composite(art, (9, (HH - art.height) // 2))
+    draw_arabic(draw, (48, 10), "CASH ME", BOLD, 14, (255, 255, 255), "la")
+    draw_arabic(draw, (48, 32), f"إصدار {VERSION}", REG, 8, (251, 146, 60), "la")
     draw.line([(0, HH - 3), (HW, HH - 3)], fill=ORANGE, width=3)
     head.convert("RGB").save(BUILD / "installerHeader.bmp", "BMP")
 

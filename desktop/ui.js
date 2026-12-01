@@ -167,43 +167,60 @@ function tourHtml(index, options = {}) {
 </body></html>`;
 }
 
-/** Second splash: art + real progress bar, shown right before the app window. */
+/** Second splash: art + Cairo text + rotating ring + real progress bar. */
 function splashHtml(options = {}) {
   const art = options.art ? fileUrl(options.art) : "";
   const logo = options.logo ? fileUrl(options.logo) : "";
+  const font = options.font ? fileUrl(options.font) : "";
+  const bold = options.fontBold ? fileUrl(options.fontBold) : "";
   const version = options.version || "";
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <style>
   :root{color-scheme:dark}
+  @font-face{font-family:"CairoBoot";src:url("${font}") format("woff2");font-weight:200 1000;font-display:swap}
+  @font-face{font-family:"CairoBoot";src:url("${bold}") format("woff2");font-weight:200 1000;font-display:swap}
   *{margin:0;box-sizing:border-box}
-  body{height:100vh;overflow:hidden;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#e8eef6;
-    background:radial-gradient(120% 120% at 20% 0%,#1e293b,#0b1220 62%,#05090f);display:grid;place-items:center;
+  body{height:100vh;overflow:hidden;font-family:"CairoBoot","Segoe UI",Tahoma,sans-serif;color:#eef4fb;
+    background:radial-gradient(120% 120% at 18% -10%,#1b2b45,#0b1220 60%,#05090f);display:grid;place-items:center;
     -webkit-app-region:drag;user-select:none}
-  ${art ? `body::before{content:"";position:fixed;inset:0;background:url("${art}") center/cover no-repeat;opacity:.28;filter:blur(2px)}` : ""}
-  .card{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;padding:30px 40px;
-    border-radius:22px;background:rgba(9,15,26,.72);border:1px solid rgba(148,163,184,.16);
-    box-shadow:0 30px 70px rgba(0,0,0,.6);backdrop-filter:blur(10px);min-width:400px}
-  .logo{width:96px;height:96px;object-fit:contain;background:#fff;border-radius:24px;padding:8px;
-    box-shadow:0 16px 34px rgba(0,0,0,.5)}
-  h1{font-size:23px;letter-spacing:1px}
-  h1 span{color:#fb923c;font-size:13px;letter-spacing:0;margin-inline-start:6px}
-  p{font-size:12px;color:#9db0c8;min-height:17px}
-  .bar{width:320px;height:6px;border-radius:99px;background:rgba(148,163,184,.2);overflow:hidden}
+  ${art ? `body::before{content:"";position:fixed;inset:0;background:url("${art}") center/cover no-repeat;opacity:.22;filter:blur(3px)}` : ""}
+  .card{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;padding:34px 46px 28px;
+    border-radius:26px;background:rgba(9,15,26,.74);border:1px solid rgba(148,163,184,.18);
+    box-shadow:0 34px 80px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(14px);
+    min-width:460px;max-width:560px}
+  .ring{position:relative;width:132px;height:132px;display:grid;place-items:center}
+  .ring::before,.ring::after{content:"";position:absolute;border-radius:50%}
+  .ring::before{inset:0;background:conic-gradient(from 0deg,rgba(234,88,12,0),#fb923c 55%,#ea580c 82%,rgba(234,88,12,0));
+    animation:spin 1.15s linear infinite;mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
+  .ring::after{inset:11px;border:1px solid rgba(251,146,60,.28)}
+  .ring img{width:96px;height:96px;object-fit:contain;background:#fff;border-radius:26px;padding:9px;
+    box-shadow:0 16px 34px rgba(0,0,0,.5);animation:float 3s ease-in-out infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes float{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+  h1{font-size:30px;letter-spacing:2px;font-weight:800;display:flex;align-items:baseline;gap:8px}
+  h1 small{font-size:12px;letter-spacing:0;color:#fb923c;font-weight:700;
+    background:rgba(234,88,12,.16);border:1px solid rgba(234,88,12,.34);border-radius:99px;padding:2px 9px}
+  .sub{font-size:13px;color:#93a5bd}
+  .bar{position:relative;width:100%;height:8px;border-radius:99px;background:rgba(148,163,184,.22);overflow:hidden}
   .bar i{display:block;height:100%;width:0;border-radius:99px;
-    background:linear-gradient(90deg,#fb923c,#ea580c);transition:width .35s ease}
-  .pct{font-size:11px;color:#fb923c;font-weight:700}
-  .foot{font-size:10px;color:#64748b;letter-spacing:.4px}
+    background:linear-gradient(90deg,#fb923c,#ea580c);box-shadow:0 0 16px rgba(251,146,60,.6);transition:width .4s ease}
+  .bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
+    transform:translateX(-100%);animation:shimmer 1.8s ease-in-out infinite}
+  @keyframes shimmer{to{transform:translateX(100%)}}
+  .meta{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:11.5px;color:#8ea1ba}
+  .pct{color:#fdba74;font-weight:800;font-size:13px}
+  .foot{font-size:10.5px;color:#5f7288;letter-spacing:.3px}
 </style></head>
 <body><div class="card">
-  ${logo ? `<img class="logo" src="${logo}" alt="">` : ""}
-  <h1>CASH ME<span>${version}</span></h1>
+  <div class="ring">${logo ? `<img src="${logo}" alt="">` : ""}</div>
+  <h1>CASH ME<small>${version}</small></h1>
+  <p class="sub" id="msg">جاري تحضير مساحة العمل…</p>
   <div class="bar"><i id="bar"></i></div>
-  <p id="msg">جاري تحضير مساحة العمل…</p>
-  <span class="pct" id="pct">0%</span>
+  <div class="meta"><span id="hint">يتم تجهيز قاعدة البيانات لأول مرة — قد يستغرق دقيقة</span><span class="pct" id="pct">0%</span></div>
   <span class="foot">تنفيذ م/ وائل الجمال | 01222355769</span>
 </div>
 <script>
-  var steps = [[8,"تجهيز الملفات…"],[26,"فتح قاعدة البيانات…"],[48,"تحميل الأصناف والإعدادات…"],[70,"تشغيل خادم التطبيق…"],[88,"تجهيز شاشة البيع…"],[100,"جاهز!"]];
+  var steps = [[6,"تجهيز الملفات…"],[18,"فتح قاعدة البيانات…"],[34,"تهيئة الجداول والفهارس…"],[52,"تحميل الأصناف والإعدادات…"],[70,"تشغيل خادم التطبيق…"],[88,"تجهيز شاشة البيع…"],[100,"جاهز!"]];
   var index = 0, bar = document.getElementById("bar"), msg = document.getElementById("msg"), pct = document.getElementById("pct");
   function tick() {
     if (index >= steps.length) return;
@@ -211,7 +228,7 @@ function splashHtml(options = {}) {
     msg.textContent = steps[index][1];
     pct.textContent = steps[index][0] + "%";
     index += 1;
-    setTimeout(tick, 520 + Math.random() * 380);
+    setTimeout(tick, 900 + Math.random() * 700);
   }
   tick();
 </script>
