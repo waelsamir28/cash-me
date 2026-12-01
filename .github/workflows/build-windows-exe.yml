@@ -73,28 +73,31 @@ jobs:
           npm run dist 2>&1 | Tee-Object -FilePath dist-build.log
           if ($LASTEXITCODE -ne 0) {
             Write-Host "::error::electron-builder failed — see annotations below"
+            Write-Host "===== dist state ====="
+            Get-ChildItem desktop/dist -ErrorAction SilentlyContinue |
+              ForEach-Object { Write-Host "::error::dist/$($_.Name) $([math]::Round($_.Length/1MB,1))MB" }
+
             Write-Host "===== NSIS compiler output ====="
             $lines = Get-Content dist-build.log
-            $idx = 0
+            $hits = @()
             for ($i = 0; $i -lt $lines.Count; $i++) {
-              if ($lines[$i] -match 'Error in script|Invalid command|unknown variable') {
-                $from = [Math]::Max(0, $i - 4)
-                for ($j = $from; $j -le [Math]::Min($lines.Count - 1, $i + 4); $j++) {
-                  $msg = $lines[$j] -replace '%', '%25' -replace "`r", ''
-                  if ($msg.Trim().Length -gt 0) { Write-Host "::error line=$($j+1)::$msg" }
-                }
-                $idx++
-                if ($idx -ge 3) { break }
-              }
+              if ($lines[$i] -match 'Error in script|Invalid command|unknown variable|!include:|decompress|Nsis7z') { $hits += $i }
             }
-            Write-Host "===== NSIS / build errors ====="
-            Get-Content dist-build.log | Select-String -Pattern 'Error|error|invalid|Invalid|!include|unknown|Unknown|abort|Abort' |
-              Select-Object -Last 40 | ForEach-Object {
-                Write-Host "::error::$($_.Line -replace '%', '%25' -replace "`r", '')"
-              }
-            Write-Host "===== tail ====="
-            Get-Content dist-build.log -Tail 25 | ForEach-Object {
-              if ($_.Trim()) { Write-Host "::error::$($_ -replace '%', '%25' -replace "`r", '')" }
+            $n = 0
+            foreach ($h in $hits) {
+              if ($n -ge 4) { break }
+              $from = [Math]::Max(0, $h - 3)
+              $to = [Math]::Min($lines.Count - 1, $h + 3)
+              $chunk = ($lines[$from..$to] -join " || ") -replace '%', '%25' -replace "`r", ''
+              Write-Host "::error::[nsis] $chunk"
+              $n++
+            }
+            Write-Host "===== log tail ====="
+            $tailStart = [Math]::Max(0, $lines.Count - 60)
+            for ($k = $tailStart; $k -lt $lines.Count; $k += 12) {
+              $end2 = [Math]::Min($lines.Count - 1, $k + 11)
+              $chunk = ($lines[$k..$end2] -join " || ") -replace '%', '%25' -replace "`r", ''
+              if ($chunk.Trim().Length -gt 0) { Write-Host "::error::[tail] $chunk" }
             }
             exit 1
           }
