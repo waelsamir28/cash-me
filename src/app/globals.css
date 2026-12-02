@@ -417,3 +417,8 @@ button,input,select,textarea{font:inherit;text-align:center}button{cursor:pointe
 /* الشاشة الرئيسية داخل الهيئة الجديدة: التمرير على مستوى النافذة لا داخل الصندوق */
 .workspace:has(.dash-shell){overflow-y:auto;overflow-x:hidden}
 .dash-shell>.dashboard-screen{height:auto!important;overflow:visible!important;min-height:0}
+.invoice-template-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:1100px){.invoice-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.print-font-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.print-font-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dot-sep{display:none}
