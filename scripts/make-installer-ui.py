@@ -130,6 +130,22 @@ def page_background(panel, title, subtitle, show_tips=False):
     return page, y
 
 
+def header_strip():
+    """شريط العنوان المخصص 860×56 (يُستخدم كصورة واحدة في المثبّت)."""
+    bar = Image.new("RGB", (W, 56), (255, 255, 255))
+    d = ImageDraw.Draw(bar)
+    d.rectangle([0, 0, 6, 56], fill=(234, 88, 12))
+    d.line([(0, 55), (W, 55)], fill=(226, 232, 240), width=1)
+    icon = LOGO.copy()
+    icon.thumbnail((26, 26), Image.LANCZOS)
+    bar.paste(icon, (W - 46, 15), icon)
+    draw_arabic(d, (W - 58, 17), f"CASH ME — Setup {VERSION}", REG, 12, (71, 85, 105), "ra")
+    d.ellipse([16, 18, 36, 38], fill=(254, 226, 226))
+    d.line([(21, 23), (31, 33)], fill=(185, 28, 28), width=2)
+    d.line([(31, 23), (21, 33)], fill=(185, 28, 28), width=2)
+    return bar
+
+
 def button(text, width=140, height=42, primary=True, hover=False):
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -148,6 +164,7 @@ def main():
         background, _ = page_background(panel, title, subtitle)
         background.save(OUT / f"page-{page}.bmp", "BMP")
 
+    header_strip().save(OUT / "hdr.bmp", "BMP")
     button("تثبيت الآن").save(OUT / "btn-primary.bmp", "BMP")
     button("التالي", primary=True).save(OUT / "btn-next.bmp", "BMP")
     button("إنهاء", primary=True).save(OUT / "btn-finish.bmp", "BMP")

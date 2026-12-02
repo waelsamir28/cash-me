@@ -48,6 +48,8 @@ jobs:
           Copy-Item -Recurse -Force desktop\build\art $work
           Copy-Item -Recurse -Force desktop\build\fonts $work
           Copy-Item -Force desktop\build\icon.ico $work
+          New-Item -ItemType Directory -Force "$work\tools" | Out-Null
+          Copy-Item -Force (Get-ChildItem desktop\node_modules -Recurse -Filter 7za.exe | Where-Object { $_.FullName -match 'win' } | Select-Object -First 1).FullName "$work\tools\7za.exe"
 
           & $mk /INPUTCHARSET UTF8 /V3 "/DBUILD_RESOURCES_DIR=$work" "/X!addplugindir /x86-unicode $PWD\res\plugins\x86-unicode" "$work\nsis-check.nsi" 2>&1 | Tee-Object check.log
           if ($LASTEXITCODE -ne 0) {
