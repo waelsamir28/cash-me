@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type Variants } from "framer-motion";
-import { Maximize2, Minimize2, Minus, Square, X, Volume2, VolumeX, Search, Settings2, Wifi, BadgeCheck, LogIn, LockKeyhole, UserRound, ImagePlus, Palette, Trash2 } from "lucide-react";
+import { Maximize2, Minimize2, Minus, Square, X, Volume2, VolumeX, Search, Settings2, Wifi, BadgeCheck, LogIn, LockKeyhole, UserRound, ImagePlus, Palette, Trash2, ArrowLeft, ArrowRight, BarChart3, Boxes, ReceiptText, Sparkles, UserPlus, Check, ShieldCheck } from "lucide-react";
 import { usePos } from "./store";
 import { AppIcon } from "./AppIcon";
 import { BrandMark, StoreLogo } from "./ui";
@@ -33,7 +33,7 @@ export function ScreenMotion({ screen, children }: { screen: Screen; children: R
   return <motion.div key={screen} className="screen-motion" variants={variants} initial="initial" animate="animate" exit="exit" transition={{ duration: .28, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
 }
 
-export function SplashScreen() {
+export function SplashScreen({ finalLaunch = false }: { finalLaunch?: boolean }) {
   const { settings } = usePos();
   return (
     <motion.main className="splash-screen" exit={{ opacity: 0, scale: 1.02 }} transition={{ duration: .35 }}>
@@ -45,37 +45,94 @@ export function SplashScreen() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 }} className="splash-title">
           <span>CASH YOU</span><h1>كاش يو</h1><p>نظام إدارة المبيعات ونقاط البيع</p>
         </motion.div>
-        <div className="splash-progress"><motion.i initial={{ width: "3%" }} animate={{ width: "100%" }} transition={{ duration: 1.8, ease: "easeInOut" }} /></div>
-        <small>جاري تجهيز مساحة العمل...</small>
+        <div className="splash-progress"><motion.i initial={{ width: "3%" }} animate={{ width: "100%" }} transition={{ duration: finalLaunch ? 1.35 : 1.8, ease: "easeInOut" }} /></div>
+        <small>{finalLaunch ? "لحظات ونبدأ... يتم تجهيز مساحة العمل بأمان" : "جاري تجهيز مساحة العمل..."}</small>
       </section>
-      <footer className="splash-footer"><span>تصميم وتنفيذ م/وائل الجمال</span><i /> <bdi>01222355769</bdi></footer>
+      <footer className="splash-footer"><span>CASH YOU · v1.9.1</span><i /><span>تصميم وتنفيذ م/ وائل الجمال</span><i /> <bdi>01222355769</bdi></footer>
+    </motion.main>
+  );
+}
+
+const tourSlides = [
+  { icon: Sparkles, eyebrow: "أهلاً بك", title: "كل شغلك في مكان واحد", text: "CASH YOU يجمع المبيعات والمشتريات والمخزون والحسابات في مساحة عمل عربية سهلة الاستخدام.", bullets: ["واجهة عربية واضحة وسريعة", "بيانات تجريبية جاهزة لتتعرف على النظام", "إعدادات تناسب طبيعة نشاطك"] },
+  { icon: ReceiptText, eyebrow: "بيع أسرع", title: "الفواتير ونقطة البيع", text: "أنشئ فواتير البيع والشراء والمرتجعات، وتابع حسابات العملاء والموردين من شاشة واحدة.", bullets: ["بحث سريع عن الأصناف والباركود", "طرق دفع متعددة وحساب تلقائي", "طباعة ومراجعة سجل الفواتير"] },
+  { icon: BarChart3, eyebrow: "صورة أوضح", title: "مخزون وتقارير تساعدك", text: "تابع حركة الأصناف والأرصدة والمؤشرات الرئيسية، وابدأ يومك من لوحة تحكم واحدة.", bullets: ["إدارة الأصناف والكميات", "تقارير للمبيعات والأرصدة", "إدارة مستخدمين وصلاحياتهم"] },
+];
+
+export function WelcomeTour() {
+  const { settings, finishOnboarding } = usePos();
+  const [step, setStep] = useState(0);
+  const slide = tourSlides[step];
+  const SlideIcon = slide.icon;
+  return (
+    <motion.main className="welcome-tour" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      <div className="tour-glow tour-glow-one" /><div className="tour-glow tour-glow-two" />
+      <header className="tour-topbar"><div className="tour-brand"><StoreLogo src={settings.store.logo} size={42} light /><span><b>CASH YOU</b><small>كاش يو · دليل البداية</small></span></div><button type="button" className="tour-skip-top" onClick={finishOnboarding}>تخطي الكل <ArrowLeft size={16} /></button></header>
+      <section className="tour-content" key={step}>
+        <motion.div className="tour-art" initial={{ opacity: 0, scale: .88, y: 15 }} animate={{ opacity: 1, scale: 1, y: 0 }}>
+          <div className="tour-art-orbit orbit-a" /><div className="tour-art-orbit orbit-b" />
+          <div className="tour-art-card"><div className="tour-art-title"><span className="tour-art-mark"><SlideIcon size={24} /></span><span><b>{step === 0 ? "مساحة عملك" : step === 1 ? "نقطة البيع" : "لوحة المتابعة"}</b><small>جاهز لتنظيم شغلك</small></span><span className="tour-art-status"><i /> نشط</span></div>
+            <div className="tour-art-stats"><div><small>مبيعات اليوم</small><b>١٢٬٤٥٠ <i>ج.م</i></b><em>+١٢٪</em></div><div><small>الأصناف</small><b>١٢٨</b><em>متاح</em></div></div>
+            <div className="tour-art-bars"><span style={{ height: "34%" }} /><span style={{ height: "58%" }} /><span style={{ height: "43%" }} /><span style={{ height: "76%" }} /><span style={{ height: "55%" }} /><span style={{ height: "93%" }} /><span style={{ height: "68%" }} /></div>
+          </div>
+          <div className="tour-float-icon"><Boxes size={19} /></div><div className="tour-float-check"><Check size={17} /></div>
+        </motion.div>
+        <motion.div className="tour-copy" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .08 }}>
+          <span className="tour-eyebrow"><span />{slide.eyebrow} <bdi>0{step + 1} / 03</bdi></span>
+          <h1>{slide.title}</h1><p>{slide.text}</p>
+          <ul>{slide.bullets.map((item) => <li key={item}><span><Check size={14} /></span>{item}</li>)}</ul>
+          <div className="tour-dots">{tourSlides.map((item, index) => <button key={item.title} aria-label={`الشاشة ${index + 1}`} className={index === step ? "active" : ""} onClick={() => setStep(index)} />)}</div>
+          <div className="tour-actions"><button className="tour-next" onClick={() => step < tourSlides.length - 1 ? setStep(step + 1) : finishOnboarding()}>{step === tourSlides.length - 1 ? <><Sparkles size={17} /> ابدأ الآن</> : <>التالي <ArrowLeft size={17} /></>}</button><button className="tour-skip" onClick={finishOnboarding}>تخطي الكل <ArrowRight size={15} /></button></div>
+        </motion.div>
+      </section>
+      <footer className="tour-footer"><span><ShieldCheck size={15} /> بياناتك محفوظة على جهازك</span><span>CASH YOU · v1.9.1 <i /> تصميم وتنفيذ م/ وائل الجمال <i /> <bdi>01222355769</bdi></span></footer>
     </motion.main>
   );
 }
 
 export function LoginScreen() {
-  const { settings, login } = usePos();
+  const { settings, login, mutate } = usePos();
   const [username, setUsername] = useState(settings.login.username);
   const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [registerMode, setRegisterMode] = useState(false);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const submit = (event: FormEvent) => {
-    event.preventDefault();
+    event.preventDefault(); setError("");
     if (!login(username, password)) setError("بيانات الدخول غير صحيحة أو المستخدم غير نشط");
+  };
+  const register = async (event: FormEvent) => {
+    event.preventDefault(); setError("");
+    if (password.length < 4) { setError("كلمة المرور يجب ألا تقل عن ٤ أحرف"); return; }
+    if (password !== confirmPassword) { setError("كلمتا المرور غير متطابقتين"); return; }
+    setBusy(true);
+    try {
+      await mutate("addUser", { name: name.trim(), username: username.trim(), password, role: "مدير النظام", active: true });
+      setRegisterMode(false); setPassword(""); setConfirmPassword(""); setName("");
+      setError("تم إنشاء المستخدم. سجّل الدخول ببياناتك الجديدة.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "تعذر إنشاء المستخدم"); }
+    finally { setBusy(false); }
   };
   return (
     <motion.main className="login-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <div className="login-decoration" />
-      <motion.form className="login-card" onSubmit={submit} initial={{ opacity: 0, y: 25, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }}>
-        <StoreLogo src={settings.store.logo} size={72} />
+      <motion.form className={`login-card ${registerMode ? "register-card" : ""}`} onSubmit={registerMode ? register : submit} initial={{ opacity: 0, y: 25, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }}>
+        <StoreLogo src={settings.store.logo} size={66} />
         <div className="login-brand">CASH YOU <span>كاش يو</span></div>
-        <h1>{settings.login.welcome}</h1><p>سجّل الدخول للانتقال إلى الشاشة الرئيسية</p>
-        <label className="login-field"><UserRound size={19} /><input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="اسم المستخدم" autoFocus /></label>
-        <label className="login-field"><LockKeyhole size={19} /><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="كلمة المرور" /></label>
-        {error && <div className="form-error">{error}</div>}
-        <button className="primary-button login-submit" type="submit"><LogIn size={19} />دخول إلى النظام</button>
-        <div className="login-hint"><strong>تلميح لبيانات الدخول</strong><span>اسم المستخدم: <bdi>{settings.login.username}</bdi></span><span>كلمة المرور: <bdi>{settings.login.password}</bdi></span></div>
+        <h1>{registerMode ? "إنشاء مستخدم جديد" : settings.login.welcome}</h1>
+        <p>{registerMode ? "أدخل بيانات الحساب الأول للبدء" : "سجّل الدخول أو أنشئ حساباً للبدء"}</p>
+        <div className="login-tabs"><button type="button" className={!registerMode ? "selected" : ""} onClick={() => { setRegisterMode(false); setError(""); }}>تسجيل الدخول</button><button type="button" className={registerMode ? "selected" : ""} onClick={() => { setRegisterMode(true); setError(""); }}>مستخدم جديد</button></div>
+        {registerMode && <label className="login-field"><UserPlus size={18} /><input value={name} onChange={(e) => setName(e.target.value)} placeholder="الاسم بالكامل" required /></label>}
+        <label className="login-field"><UserRound size={19} /><input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="اسم المستخدم" autoFocus required /></label>
+        <label className="login-field"><LockKeyhole size={19} /><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="كلمة المرور" required /></label>
+        {registerMode && <label className="login-field"><ShieldCheck size={18} /><input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="تأكيد كلمة المرور" required /></label>}
+        {error && <div className={`form-error ${error.startsWith("تم إنشاء") ? "form-success" : ""}`}>{error}</div>}
+        <button className="primary-button login-submit" type="submit" disabled={busy}>{registerMode ? <><UserPlus size={18} />{busy ? "جارٍ إنشاء الحساب..." : "إنشاء الحساب"}</> : <><LogIn size={19} />دخول إلى النظام</>}</button>
+        {!registerMode && <div className="login-hint"><strong>بيانات الدخول التجريبية</strong><span>اسم المستخدم: <bdi>{settings.login.username}</bdi></span><span>كلمة المرور: <bdi>{settings.login.password}</bdi></span></div>}
       </motion.form>
-      <footer className="splash-footer">تصميم وتنفيذ م/وائل الجمال <i /> <bdi>01222355769</bdi></footer>
+      <footer className="splash-footer"><span>CASH YOU · v1.9.1</span><i /> تصميم وتنفيذ م/ وائل الجمال <i /> <bdi>01222355769</bdi></footer>
     </motion.main>
   );
 }
@@ -149,7 +206,7 @@ export function Footer() {
   useEffect(() => { setNow(new Date()); const timer = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(timer); }, []);
   return <footer className="status-footer">
     <div className="footer-user"><span>المستخدم:</span><strong>{currentUser.name}</strong></div>
-    <div className="footer-center"><time dir="ltr">{now ? `${now.toLocaleDateString("ar-EG")}  ${now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "—"}</time><b>تصميم وتنفيذ م/وائل الجمال <i /> <bdi>01222355769</bdi></b></div>
+    <div className="footer-center"><time dir="ltr">{now ? `${now.toLocaleDateString("ar-EG")}  ${now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "—"}</time><b><bdi>CASH YOU · v1.9.1</bdi><i />تصميم وتنفيذ م/ وائل الجمال <i /> <bdi>01222355769</bdi></b></div>
     <div className="footer-status"><span className={online ? "connected" : "disconnected"}>● النظام {online ? "متصل" : "غير متصل"}</span><span className={`license-pill ${settings.license.status}`}><BadgeCheck size={13} />{settings.license.status === "licensed" ? "تفعيل / نسخة مرخصة" : "نسخة تجريبية"}</span></div>
   </footer>;
 }

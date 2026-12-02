@@ -9,7 +9,7 @@ type ModalState = { type: string; data?: unknown } | null;
 
 type PosContextValue = BootstrapData & {
   hydrated: boolean;
-  phase: "splash" | "login" | "app";
+  phase: "splash" | "tour" | "splash2" | "login" | "app";
   screen: Screen;
   currentUser: PosUser;
   modal: ModalState;
@@ -32,6 +32,7 @@ type PosContextValue = BootstrapData & {
   smartDraft: { lines: InvoiceLine[]; partyId: string } | null;
   prepareSmartPurchase: (lines: InvoiceLine[], partyId: string) => void;
   clearSmartDraft: () => void;
+  finishOnboarding: () => void;
 };
 
 const PosContext = createContext<PosContextValue | null>(null);
@@ -42,7 +43,7 @@ export function PosProvider({ children }: { children: ReactNode }) {
   const dataRef = useRef(data);
   dataRef.current = data;
   const [hydrated, setHydrated] = useState(false);
-  const [phase, setPhase] = useState<"splash" | "login" | "app">("splash");
+  const [phase, setPhase] = useState<"splash" | "tour" | "splash2" | "login" | "app">("splash");
   const [screen, setScreen] = useState<Screen>("home");
   const [currentUser, setCurrentUser] = useState<PosUser>(seedUsers[0]);
   const [modal, setModal] = useState<ModalState>(null);
@@ -89,10 +90,13 @@ export function PosProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     refresh().catch((error: Error) => { notify(error.message, "error"); setHydrated(true); });
-    const started = Date.now();
     const timer = setTimeout(() => {
-      setPhase((current) => current === "splash" ? (dataRef.current.settings.login.enabled ? "login" : "app") : current);
-    }, Math.max(0, 2000 - (Date.now() - started)));
+      setPhase((current) => {
+        if (current !== "splash") return current;
+        if (localStorage.getItem("cashyou-onboarding-complete") !== "true") return "tour";
+        return dataRef.current.settings.login.enabled ? "login" : "app";
+      });
+    }, 1800);
     return () => clearTimeout(timer);
   }, [refresh, notify]);
 
@@ -167,9 +171,14 @@ export function PosProvider({ children }: { children: ReactNode }) {
   }, [data.users, data.settings.login, beep]);
 
   const logout = useCallback(() => { setScreen("home"); setPhase(data.settings.login.enabled ? "login" : "app"); }, [data.settings.login.enabled]);
+  const finishOnboarding = useCallback(() => {
+    localStorage.setItem("cashyou-onboarding-complete", "true");
+    setPhase("splash2");
+    window.setTimeout(() => setPhase("login"), 1500);
+  }, []);
   const prepareSmartPurchase = useCallback((lines: InvoiceLine[], partyId: string) => { setSmartDraft({ lines, partyId }); setScreen("purchase"); setModal(null); }, []);
   const clearSmartDraft = useCallback(() => setSmartDraft(null), []);
-  const value = useMemo<PosContextValue>(() => ({ ...data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, setSound, navigate, openModal, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft }), [data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, navigate, openModal, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft]);
+  const value = useMemo<PosContextValue>(() => ({ ...data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, setSound, navigate, openModal, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft, finishOnboarding }), [data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, navigate, openModal, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft, finishOnboarding]);
   return <PosContext.Provider value={value}>{children}</PosContext.Provider>;
 }
 

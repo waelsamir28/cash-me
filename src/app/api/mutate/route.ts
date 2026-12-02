@@ -33,7 +33,11 @@ export async function POST(request: Request) {
       [item] = await db.insert(categories).values(values).returning();
     } else if (action === "addUser") {
       await assertCanCreate("users");
-      const values = { ...payload, id: id() } as typeof users.$inferInsert;
+      const name = String(payload.name ?? "").trim();
+      const username = String(payload.username ?? "").trim();
+      const password = String(payload.password ?? "");
+      if (!name || !username || password.length < 4) return NextResponse.json({ error: "أدخل الاسم واسم المستخدم وكلمة مرور من ٤ أحرف على الأقل" }, { status: 400 });
+      const values = { ...payload, name, username, password, role: String(payload.role ?? "مستخدم"), active: true, id: id() } as typeof users.$inferInsert;
       [item] = await db.insert(users).values(values).returning();
     } else if (action === "updateUser") {
       const userId = String(payload.id);

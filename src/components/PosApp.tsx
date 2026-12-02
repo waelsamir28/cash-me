@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { PosProvider, usePos } from "./store";
-import { Dashboard, Footer, Header, LoginScreen, MinimizedWindow, ScreenMotion, SplashScreen } from "./Shell";
+import { Dashboard, Footer, Header, LoginScreen, MinimizedWindow, ScreenMotion, SplashScreen, WelcomeTour } from "./Shell";
 import { InvoiceWorkspace } from "./InvoiceWorkspace";
 import { SettingsPage } from "./SettingsPage";
 import { GlobalModals } from "./GlobalModals";
@@ -35,6 +35,8 @@ function Desktop() {
     window.addEventListener("keydown", keys); return () => window.removeEventListener("keydown", keys);
   }, [openModal, closeModal, settings.visibility.globalSearch]);
   if (phase === "splash") return <SplashScreen />;
+  if (phase === "tour") return <WelcomeTour />;
+  if (phase === "splash2") return <SplashScreen finalLaunch />;
   if (phase === "login") return <><LoginScreen /><Toasts items={toasts} /></>;
   if (minimized) return <MinimizedWindow onRestore={() => setMinimized(false)} />;
   const style = {

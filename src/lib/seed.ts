@@ -110,8 +110,8 @@ export const defaultSettings: AppSettings = {
   paymentMethods: ["نقدي", "بطاقة بنكية", "فودافون كاش", "انستاباي"],
   barcode: { width: 50, height: 32, style: "rounded", showName: true, showCode: true },
   invoice: { template: "thermal", header: "شكراً لتعاملكم معنا", footer: "البضاعة المباعة تُرد خلال 14 يوماً بحالتها الأصلية", showLogo: true, showTax: true, showBarcode: true },
-  visibility: { globalSearch: true, sound: true, fullscreen: true, customerScreen: true, category: true, paymentMethod: true, instruction: true, invoiceNumber: true, productGrid: true, banner: true, previousBalance: true, afterBalance: true, login: false, windowControls: true },
-  login: { enabled: false, welcome: "مرحباً بك في كاش يو", username: "wael", password: "123456" },
+  visibility: { globalSearch: true, sound: true, fullscreen: true, customerScreen: true, category: true, paymentMethod: true, instruction: true, invoiceNumber: true, productGrid: true, banner: true, previousBalance: true, afterBalance: true, login: true, windowControls: true },
+  login: { enabled: true, welcome: "مرحباً بك في كاش يو", username: "wael", password: "123456" },
   connection: { mode: "local", localPath: "C:\\CASHYOU\\Data\\cashyou.db", cloudUrl: "", lastStatus: "النظام متصل" },
   license: { plan: "سنة واحدة", key: "", expiry: "حد 20 لكل نوع", status: "trial" },
 };
