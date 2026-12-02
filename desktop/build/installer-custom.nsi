@@ -8,6 +8,11 @@
 ;  شاشة واحدة تدير أربع حالات: ترحيب → مكان التثبيت → التثبيت → النهاية
 ; ============================================================================
 
+; ملاحظة: electron-builder يضمّن هذا الملف أكثر من مرة في نفس التصريف،
+; لذا نحمي التعريفات والأقسام بعلامة.
+!ifndef CASHME_CUSTOM_NSI
+!define CASHME_CUSTOM_NSI
+
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
 !include "FileFunc.nsh"
@@ -370,3 +375,5 @@ Section "Uninstall"
   DeleteRegKey HKCU "Software\CASH ME"
   RMDir /r "$INSTDIR"
 SectionEnd
+
+!endif ; CASHME_CUSTOM_NSI
