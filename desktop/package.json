@@ -19,14 +19,14 @@
     "productName": "CASH YOU",
     "directories": {
       "app": ".",
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "assets"
     },
     "files": [
       "main.js",
       "package.json",
       "app/**/*"
     ],
-    "buildResources": "assets",
     "win": {
       "icon": "assets/app-icon.ico",
       "target": [
