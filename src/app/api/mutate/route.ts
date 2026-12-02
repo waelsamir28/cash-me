@@ -38,9 +38,27 @@ export async function POST(request: Request) {
       [item] = await db.insert(users).values(values).returning();
     } else if (action === "updateUser") {
       const userId = String(payload.id);
+      // لا يمكن إيقاف أو نزع دور آخر مالك — وإلا يُقفل البرنامج على الجميع.
+      if (payload.active === false || (payload.role && payload.role !== "owner")) {
+        const [target] = await db.select().from(users).where(eq(users.id, userId));
+        if (target?.role === "owner") {
+          const owners = await db.select().from(users).where(eq(users.role, "owner"));
+          if (owners.filter((owner) => owner.active && owner.id !== userId).length === 0) {
+            return NextResponse.json({ error: "لا يمكن إيقاف آخر حساب مالك — أضف مالكاً آخر أولاً" }, { status: 400 });
+          }
+        }
+      }
       [item] = await db.update(users).set(payload).where(eq(users.id, userId)).returning();
     } else if (action === "deleteUser") {
-      await db.delete(users).where(eq(users.id, String(payload.id)));
+      const userId = String(payload.id);
+      const [target] = await db.select().from(users).where(eq(users.id, userId));
+      if (target?.role === "owner") {
+        const owners = await db.select().from(users).where(eq(users.role, "owner"));
+        if (owners.filter((owner) => owner.id !== userId).length === 0) {
+          return NextResponse.json({ error: "لا يمكن حذف آخر حساب مالك في البرنامج" }, { status: 400 });
+        }
+      }
+      await db.delete(users).where(eq(users.id, userId));
     } else if (action === "addRecord") {
       await assertCanCreate("records");
       [item] = await db.insert(records).values(payload as typeof records.$inferInsert).returning();

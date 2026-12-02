@@ -76,7 +76,8 @@ let tourWindow = null;
 let tourStep = 0;
 
 function tourDoneFile() {
-  return path.join(app.getPath("userData"), ".tour-done");
+  // Each copy/portable folder keeps its own marker, so a fresh portable always shows the tour once.
+  return path.join(getDataRoot(), ".tour-done");
 }
 
 function shouldShowTour() {
@@ -87,7 +88,7 @@ function shouldShowTour() {
 
 function markTourDone() {
   try {
-    fs.mkdirSync(app.getPath("userData"), { recursive: true });
+    fs.mkdirSync(path.dirname(tourDoneFile()), { recursive: true });
     fs.writeFileSync(tourDoneFile(), new Date().toISOString());
   } catch {
     /* the tour simply shows again next launch */
@@ -196,9 +197,22 @@ function getAppDir() {
   return path.join(__dirname, "payload");
 }
 
+/** Portable builds keep their data next to the EXE, so the stick carries everything. */
+function portableDataRoot() {
+  if (!process.env.PORTABLE_EXECUTABLE_DIR) return "";
+  const base = path.join(process.env.PORTABLE_EXECUTABLE_DIR, "CASH-ME-Data");
+  try {
+    fs.mkdirSync(path.join(base, "database"), { recursive: true });
+    return base;
+  } catch {
+    return "";
+  }
+}
+
 function getDataRoot() {
   // %APPDATA%/Cash-Me — survives app updates and never lives inside Program Files.
-  const dir = path.join(app.getPath("userData"), "data");
+  const portable = portableDataRoot();
+  const dir = portable || path.join(app.getPath("userData"), "data");
   fs.mkdirSync(path.join(dir, "database"), { recursive: true });
   // Older builds copied the whole app into %APPDATA% before every launch; that
   // copy is no longer used and only wastes ~40 MB of the customer's disk.

@@ -448,3 +448,5 @@ button,input,select,textarea{font:inherit;text-align:center}button{cursor:pointe
 }
 .auth-brand-panel:before{z-index:1}
 .auth-brand-panel>*{z-index:2}
+.footer-tour-button{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:6px;border:1px solid color-mix(in srgb,var(--primary) 35%,transparent);background:color-mix(in srgb,var(--primary) 10%,#fff);color:var(--primary);font-size:10px;font-weight:700}
+.footer-tour-button:hover{background:var(--primary);color:var(--button-text)}

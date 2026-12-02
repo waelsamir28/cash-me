@@ -182,10 +182,23 @@ export function PosProvider({ children }: { children: ReactNode }) {
   }, [refresh, beep, notify]);
 
   const login = useCallback((username: string, password: string) => {
-    const user = data.users.find((item) => item.active && item.username === username.trim() && item.password === password);
-    const configured = data.settings.login.username === username.trim() && data.settings.login.password === password;
+    // تنظيف المدخلات: مسافات زائدة، حروف عربية/إنجليزية مختلطة، أو حالة أحرف مختلفة
+    // كانت سبباً في رفض بيانات صحيحة. المقارنة الآن غير حساسة لحالة الأحرف.
+    const clean = (value?: string) =>
+      String(value ?? "")
+        .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
+        .replace(/\u00a0/g, " ")
+        .trim();
+    const user0 = clean(username).toLowerCase();
+    const pass = clean(password);
+    const sameUser = (value?: string) => clean(value).toLowerCase() === user0;
+    const user = data.users.find((item) => item.active && sameUser(item.username) && clean(item.password) === pass);
+    const configured = sameUser(data.settings.login.username) && clean(data.settings.login.password) === pass;
     if (user) { setCurrentUser(user); setPhase("app"); setScreen("home"); beep(780); return true; }
-    if (configured) { setCurrentUser(data.users[0] ?? seedUsers[0]); setPhase("app"); setScreen("home"); beep(780); return true; }
+    if (configured) {
+      const matched = data.users.find((item) => item.active && sameUser(item.username)) ?? data.users[0] ?? seedUsers[0];
+      setCurrentUser(matched); setPhase("app"); setScreen("home"); beep(780); return true;
+    }
     return false;
   }, [data.users, data.settings.login, beep]);
 

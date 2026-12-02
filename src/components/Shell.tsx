@@ -66,7 +66,13 @@ export function LoginScreen() {
 
   const submitLogin = (event: FormEvent) => {
     event.preventDefault();
-    if (!login(username, password)) setError("بيانات الدخول غير صحيحة أو المستخدم غير نشط");
+    if (login(username, password)) return;
+    // رسالة توضّح السبب الحقيقي بدل رسالة عامة
+    const clean = (value?: string) => String(value ?? "").replace(/[\u200e\u200f]/g, "").trim().toLowerCase();
+    const found = users.find((user) => clean(user.username) === clean(username));
+    if (!found) setError("اسم المستخدم غير موجود — تأكد من كتابته بنفس الحروف (كبيرة/صغيرة لا تفرق)");
+    else if (found.active === false) setError("هذا المستخدم موقوف — فعّله من شاشة «المستخدمون» ثم حاول مرة أخرى");
+    else setError("كلمة المرور غير صحيحة — تأكد من لغة الكيبورد (عربي/إنجليزي) وحاول مرة أخرى");
   };
 
   const submitRegister = async (event: FormEvent) => {
@@ -127,8 +133,8 @@ export function LoginScreen() {
           <form onSubmit={submitLogin} className="auth-form">
             <h1>{settings.login.welcome}</h1>
             <p>سجّل الدخول للانتقال إلى الشاشة الرئيسية.</p>
-            <label className="auth-field"><UserRound size={17} /><input value={username} onChange={(event) => setUsername(event.target.value)} placeholder="اسم المستخدم" autoFocus /></label>
-            <label className="auth-field"><LockKeyhole size={17} /><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="كلمة المرور" dir="ltr" /></label>
+            <label className="auth-field"><UserRound size={17} /><input value={username} onChange={(event) => { setUsername(event.target.value); setError(""); }} placeholder="اسم المستخدم" autoFocus /></label>
+            <label className="auth-field"><LockKeyhole size={17} /><input type="password" value={password} onChange={(event) => { setPassword(event.target.value); setError(""); }} onKeyDown={(event) => { if (event.key === "Enter") submitLogin(event as unknown as FormEvent); }} placeholder="كلمة المرور" dir="ltr" /></label>
             {error && <div className="form-error">{error}</div>}
             <button className="primary-button auth-submit" type="submit">دخول إلى النظام<ChevronLeft size={17} /></button>
             <small className="auth-note">نسيت كلمة المرور؟ تواصل مع الدعم الفني على 01222355769.</small>
@@ -243,6 +249,15 @@ export function NavRail() {
   );
 }
 
+/** يفتح الجولة التعريفية (صور البرنامج) داخل نسخة الويندوز في أي وقت. */
+function TourButton() {
+  const { notify } = usePos();
+  const bridge = typeof window !== "undefined"
+    ? (window as unknown as { cashmeDesktop?: { replayTour?: () => Promise<boolean>; isDesktop?: boolean } }).cashmeDesktop
+    : undefined;
+  return <button className="footer-tour-button" title="مشاهدة الجولة التعريفية (صور البرنامج)" onClick={() => { if (bridge?.replayTour) { void bridge.replayTour(); notify("جارٍ فتح الجولة التعريفية…", "info"); } else notify("الجولة التعريفية متاحة داخل نسخة الويندوز", "info"); }}><AppIcon name="presentation" size={13} />الجولة</button>;
+}
+
 export function Footer() {
   const { currentUser, settings, online } = usePos();
   const [now, setNow] = useState<Date | null>(null);
@@ -250,7 +265,7 @@ export function Footer() {
   return <footer className="status-footer">
     <div className="footer-user"><span>المستخدم:</span><strong>{currentUser.name}</strong></div>
     <div className="footer-center"><time dir="ltr">{now ? `${now.toLocaleDateString("ar-EG")}  ${now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "—"}</time><b>تصميم وتنفيذ م/وائل الجمال <i /> <bdi>01222355769</bdi></b></div>
-    <div className="footer-status"><span className={online ? "connected" : "disconnected"}>● النظام {online ? "متصل" : "غير متصل"}</span><span className={`license-pill ${settings.license.status}`}><BadgeCheck size={13} />{settings.license.status === "licensed" ? "تفعيل / نسخة مرخصة" : "نسخة تجريبية"}</span></div>
+    <div className="footer-status"><TourButton /><span className={online ? "connected" : "disconnected"}>● النظام {online ? "متصل" : "غير متصل"}</span><span className={`license-pill ${settings.license.status}`}><BadgeCheck size={13} />{settings.license.status === "licensed" ? "تفعيل / نسخة مرخصة" : "نسخة تجريبية"}</span></div>
   </footer>;
 }
 
