@@ -32,6 +32,9 @@ jobs:
 
       - name: Build Next.js app
         run: npm run build
+        env:
+          # Route modules require a URL during Next's build collection; no DB connection is made at build time.
+          DATABASE_URL: postgresql://cashyou:cashyou@127.0.0.1:5432/cashyou
 
       - name: Prepare standalone app for Electron packaging
         shell: pwsh
