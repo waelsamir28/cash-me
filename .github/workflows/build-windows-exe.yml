@@ -39,6 +39,20 @@ jobs:
       - name: Install web app dependencies (Next.js)
         run: npm install --no-audit --no-fund
 
+      # يختم رقم الإصدار من الوسم (v3.2.1) داخل package.json و desktop/package.json
+      # حتى تكون أيقونة/بيانات ملف التثبيت مطابقة لاسم الملف المرفوع.
+      - name: Stamp version from tag
+        shell: pwsh
+        run: |
+          $ref = "${{ github.ref_name }}"
+          if ($ref -match '^v(\d+\.\d+\.\d+)$') {
+            $v = $Matches[1]
+            node -e "const fs=require('fs');for(const f of ['package.json','desktop/package.json']){const j=JSON.parse(fs.readFileSync(f,'utf8'));j.version='$v';fs.writeFileSync(f,JSON.stringify(j,null,2)+'\n');}"
+            Write-Host "stamped version $v from $ref"
+          } else {
+            Write-Host "not a version tag ($ref) — keeping package.json version"
+          }
+
       - name: Typecheck
         run: npm run typecheck
 
