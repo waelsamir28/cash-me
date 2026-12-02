@@ -31,7 +31,13 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build Next.js app
-        run: npm run build
+        shell: pwsh
+        run: |
+          npm run build 2>&1 | Tee-Object -FilePath next-build.log
+          if ($LASTEXITCODE -ne 0) {
+            Get-Content next-build.log -Tail 25 | ForEach-Object { Write-Host "::error::$_" }
+            exit $LASTEXITCODE
+          }
         env:
           # Route modules require a URL during Next's build collection; no DB connection is made at build time.
           DATABASE_URL: postgresql://cashyou:cashyou@127.0.0.1:5432/cashyou
