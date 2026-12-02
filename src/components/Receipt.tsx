@@ -1,19 +1,31 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import JsBarcode from "jsbarcode";
 import { invoiceTitles, type Invoice } from "@/lib/types";
 import { usePos } from "./store";
+import { fontFamilyOf } from "@/lib/fonts";
 import { StoreLogo } from "./ui";
 
 export function Receipt({ invoice }: { invoice: Invoice }) {
   const { settings, invoices } = usePos();
   const sourceNumber = invoice.sourceInvoiceId ? invoices.find((item) => item.id === invoice.sourceInvoiceId)?.number ?? invoice.sourceInvoiceId : null;
   const remaining = Math.max(0, invoice.net - invoice.paid);
-  return <article className={`print-receipt template-${settings.invoice.template}`} dir="rtl">
-    <header className="receipt-header">
-      {settings.invoice.showLogo && <StoreLogo src={settings.store.logo} size={settings.invoice.template === "a4" ? 64 : 48} />}
-      <div><h2>{settings.store.name}</h2><h3>{settings.store.englishName}</h3><p>{settings.store.address}</p><p>هاتف: <bdi>{settings.store.phone}</bdi></p></div>
+  const big = settings.invoice.template === "a4" || settings.invoice.template === "a5";
+  const logoPos = settings.invoice.logoPosition ?? "center";
+  const namePos = settings.invoice.storeNamePosition ?? "center";
+  const order = logoPos === "left" ? "row-reverse" : "row";
+  const printStyle = {
+    fontFamily: fontFamilyOf(settings.invoice.fontFamily ?? "cairo"),
+    "--print-accent": settings.invoice.accent ?? "#0a1b34",
+    "--print-ink": settings.invoice.inkColor ?? "#111827",
+    "--print-paper": settings.invoice.paperTint ?? "#ffffff",
+    "textAlign": namePos,
+  } as CSSProperties;
+  return <article className={`print-receipt template-${settings.invoice.template} logo-${logoPos} name-${namePos}`} dir="rtl" style={printStyle}>
+    <header className="receipt-header" style={{ flexDirection: order, justifyContent: logoPos === "center" ? "center" : "flex-start", textAlign: namePos }}>
+      {settings.invoice.showLogo && <StoreLogo src={settings.store.logo} size={big ? 64 : 48} />}
+      <div style={{ textAlign: namePos }}><h2>{settings.store.name}</h2><h3>{settings.store.englishName}</h3><p>{settings.store.address}</p><p>هاتف: <bdi>{settings.store.phone}</bdi></p></div>
     </header>
     <div className="receipt-title"><strong>{invoiceTitles[invoice.type]}</strong><span>رقم الفاتورة: {invoice.number || "مسودة"}</span></div>
     <div className="receipt-meta"><span>التاريخ: {new Date(invoice.createdAt).toLocaleString("ar-EG")}</span><span>العميل / المورد: {invoice.partyName}</span><span>طريقة الدفع: {invoice.paymentMethod} — {invoice.paymentType}</span><span>المستخدم: {invoice.userName}</span>{sourceNumber && <span>مرتجع للفاتورة الأصلية رقم: {sourceNumber}</span>}</div>

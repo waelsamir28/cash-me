@@ -144,6 +144,21 @@ export interface AppSettings {
     hoverColor: string;
     pressedColor: string;
     textColor: string;
+    /** تدرّج شريط العنوان (لونان) */
+    barFrom: string;
+    barTo: string;
+    barGradient: boolean;
+    /** خلفية شاشة التصغير */
+    minimizeFrom: string;
+    minimizeTo: string;
+    /** شريط التنقّل الجانبي */
+    railEnabled: boolean;
+    railFrom: string;
+    railTo: string;
+    railWidth: number;
+    /** خلفية منطقة الكروت في الشاشة الرئيسية */
+    panelColor: string;
+    panelTitleColor: string;
   };
   /** مظهر كروت الشاشة الرئيسية — الألوان والمقاسات */
   cards: {
@@ -185,12 +200,21 @@ export interface AppSettings {
     showCode: boolean;
   };
   invoice: {
-    template: "thermal" | "a4" | "compact";
+    template: "thermal" | "a4" | "a5" | "compact";
     header: string;
     footer: string;
     showLogo: boolean;
     showTax: boolean;
     showBarcode: boolean;
+    /** نوع خط الفاتورة المطبوعة */
+    fontFamily: string;
+    /** موضع اللوجو داخل الفاتورة */
+    logoPosition: "right" | "center" | "left";
+    /** موضع بيانات المحل */
+    storeNamePosition: "right" | "center" | "left";
+    accent: string;
+    inkColor: string;
+    paperTint: string;
   };
   visibility: Record<string, boolean>;
   login: {

@@ -103,7 +103,10 @@ export const defaultSettings: AppSettings = {
     logo: "",
     banner: { enabled: true, showLogo: true, title: "CASH ME", subtitle: "إدارة أسرع.. بيع أذكى.. أرباح أوضح", height: 112, width: 100, radius: 16, offer: true, offerText: "خصم 10% على كل فاتورة فوق 500 ج.م — العرض ساري هذا الأسبوع", background: "linear-gradient(120deg,#7c2d12,#9a3412 42%,#ea580c)", image: "" },
   },
-  appearance: { theme: "sky", fontFamily: "cairo", fontScale: 100, fontWeight: 600, letterSpacing: 0, buttonStyle: "rounded", primaryColor: "#ea580c", hoverColor: "#c2410c", pressedColor: "#9a3412", textColor: "#ffffff" },
+  appearance: {
+    barFrom: "#0a1b34", barTo: "#123a6b", barGradient: true,
+    minimizeFrom: "#eef3f9", minimizeTo: "#cfe0f2",
+    railEnabled: true, railFrom: "#050e1c", railTo: "#0a1b34", railWidth: 96, panelColor: "#ffffff", panelTitleColor: "#0a1b34", theme: "sky", fontFamily: "cairo", fontScale: 100, fontWeight: 600, letterSpacing: 0, buttonStyle: "rounded", primaryColor: "#ea580c", hoverColor: "#c2410c", pressedColor: "#9a3412", textColor: "#ffffff" },
   cards: { style: "light", background: "#ffffff", textColor: "#1e293b", accentColor: "#ea580c", iconBackground: "#fff3e8", radius: 12, gap: 10, width: 150, height: 96, titleSize: 11, iconSize: 24, shadow: true, border: true },
   menu: {
     backgroundColor: "#ffffff", textColor: "#1e293b", buttonColor: "#eff6ff", opacity: 98,
@@ -113,7 +116,7 @@ export const defaultSettings: AppSettings = {
   animations: { screen: "fade", menu: "dropdown", buttons: "lift" },
   paymentMethods: ["نقدي", "بطاقة بنكية", "فودافون كاش", "انستاباي"],
   barcode: { width: 50, height: 32, style: "rounded", showName: true, showCode: true },
-  invoice: { template: "thermal", header: "شكراً لتعاملكم معنا", footer: "البضاعة المباعة تُرد خلال 14 يوماً بحالتها الأصلية", showLogo: true, showTax: true, showBarcode: true },
+  invoice: { template: "thermal", header: "شكراً لتعاملكم معنا", footer: "البضاعة المباعة تُرد خلال 14 يوماً بحالتها الأصلية", showLogo: true, showTax: true, showBarcode: true, fontFamily: "cairo", logoPosition: "center", storeNamePosition: "center", accent: "#0a1b34", inkColor: "#111827", paperTint: "#ffffff" },
   visibility: { globalSearch: true, sound: true, fullscreen: true, customerScreen: true, category: true, paymentMethod: true, instruction: true, invoiceNumber: true, productGrid: true, banner: true, previousBalance: true, afterBalance: true, login: false, windowControls: true },
   login: { enabled: false, welcome: "مرحباً بك في CASH ME", username: "wael", password: "123456" },
   connection: { mode: "local", localPath: "C:\\CASHYOU\\Data\\cashyou.db", cloudUrl: "", lastStatus: "النظام متصل" },

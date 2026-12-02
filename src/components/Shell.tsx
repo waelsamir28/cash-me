@@ -40,7 +40,7 @@ export function SplashScreen() {
       <div className="splash-grid" /><div className="splash-orb one" /><div className="splash-orb two" />
       <section className="splash-content">
         <motion.div className="splash-logo-wrap" animate={{ y: [-9, 9, -9] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}>
-          <div className="splash-logo-ring"><img src="/logo-orange.png" alt="CASH ME" className="splash-logo-img" /></div>
+          <div className="splash-logo-ring"><img src="/logo-glossy.png" alt="CASH ME" className="splash-logo-img" /></div>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 }} className="splash-title">
           <img src="/app-logo.png" alt="" className="splash-word" /><h1>CASH ME</h1><p>نظام إدارة المبيعات ونقاط البيع</p>
@@ -93,7 +93,7 @@ export function LoginScreen() {
   return (
     <motion.main className="auth-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <section className="auth-brand-panel">
-        <img src="/logo-orange.png" alt="CASH ME" className="auth-logo" />
+        <img src="/logo-glossy.png" alt="CASH ME" className="auth-logo" />
         <h2>أهلاً بك في CASH ME</h2>
         <p>نظام المبيعات ونقاط البيع الذي يعمل على جهازك بدون إنترنت، مع قاعدة بيانات محلية ونسخ احتياطي بضغطة.</p>
         <ul>
@@ -139,7 +139,7 @@ export function LoginScreen() {
 }
 
 export function Header({ onMinimize }: { onMinimize: () => void }) {
-  const { settings, navigate, screen, openModal, sound, setSound, online, notify, logout } = usePos();
+  const { settings, navigate, screen, openModal, sound, setSound, online, notify, logout, updateSettings } = usePos();
   const [menuOpen, setMenuOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -162,7 +162,7 @@ export function Header({ onMinimize }: { onMinimize: () => void }) {
     <header className="top-header">
       <div className="header-right">
         <div className="menu-anchor" ref={menuRef}>
-          <button type="button" className={`header-menu-button ${menuOpen ? "active" : ""}`} onClick={() => setMenuOpen((value) => !value)}><AppIcon name="menu" size={18} /><span>القائمة</span></button>
+          <button type="button" className={`header-menu-button icon-only ${menuOpen ? "active" : ""}`} onClick={() => setMenuOpen((value) => !value)} title="القائمة" aria-label="القائمة"><AppIcon name="menu" size={19} /></button>
           <AnimatePresence>
             {menuOpen && <>
               <button className="menu-dismiss" aria-label="إغلاق القائمة" onClick={() => setMenuOpen(false)} />
@@ -183,17 +183,16 @@ export function Header({ onMinimize }: { onMinimize: () => void }) {
             </>}
           </AnimatePresence>
         </div>
-        <button className={`header-home-button ${screen === "home" ? "active" : ""}`} onClick={() => navigate("home")}><AppIcon name="home" size={17} /><span>الرئيسية</span></button>
-        <button className="header-brand" onClick={() => navigate("home")}><BrandMark /></button>
-        {settings.visibility.globalSearch && <button className="header-icon-button search-button" onClick={() => openModal("search")} title="البحث الشامل"><Search size={18} /><span>بحث</span></button>}
+        <button className={`header-home-button icon-only ${screen === "home" ? "active" : ""}`} onClick={() => navigate("home")} title="الرئيسية" aria-label="الرئيسية"><AppIcon name="home" size={19} /></button>
+        <button className={`header-icon-button icon-only rail-toggle ${settings.appearance.railEnabled === false ? "off" : ""}`} onClick={() => updateSettings({ appearance: { ...settings.appearance, railEnabled: settings.appearance.railEnabled === false } })} title={settings.appearance.railEnabled === false ? "إظهار الشريط الجانبي" : "إخفاء الشريط الجانبي"} aria-label="الشريط الجانبي"><AppIcon name="boxes" size={19} /></button>
+        {settings.visibility.globalSearch && <button className="header-icon-button search-button icon-only" onClick={() => openModal("search")} title="البحث الشامل" aria-label="البحث"><Search size={20} /></button>}
+      </div>
+      <div className="header-center" role="button" tabIndex={0} onClick={() => navigate("home")} title="CASH ME">
+        <BrandMark />
       </div>
       <div className="header-left">
-        {settings.visibility.sound && <button className="window-icon" title={sound ? "كتم الصوت" : "تشغيل الصوت"} onClick={() => setSound(!sound)}>{sound ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>}
-        {settings.visibility.fullscreen && <button className="fullscreen-button" onClick={toggleFullscreen}>{fullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}<span>{fullscreen ? "استعادة الشاشة" : "تكبير الشاشة"}</span></button>}
-        <button className="window-icon" title="تسجيل الخروج / شاشة القفل" onClick={() => openModal("close", { logout })}><LockKeyhole size={15} /></button>
         {settings.visibility.windowControls && <div className="window-controls">
           <button onClick={onMinimize} title="تصغير"><Minus size={15} /></button>
-          <button onClick={toggleFullscreen} title="تكبير">{fullscreen ? <Minimize2 size={13} /> : <Square size={12} />}</button>
           <button className="window-close" onClick={() => openModal("close", { logout })} title="إغلاق"><X size={15} /></button>
         </div>}
         {!online && <span className="offline-dot" title="غير متصل"><Wifi size={15} /></span>}
@@ -310,7 +309,7 @@ export function Dashboard() {
     <motion.i className="dashboard-scroll-progress" style={{ scaleX: scrollYProgress }} />
     <AnimatePresence>{settings.store.banner.enabled && settings.visibility.banner && <motion.section className="dashboard-banner" style={{ height: settings.store.banner.height, width: `${settings.store.banner.width}%`, marginInline: "auto", background: settings.store.banner.background, backgroundImage: settings.store.banner.image ? `linear-gradient(90deg,rgba(3,32,74,.78),rgba(3,32,74,.3)),url(${settings.store.banner.image})` : undefined, backgroundSize: "cover", backgroundPosition: "center", y: reduceMotion ? 0 : bannerY, scale: reduceMotion ? 1 : bannerScale, borderRadius: settings.store.banner.radius ?? (reduceMotion ? 15 : bannerRadius) }} initial={{ opacity: 0, clipPath: "inset(0 50% 0 50%)" }} animate={{ opacity: 1, clipPath: "inset(0 0% 0 0%)" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: .65, ease: [0.22, 1, 0.36, 1] }}>
       <div className="banner-lines" /><div className="banner-quick-actions"><label title="رفع صورة للبانر"><ImagePlus size={15} /><input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadBanner(event.target.files?.[0])} /></label><button title="تخصيص البانر" onClick={() => navigate("settings")}><Palette size={15} /></button>{settings.store.banner.image && <button title="حذف صورة البانر" onClick={() => updateSettings({ store: { ...settings.store, banner: { ...settings.store.banner, image: "" } } })}><Trash2 size={14} /></button>}</div><div className="banner-copy"><small>نظام نقاط البيع الأكثر سهولة</small><h1>{settings.store.banner.title}</h1><p>{settings.store.banner.subtitle}</p></div>
-      {settings.store.banner.showLogo && <div className="banner-logo"><img src="/logo-orange.png" alt="CASH ME" style={{ height: Math.max(46, Math.min(84, settings.store.banner.height - 20)), width: "auto", objectFit: "contain" }} /></div>}
+      {settings.store.banner.showLogo && <div className="banner-logo"><img src="/logo-glossy.png" alt="CASH ME" style={{ height: Math.max(46, Math.min(84, settings.store.banner.height - 20)), width: "auto", objectFit: "contain" }} /></div>}
       <div className="banner-store"><strong>{settings.store.name}</strong><span>{settings.store.address}</span></div>
       {settings.store.banner.offer && <div className="banner-offer"><Sparkles size={13} /><span>{settings.store.banner.offerText}</span></div>}
     </motion.section>}</AnimatePresence>

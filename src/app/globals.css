@@ -194,7 +194,7 @@ button,input,select,textarea{font:inherit;text-align:center}button{cursor:pointe
 .app-shell .top-header{padding-inline-end:calc(var(--rail-w) + 10px)}
 .dash-shell{display:grid;grid-template-columns:1fr var(--rail-w);height:100%;min-height:0}
 .dash-shell>.dashboard-screen{min-width:0;padding:14px 20px 26px}
-.nav-rail{grid-column:2;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;padding:12px 0 10px;background:#080e18;border-inline-start:1px solid rgba(255,255,255,.07);overflow-y:auto;scrollbar-width:none}
+.nav-rail{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;padding:12px 0 10px;background:#080e18;border-inline-start:1px solid rgba(255,255,255,.07);overflow-y:auto;scrollbar-width:none}
 .nav-rail::-webkit-scrollbar{display:none}
 .nav-rail-logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#fb923c,#ea580c);color:#fff;box-shadow:0 10px 22px rgba(234,88,12,.35);margin-bottom:6px;flex:0 0 auto}
 .nav-rail-sep{width:34px;height:1px;background:rgba(255,255,255,.1);margin:6px 0;flex:0 0 auto}
@@ -222,3 +222,198 @@ button,input,select,textarea{font:inherit;text-align:center}button{cursor:pointe
 .touch-pagination button:hover:not(:disabled){background:rgba(255,255,255,.16)!important}
 .touch-pagination span{color:#b9c8db!important}
 .invoice-bottom-fixed{background:#f2f6fb}
+
+/* ==========================================================================
+   الهيدر الجديد — أيقونات فقط + لوجو في المنتصف + ألوان هوية اللوجو
+   ========================================================================== */
+.top-header{
+  background:linear-gradient(100deg,var(--bar-from,#0a1b34),var(--bar-to,#123a6b))!important;
+  height:58px;flex:0 0 58px;display:grid!important;grid-template-columns:1fr auto 1fr;
+  align-items:center;padding:0 10px;border-bottom:1px solid rgba(255,255,255,.08);
+  box-shadow:0 4px 18px rgba(5,14,28,.35)
+}
+.header-right{justify-self:end;gap:4px}
+.header-left{justify-self:start;flex-direction:row-reverse;gap:2px}
+.header-center{justify-self:center;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 14px}
+.header-center .brand-mark img{height:30px;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.header-center .brand-mark b{display:none}
+.header-menu-button.icon-only,.header-home-button.icon-only,.header-icon-button.icon-only{
+  width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:10px;
+  background:transparent;border:1px solid transparent;color:#cfe0f2
+}
+.header-menu-button.icon-only{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff}
+.header-menu-button.icon-only:hover,.header-home-button.icon-only:hover,.header-icon-button.icon-only:hover{
+  background:rgba(255,255,255,.16);color:#fff
+}
+.header-home-button.icon-only.active{background:rgba(245,179,1,.18);color:#ffd166;border-color:rgba(245,179,1,.4)}
+.header-icon-button.search-button.icon-only{color:#8ecbff}
+.header-icon-button.search-button.icon-only:hover{color:#fff;background:rgba(31,143,218,.35)}
+.window-controls{margin-inline-start:0}
+.floating-menu{top:52px!important;inset-inline-end:0!important;inset-inline-start:auto!important;transform-origin:top left}
+
+/* المساحة الفارغة فوق البانر */
+.dash-shell>.dashboard-screen{padding-top:12px!important;display:flex;flex-direction:column}
+.dash-shell>.dashboard-screen>.dashboard-banner{margin-top:0!important;flex:0 0 auto}
+.dashboard-banner{max-width:100%!important}
+.dashboard-panel{max-width:100%!important}
+
+/* الشريط الجانبي: تحكّم كامل بالمظهر */
+.nav-rail{background:linear-gradient(180deg,var(--rail-from,#050e1c),var(--rail-to,#0a1b34))}
+.dash-shell.no-rail{grid-template-columns:1fr}
+.dash-shell{grid-template-columns:1fr var(--rail-w,96px)}
+
+/* خلفية شاشة التصغير */
+.minimized-window{background:linear-gradient(150deg,var(--min-from,#eef3f9),var(--min-to,#cfe0f2))!important}
+
+/* خلفية منطقة الكروت في الرئيسية (قابلة للتحكم) */
+.dashboard-panel{background:var(--panel-bg,#ffffff)!important}
+
+/* ==== الفاتورة المطبوعة: مقاس A5 + ألوان وخط ومواضع اللوجو ==== */
+.print-receipt{background:var(--print-paper,#fff);color:var(--print-ink,#111)}
+.print-receipt.template-a5{max-width:520px;padding:22px 26px;border:1px solid #e2e8f0;font-size:10.5px}
+.print-receipt.template-a5 .receipt-table th,.print-receipt.template-a4 .receipt-table th{background:var(--print-accent,#1e293b)!important;color:#fff!important;border-color:color-mix(in srgb,var(--print-accent,#1e293b) 70%,#000)!important}
+.print-receipt .receipt-header{border-bottom-color:var(--print-accent,#1e293b)}
+.print-receipt .receipt-title{border-bottom-color:var(--print-accent,#1e293b)}
+.print-receipt .receipt-title strong{color:var(--print-accent,#1e293b)}
+.print-receipt .receipt-totals>div:first-child{background:color-mix(in srgb,var(--print-accent,#1e293b) 10%,#fff)}
+.print-receipt .receipt-table td{border-color:color-mix(in srgb,var(--print-ink,#111) 16%,#fff)}
+.print-receipt.logo-left .receipt-header{flex-direction:row-reverse}
+.print-receipt.name-left{text-align:left}
+.print-receipt.name-right{text-align:right}
+.invoice-paper-mini.a5{width:80px;height:105px}
+@media print{
+  .print-receipt.template-a5{width:148mm;max-width:148mm;padding:6mm 8mm}
+  @page{size:A5 portrait;margin:4mm}
+}
+.dashboard-panel .dashboard-heading h2{color:var(--panel-title,#0a1b34)}
+.dashboard-panel .dashboard-heading .eyebrow{color:color-mix(in srgb,var(--panel-title,#0a1b34) 55%,transparent)}
+
+/* ==== قسم: الشريط العلوي والجانبي ==== */
+.bar-preview{height:56px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;margin-bottom:12px;box-shadow:0 6px 16px rgba(10,27,52,.18)}
+.bar-preview b{font-size:16px;letter-spacing:1.2px}
+.bar-preview span{font-size:10px;opacity:.85}
+.bar-presets{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:12px}
+.bar-presets button{height:34px;border-radius:8px;border:2px solid transparent;padding:0;box-shadow:0 2px 6px rgba(10,27,52,.15)}
+.bar-presets button.selected{border-color:#0a1b34;outline:2px solid #f5b301;outline-offset:1px}
+.bar-presets button span{display:block;width:100%;height:100%}
+.settings-note{margin-top:10px}
+/* الفاتورة: معاينة شكل الطباعة */
+.print-design-block{margin-top:14px;border-top:1px dashed #d7e0ea;padding-top:12px}
+.print-font-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.print-font-grid button{height:52px;border:1px solid #dbe4ee;background:#f8fafc;border-radius:8px;color:#334155;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.print-font-grid button.selected{border:2px solid var(--primary);background:#eff6ff}
+.print-font-grid strong{font-size:14px}
+.print-font-grid span{font-size:8px;color:#64748b}
+.print-mini-proof{margin-top:12px;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:11px;display:flex;flex-direction:column;gap:6px}
+.print-mini-proof strong{display:block;font-size:14px}
+.print-mini-proof small{display:block;font-size:9px;opacity:.7}
+.print-mini-row{display:flex;justify-content:space-between;border-top:1px dotted #cbd5e1;padding-top:5px}
+/* توست أوضح وأكبر */
+.toast-stack{left:auto!important;right:18px!important;bottom:56px!important}
+.toast{min-width:300px!important;min-height:50px!important;font-size:13px!important;border-radius:13px!important;box-shadow:0 18px 45px rgba(10,27,52,.28)!important}
+
+/* ==========================================================================
+   الشاشة التي تفتح بعد «ابدأ» — تصميم جديد بهوية اللوجو (كحلي + ذهبي + أزرق)
+   ========================================================================== */
+.auth-screen{
+  grid-template-columns:1.15fr .85fr!important;
+  background:
+    radial-gradient(70% 90% at 88% 8%,#123a6b 0,transparent 60%),
+    radial-gradient(60% 80% at 6% 96%,#0d5ea8 0,transparent 62%),
+    linear-gradient(150deg,#050e1c,#0a1b34 55%,#061428)!important
+}
+.auth-brand-panel{
+  background:transparent!important;padding:46px 52px!important;gap:18px!important;
+  justify-content:center!important;overflow:visible!important
+}
+.auth-brand-panel:before{
+  content:'';position:absolute;inset:26px 22px;border-radius:26px;
+  border:1px solid rgba(245,179,1,.16);
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  box-shadow:0 30px 80px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+  pointer-events:none
+}
+.auth-brand-panel:after{
+  width:520px;height:520px;left:-180px;bottom:-220px;
+  background:radial-gradient(circle,rgba(245,179,1,.22),transparent 64%)!important
+}
+.auth-brand-panel>*{position:relative}
+.auth-logo{
+  width:min(300px,74%)!important;
+  filter:drop-shadow(0 14px 34px rgba(0,0,0,.55));
+  margin-bottom:2px
+}
+.auth-brand-panel h2{
+  font-size:27px!important;letter-spacing:-.3px;line-height:1.5;
+  background:linear-gradient(95deg,#fff 20%,#ffd977 70%,#f5b301);
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.auth-brand-panel p{font-size:13px!important;color:#a9bed9!important;max-width:480px!important;line-height:2.05!important}
+.auth-brand-panel ul{gap:10px!important;margin-top:12px!important}
+.auth-brand-panel ul li{
+  font-size:12px!important;color:#cfdcec!important;display:flex;align-items:center;gap:9px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.075);
+  border-radius:10px;padding:9px 12px;backdrop-filter:blur(6px)
+}
+.auth-brand-panel ul li:before{content:'✦'!important;color:#f5b301!important;font-size:13px}
+.auth-brand-panel footer{
+  margin-top:22px!important;font-size:11.5px!important;color:#8ba3c1!important;
+  border-top:1px solid rgba(255,255,255,.09);padding-top:14px;display:flex;gap:8px;align-items:center
+}
+.auth-brand-panel footer bdi{color:#f5b301;font-weight:800}
+
+/* لوحة الدخول */
+.auth-form-panel{
+  background:transparent!important;
+  border-inline-start:1px solid rgba(255,255,255,.07);
+  padding:40px 46px!important
+}
+.auth-form-panel:before{
+  content:'CASH ME';position:absolute;top:26px;inset-inline-end:40px;
+  font-size:11px;letter-spacing:5px;color:rgba(245,179,1,.6);font-weight:800
+}
+.auth-form-panel>*{position:relative}
+.auth-tabs{
+  background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.08);
+  border-radius:12px!important;padding:5px!important
+}
+.auth-tabs button{color:#9fb1c8!important;border-radius:9px!important;font-size:12px!important;height:40px!important}
+.auth-tabs button.active{
+  background:linear-gradient(120deg,#f5b301,#e08a00)!important;color:#0a1b34!important;
+  box-shadow:0 8px 22px rgba(245,179,1,.28)!important;font-weight:800!important
+}
+.auth-form h1{font-size:22px!important;color:#fff!important;letter-spacing:-.2px}
+.auth-form>p{font-size:12px!important;color:#94a9c3!important;margin:7px 0 18px!important}
+.auth-field{
+  background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.1)!important;
+  border-radius:11px!important;color:#7f96b3!important;height:46px!important;transition:border-color .15s,background .15s
+}
+.auth-field:focus-within{border-color:rgba(245,179,1,.55)!important;background:rgba(255,255,255,.09)!important}
+.auth-field input{
+  background:transparent!important;color:#eef4fb!important;border:0!important;box-shadow:none!important;
+  font-size:13px!important;height:100%!important
+}
+.auth-field input::placeholder{color:#6f88a6!important}
+.auth-submit{
+  min-height:47px!important;border-radius:11px!important;margin-top:4px!important;
+  background:linear-gradient(120deg,#f5b301,#e08a00)!important;color:#0a1b34!important;
+  font-weight:850!important;font-size:14px!important;box-shadow:0 12px 30px rgba(245,179,1,.26)!important
+}
+.auth-submit:hover{filter:brightness(1.06)}
+.auth-note{color:#8399b6!important;font-size:10.5px!important;line-height:1.9;text-align:center;display:block;margin-top:10px}
+.auth-form .form-error{background:rgba(220,38,38,.14)!important;border-color:rgba(248,113,113,.4)!important;color:#fecaca!important}
+@media(max-width:900px){
+  .auth-screen{grid-template-columns:1fr!important}
+  .auth-brand-panel{display:none}
+  .auth-form-panel{padding:28px 20px!important;border:0}
+}
+
+/* الهيئة الرئيسية: البار فوق بعرض كامل، ثم محتوى + شريط جانبي على اليمين */
+.dash-shell{height:auto!important;min-height:0!important;align-items:stretch}
+.dash-shell>.nav-rail{position:sticky;top:0;height:100vh;max-height:100vh;align-self:start}
+.dash-shell>.dashboard-screen{height:auto;min-height:calc(100vh - 58px - 34px);overflow:visible}
+@media(max-width:900px){.dash-shell{grid-template-columns:1fr var(--rail-w,64px)}}
+
+/* الشاشة الرئيسية داخل الهيئة الجديدة: التمرير على مستوى النافذة لا داخل الصندوق */
+.workspace:has(.dash-shell){overflow-y:auto;overflow-x:hidden}
+.dash-shell>.dashboard-screen{height:auto!important;overflow:visible!important;min-height:0}

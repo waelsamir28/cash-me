@@ -13,6 +13,7 @@ import { fonts, fontWeights } from "@/lib/fonts";
 const sections = [
   { id: "store", label: "بيانات المحل واللوجو", icon: "store" },
   { id: "appearance", label: "الثيمات والألوان والخطوط", icon: "palette" },
+  { id: "chrome", label: "الشريط العلوي والجانبي", icon: "palette" },
   { id: "cards", label: "كروت الرئيسية", icon: "boxes" },
   { id: "menu", label: "القائمة وخانات المبالغ", icon: "menu" },
   { id: "animations", label: "الحركات والأنيميشن", icon: "moves" },
@@ -36,6 +37,14 @@ const animationOptions = {
   menu: [["dropdown", "Drop Down — نزول"], ["fadeExpand", "Fade Expand — اتساع"], ["slideIn", "Slide In — دخول جانبي"], ["bounce", "Bounce — ارتداد"], ["scale", "Scale — تكبير"], ["unfold", "Unfold — فتح"]],
   buttons: [["lift", "Lift — رفع"], ["pulse", "Pulse — نبض"], ["tilt", "Tilt — ميلان"], ["ripple", "Ripple — موجة"], ["glow", "Glow — توهج"], ["flip", "Flip — قلب"]],
 };
+const BAR_PRESETS = [
+  { id: "navy", label: "كحلي الهوية", from: "#0a1b34", to: "#123a6b" },
+  { id: "gold", label: "ذهبي", from: "#0a1b34", to: "#f5b301" },
+  { id: "blue", label: "أزرق اللوجو", from: "#0d5ea8", to: "#1f8fda" },
+  { id: "night", label: "أسود كحلي", from: "#050e1c", to: "#1f2c44" },
+  { id: "sunset", label: "ذهبي غامق", from: "#e08a00", to: "#8a4b00" },
+  { id: "steel", label: "رمادي فولاذي", from: "#1d2735", to: "#3d4f66" },
+];
 const visibilityLabels: Record<string, string> = {
   globalSearch: "أيقونة البحث الشامل في الشريط العلوي", sound: "أيقونة الصوت الصغيرة", fullscreen: "زر تكبير الشاشة", windowControls: "أزرار التحكم في النافذة",
   customerScreen: "زر شاشة الزبون", category: "قائمة التصنيفات في الفاتورة", paymentMethod: "اختيار طريقة الدفع", instruction: "شريط تعليمات الباركود",
@@ -128,9 +137,73 @@ export function SettingsPage() {
 
     {section === "animations" && <section className="settings-section"><div className="settings-section-heading"><span>04</span><div><h2>الحركات والأنيميشن</h2><p>ستة اختيارات مستقلة لكل نوع، مع احترام تقليل الحركة في النظام.</p></div></div><div className="animation-settings-grid">{(["screen", "menu", "buttons"] as const).map((kind, index) => <div className="settings-card" key={kind}><h3>{["حركات الانتقال بين الصفحات", "حركات القائمة العائمة", "حركات الأزرار والكروت"][index]}</h3><div className="animation-options">{animationOptions[kind].map(([id, label], optionIndex) => <button key={id} className={settings.animations[kind] === id ? "selected" : ""} onClick={() => updateSettings({ animations: { ...settings.animations, [kind]: id } })}><span className={`animation-demo demo-${id}`}><i />{optionIndex + 1}</span><strong>{label}</strong>{settings.animations[kind] === id && <Check size={15} />}</button>)}</div></div>)}</div><div className="animation-live-preview"><span>معاينة حركة الأزرار المختارة</span><button data-motion={settings.animations.buttons}>مرّر واضغط هنا</button></div></section>}
 
+    {section === "chrome" && <section className="settings-section">
+      <div className="settings-section-heading"><span>06</span><div><h2>الشريط العلوي والشريط الجانبي وشاشة التصغير</h2><p>لونان لكل شريط ليظهر بتدرّج، مع إخفاء الشريط الجانبي أو تغيير لونه وعرضه.</p></div></div>
+      <div className="settings-layout-two">
+        <div className="settings-card">
+          <h3>لون الشريط العلوي (تدرّج بلونين)</h3>
+          <div className="bar-preview" style={{ background: `linear-gradient(100deg,${settings.appearance.barFrom},${settings.appearance.barGradient === false ? settings.appearance.barFrom : settings.appearance.barTo})` }}>
+            <b>CASH ME</b><span>{settings.store.name}</span>
+          </div>
+          <div className="color-control-grid three">
+            <ColorField label="اللون الأول" value={settings.appearance.barFrom} onChange={(barFrom) => updateAppearance({ barFrom })} />
+            <ColorField label="اللون الثاني" value={settings.appearance.barTo} onChange={(barTo) => updateAppearance({ barTo })} />
+          </div>
+          <Toggle checked={settings.appearance.barGradient !== false} onChange={(barGradient) => updateAppearance({ barGradient })} label="دمج اللونين كتدرّج (أو لون واحد)" />
+          <div className="bar-presets">{BAR_PRESETS.map((preset) => <button key={preset.id} title={preset.label} className={settings.appearance.barFrom === preset.from && settings.appearance.barTo === preset.to ? "selected" : ""} style={{ background: `linear-gradient(100deg,${preset.from},${preset.to})` }} onClick={() => updateAppearance({ barFrom: preset.from, barTo: preset.to, barGradient: true })}><span /></button>)}</div>
+        </div>
+        <div className="settings-card">
+          <h3>الشريط الجانبي (الكروت السريعة)</h3>
+          <Toggle checked={settings.appearance.railEnabled !== false} onChange={(railEnabled) => updateAppearance({ railEnabled })} label="إظهار الشريط الجانبي في الرئيسية" />
+          <div className="color-control-grid" style={{ gridTemplateColumns: "1fr 1fr", marginTop: 10 }}>
+            <ColorField label="لون أعلى الشريط" value={settings.appearance.railFrom} onChange={(railFrom) => updateAppearance({ railFrom })} />
+            <ColorField label="لون أسفل الشريط" value={settings.appearance.railTo} onChange={(railTo) => updateAppearance({ railTo })} />
+          </div>
+          <RangeField label="عرض الشريط" value={settings.appearance.railWidth} min={74} max={140} suffix="px" onChange={(railWidth) => updateAppearance({ railWidth })} />
+          <p className="settings-note">يمكنك إخفاء/إظهار الشريط من زر في الشريط العلوي أيضاً، وإعادة ترتيب القائمة من قسم «القائمة وخانات المبالغ».</p>
+        </div>
+      </div>
+      <div className="settings-layout-two">
+        <div className="settings-card">
+          <h3>خلفية شاشة التصغير (Minimized)</h3>
+          <div className="bar-preview" style={{ background: `linear-gradient(150deg,${settings.appearance.minimizeFrom},${settings.appearance.minimizeTo})`, color: "#0a1b34" }}><b>CASH ME</b><span>شاشة التصغير</span></div>
+          <div className="color-control-grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
+            <ColorField label="اللون الأول" value={settings.appearance.minimizeFrom} onChange={(minimizeFrom) => updateAppearance({ minimizeFrom })} />
+            <ColorField label="اللون الثاني" value={settings.appearance.minimizeTo} onChange={(minimizeTo) => updateAppearance({ minimizeTo })} />
+          </div>
+        </div>
+        <div className="settings-card">
+          <h3>خلفية منطقة كروت الرئيسية</h3>
+          <div className="bar-preview" style={{ background: settings.appearance.panelColor, color: settings.appearance.panelTitleColor }}><b>ماذا تريد أن تنجز الآن؟</b><span>لوحة الكروت</span></div>
+          <div className="color-control-grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
+            <ColorField label="لون الخلفية" value={settings.appearance.panelColor} onChange={(panelColor) => updateAppearance({ panelColor })} />
+            <ColorField label="لون العنوان" value={settings.appearance.panelTitleColor} onChange={(panelTitleColor) => updateAppearance({ panelTitleColor })} />
+          </div>
+        </div>
+      </div>
+    </section>}
+
     {section === "invoice" && <section className="settings-section">
       <div className="settings-section-heading"><span>05</span><div><h2>قوالب الفاتورة وإخفاء العناصر</h2><p>اختر شكل الطباعة وتحكم في ظهور أدوات البرنامج وشاشة الدخول.</p></div></div>
-      <div className="settings-card"><h3>قوالب طباعة الفاتورة</h3><div className="invoice-template-grid">{[["thermal", "Thermal 80mm", "إيصال حراري سريع وواضح"], ["a4", "A4 Modern", "فاتورة كاملة للشركات والحسابات"], ["compact", "Compact Receipt", "إيصال مختصر موفر للورق"]].map(([id, title, text]) => <button key={id} className={settings.invoice.template === id ? "selected" : ""} onClick={() => updateInvoice({ template: id as AppSettings["invoice"]["template"] })}><div className={`invoice-paper-mini ${id}`}><i className="paper-logo" /><i /><i /><div><i /><i /><i /></div><b /></div><strong>{title}</strong><span>{text}</span>{settings.invoice.template === id && <em><Check size={13} />محدد</em>}</button>)}</div><div className="form-grid two invoice-text-settings"><SettingsInput label="عبارة أعلى الفاتورة" value={settings.invoice.header} onChange={(header) => updateInvoice({ header })} /><SettingsInput label="عبارة أسفل الفاتورة" value={settings.invoice.footer} onChange={(footer) => updateInvoice({ footer })} /></div><div className="toggle-grid three"><Toggle checked={settings.invoice.showLogo} onChange={(showLogo) => updateInvoice({ showLogo })} label="إظهار اللوجو في الفاتورة" /><Toggle checked={settings.invoice.showTax} onChange={(showTax) => updateInvoice({ showTax })} label="إظهار البيانات الضريبية" /><Toggle checked={settings.invoice.showBarcode} onChange={(showBarcode) => updateInvoice({ showBarcode })} label="إظهار باركود الفاتورة" /></div></div>
+      <div className="settings-card"><h3>قوالب طباعة الفاتورة</h3><div className="invoice-template-grid">{[["thermal", "Thermal 80mm", "إيصال حراري سريع وواضح"], ["a4", "A4 Modern", "فاتورة كاملة للشركات والحسابات"], ["a5", "A5 Half", "نصف ورقة A5 — أنيق وموفر"], ["compact", "Compact Receipt", "إيصال مختصر موفر للورق"]].map(([id, title, text]) => <button key={id} className={settings.invoice.template === id ? "selected" : ""} onClick={() => updateInvoice({ template: id as AppSettings["invoice"]["template"] })}><div className={`invoice-paper-mini ${id}`}><i className="paper-logo" /><i /><i /><div><i /><i /><i /></div><b /></div><strong>{title}</strong><span>{text}</span>{settings.invoice.template === id && <em><Check size={13} />محدد</em>}</button>)}</div><div className="form-grid two invoice-text-settings"><SettingsInput label="عبارة أعلى الفاتورة" value={settings.invoice.header} onChange={(header) => updateInvoice({ header })} /><SettingsInput label="عبارة أسفل الفاتورة" value={settings.invoice.footer} onChange={(footer) => updateInvoice({ footer })} /></div><div className="toggle-grid three"><Toggle checked={settings.invoice.showLogo} onChange={(showLogo) => updateInvoice({ showLogo })} label="إظهار اللوجو في الفاتورة" /><Toggle checked={settings.invoice.showTax} onChange={(showTax) => updateInvoice({ showTax })} label="إظهار البيانات الضريبية" /><Toggle checked={settings.invoice.showBarcode} onChange={(showBarcode) => updateInvoice({ showBarcode })} label="إظهار باركود الفاتورة" /></div>
+        <div className="print-design-block">
+          <h3>شكل الفاتورة المطبوعة — الخط واللوجو والألوان</h3>
+          <div className="print-font-grid">{fonts.map((font) => <button key={font.id} className={settings.invoice.fontFamily === font.id ? "selected" : ""} style={{ fontFamily: font.family }} onClick={() => updateInvoice({ fontFamily: font.id })}><strong>فاتورة ٤٥٦</strong><span>{font.label}</span></button>)}</div>
+          <div className="form-grid two" style={{ marginTop: 12 }}>
+            <label className="alignment-select"><span>موضع اللوجو في الفاتورة</span><select value={settings.invoice.logoPosition} onChange={(e) => updateInvoice({ logoPosition: e.target.value as AppSettings["invoice"]["logoPosition"] })}><option value="right">يمين</option><option value="center">منتصف</option><option value="left">يسار</option></select></label>
+            <label className="alignment-select"><span>موضع اسم المحل والبيانات</span><select value={settings.invoice.storeNamePosition} onChange={(e) => updateInvoice({ storeNamePosition: e.target.value as AppSettings["invoice"]["storeNamePosition"] })}><option value="right">يمين</option><option value="center">منتصف</option><option value="left">يسار</option></select></label>
+          </div>
+          <div className="color-control-grid three" style={{ marginTop: 12 }}>
+            <ColorField label="لون عناوين الفاتورة" value={settings.invoice.accent} onChange={(accent) => updateInvoice({ accent })} />
+            <ColorField label="لون النص" value={settings.invoice.inkColor} onChange={(inkColor) => updateInvoice({ inkColor })} />
+            <ColorField label="لون الورق" value={settings.invoice.paperTint} onChange={(paperTint) => updateInvoice({ paperTint })} />
+          </div>
+          <div className="print-mini-proof" style={{ fontFamily: fonts.find((f) => f.id === settings.invoice.fontFamily)?.family, color: settings.invoice.inkColor, background: settings.invoice.paperTint }}>
+            <div style={{ textAlign: settings.invoice.storeNamePosition, borderBottom: `2px solid ${settings.invoice.accent}` }}><strong style={{ color: settings.invoice.accent }}>{settings.store.name}</strong><small>{settings.store.englishName}</small></div>
+            <div style={{ textAlign: settings.invoice.storeNamePosition }}><b style={{ color: settings.invoice.accent }}>فاتورة بيع</b> — رقم 1001</div>
+            <div className="print-mini-row"><span>إجمالي</span><b style={{ color: settings.invoice.accent }}>1250.00 ج.م</b></div>
+          </div>
+        </div></div>
       <div className="settings-layout-two"><div className="settings-card"><h3>إظهار وإخفاء عناصر البرنامج</h3><div className="visibility-list">{Object.entries(visibilityLabels).map(([key, label]) => <Toggle key={key} checked={settings.visibility[key] !== false} onChange={(checked) => updateSettings({ visibility: { ...settings.visibility, [key]: checked } })} label={label} />)}</div></div>
         <div className="settings-card login-settings"><h3>شاشة الدخول</h3><Toggle checked={settings.login.enabled} onChange={(enabled) => updateSettings({ login: { ...settings.login, enabled }, visibility: { ...settings.visibility, login: enabled } })} label="تشغيل شاشة الدخول عند فتح البرنامج" /><div className="login-custom-fields"><SettingsInput label="العبارة الترحيبية" value={settings.login.welcome} onChange={(welcome) => updateSettings({ login: { ...settings.login, welcome } })} /><SettingsInput label="اسم المستخدم للدخول" value={settings.login.username} onChange={(username) => updateSettings({ login: { ...settings.login, username } })} ltr /><SettingsInput label="كلمة المرور" type="password" value={settings.login.password} onChange={(password) => updateSettings({ login: { ...settings.login, password } })} ltr /></div><p className="settings-note">عند تعطيلها ينتقل البرنامج بعد الشاشة الترحيبية مباشرة إلى «الرئيسية».</p></div></div>
     </section>}

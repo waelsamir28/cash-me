@@ -40,6 +40,23 @@ export function isOwner(users: { role: string }[]) {
   return users.some((user) => user.role === "owner");
 }
 
+/** دمج الإعدادات المحفوظة مع الافتراضية حتى لا تضيع الحقول الجديدة بعد التحديث. */
+function mergeSettings(saved?: Partial<AppSettings> | null): AppSettings {
+  if (!saved) return defaultSettings;
+  return {
+    ...defaultSettings,
+    ...saved,
+    appearance: { ...defaultSettings.appearance, ...(saved.appearance ?? {}) },
+    invoice: { ...defaultSettings.invoice, ...(saved.invoice ?? {}) },
+    cards: { ...defaultSettings.cards, ...(saved.cards ?? {}) },
+    store: { ...defaultSettings.store, ...(saved.store ?? {}), banner: { ...defaultSettings.store.banner, ...(saved.store?.banner ?? {}) } },
+    menu: { ...defaultSettings.menu, ...(saved.menu ?? {}) },
+    visibility: { ...defaultSettings.visibility, ...(saved.visibility ?? {}) },
+    login: { ...defaultSettings.login, ...(saved.login ?? {}) },
+    animations: { ...defaultSettings.animations, ...(saved.animations ?? {}) },
+  };
+}
+
 const initialData: BootstrapData = { products: seedProducts, categories: seedCategories, parties: seedParties, users: seedUsers, invoices: [], records: [], settings: defaultSettings };
 
 export function PosProvider({ children }: { children: ReactNode }) {
@@ -87,7 +104,7 @@ export function PosProvider({ children }: { children: ReactNode }) {
     const response = await fetch("/api/bootstrap", { cache: "no-store" });
     const result = await response.json() as BootstrapData & { error?: string };
     if (!response.ok) throw new Error(result.error ?? "تعذر تحميل البيانات");
-    setData(result);
+    setData({ ...result, settings: mergeSettings(result.settings) });
     loadedRef.current = true;
     setHydrated(true);
   }, []);
