@@ -1,6 +1,6 @@
 {
   "name": "cash-me-desktop",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "CASH ME — نظام المبيعات ونقاط البيع (Windows Desktop)",
   "main": "main.js",
   "author": "م/ وائل الجمال",
@@ -63,7 +63,7 @@
       "uninstallDisplayName": "CASH ME ${version}",
       "artifactName": "CASH-ME-${version}-Setup.${ext}",
       "warningsAsErrors": false,
-      "script": "build/installer-custom.nsi"
+      "include": "build/installer.nsh"
     },
     "portable": {
       "artifactName": "CASH-ME-${version}-Portable.${ext}"
