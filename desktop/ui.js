@@ -198,7 +198,7 @@ function splashHtml(options = {}) {
   ${bold ? `@font-face{font-family:"CairoBoot";src:url("${bold}") format("woff2");font-weight:700 900;font-display:swap}` : ""}
   *{margin:0;box-sizing:border-box}
   body{height:100vh;overflow:hidden;font-family:"CairoBoot","Segoe UI",Tahoma,sans-serif;color:#eef4fb;
-    background:radial-gradient(120% 120% at 18% -10%,#1b2b45,#0b1220 60%,#05090f);display:grid;place-items:center;
+    background:radial-gradient(120% 120% at 82% -10%,#123a6b,#0a1b34 60%,#050e1c);display:grid;place-items:center;
     -webkit-app-region:drag;user-select:none}
   ${art ? `body::before{content:"";position:fixed;inset:0;background:url("${art}") center/cover no-repeat;opacity:.22;filter:blur(3px)}` : ""}
   .card{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;padding:34px 46px 28px;
@@ -207,25 +207,25 @@ function splashHtml(options = {}) {
     min-width:460px;max-width:560px}
   .ring{position:relative;width:132px;height:132px;display:grid;place-items:center}
   .ring::before,.ring::after{content:"";position:absolute;border-radius:50%}
-  .ring::before{inset:0;background:conic-gradient(from 0deg,rgba(234,88,12,0),#fb923c 55%,#ea580c 82%,rgba(234,88,12,0));
+  .ring::before{inset:0;background:conic-gradient(from 0deg,rgba(245,179,1,0),#f5b301 55%,#e08a00 82%,rgba(245,179,1,0));
     animation:spin 1.15s linear infinite;mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
-  .ring::after{inset:11px;border:1px solid rgba(251,146,60,.28)}
-  .ring img{width:96px;height:96px;object-fit:contain;background:#fff;border-radius:26px;padding:9px;
-    box-shadow:0 16px 34px rgba(0,0,0,.5);animation:float 3s ease-in-out infinite}
+  .ring::after{inset:11px;border:1px solid rgba(245,179,1,.28)}
+  .ring img{width:104px;height:104px;object-fit:contain;background:transparent;border-radius:0;padding:0;
+    filter:drop-shadow(0 14px 30px rgba(0,0,0,.55));animation:float 3s ease-in-out infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes float{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
   h1{font-size:30px;letter-spacing:2px;font-weight:800;display:flex;align-items:baseline;gap:8px}
-  h1 small{font-size:12px;letter-spacing:0;color:#fb923c;font-weight:700;
-    background:rgba(234,88,12,.16);border:1px solid rgba(234,88,12,.34);border-radius:99px;padding:2px 9px}
+  h1 small{font-size:12px;letter-spacing:0;color:#ffd166;font-weight:700;
+    background:rgba(245,179,1,.16);border:1px solid rgba(245,179,1,.34);border-radius:99px;padding:2px 9px}
   .sub{font-size:13px;color:#93a5bd}
   .bar{position:relative;width:100%;height:8px;border-radius:99px;background:rgba(148,163,184,.22);overflow:hidden}
   .bar i{display:block;height:100%;width:0;border-radius:99px;
-    background:linear-gradient(90deg,#fb923c,#ea580c);box-shadow:0 0 16px rgba(251,146,60,.6);transition:width .4s ease}
+    background:linear-gradient(90deg,#f5b301,#1f8fda);box-shadow:0 0 16px rgba(245,179,1,.55);transition:width .4s ease}
   .bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
     transform:translateX(-100%);animation:shimmer 1.8s ease-in-out infinite}
   @keyframes shimmer{to{transform:translateX(100%)}}
   .meta{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:11.5px;color:#8ea1ba}
-  .pct{color:#fdba74;font-weight:800;font-size:13px}
+  .pct{color:#ffd166;font-weight:800;font-size:13px}
   .foot{font-size:10.5px;color:#5f7288;letter-spacing:.3px}
 </style></head>
 <body><div class="card">

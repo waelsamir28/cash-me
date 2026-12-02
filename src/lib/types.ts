@@ -159,6 +159,10 @@ export interface AppSettings {
     /** خلفية منطقة الكروت في الشاشة الرئيسية */
     panelColor: string;
     panelTitleColor: string;
+    /** عناصر الشريط الجانبي وترتيبها */
+    railItems: Array<{ id: string; visible: boolean }>;
+    railShowSearch: boolean;
+    railShowSettings: boolean;
   };
   /** مظهر كروت الشاشة الرئيسية — الألوان والمقاسات */
   cards: {

@@ -422,3 +422,14 @@ button,input,select,textarea{font:inherit;text-align:center}button{cursor:pointe
 .print-font-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1100px){.print-font-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dot-sep{display:none}
+.rail-custom-list{margin-top:10px;display:flex;flex-direction:column;gap:4px;max-height:250px;overflow-y:auto}
+.rail-custom-list>div{display:grid;grid-template-columns:20px 20px 1fr 24px 24px;align-items:center;gap:4px;min-height:31px;background:#f8fafc;border:1px solid #e6edf6;border-radius:7px;padding:3px 7px;font-size:10.5px;text-align:right}
+.rail-custom-list input{width:14px;height:14px}
+.rail-custom-list button{width:22px;height:22px;border:0;background:transparent;color:#64748b;display:grid;place-items:center;border-radius:5px}
+.rail-custom-list button:hover:not(:disabled){background:var(--primary);color:#fff}
+.nav-rail-logo img{width:44px;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.nav-rail-hide{opacity:.75}
+.toggle-grid.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* شريط عنوان كل قسم يأخذ نفس تدرّج الشريط العلوي */
+.invoice-title-banner{background:linear-gradient(100deg,var(--bar-from,#0a1b34),var(--bar-to,#123a6b))!important;border-bottom:1px solid rgba(255,255,255,.1)}
+.page-title-row{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--bar-from,#0a1b34),var(--bar-to,#123a6b)) 1;padding-bottom:12px}

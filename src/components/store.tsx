@@ -46,7 +46,7 @@ function mergeSettings(saved?: Partial<AppSettings> | null): AppSettings {
   return {
     ...defaultSettings,
     ...saved,
-    appearance: { ...defaultSettings.appearance, ...(saved.appearance ?? {}) },
+    appearance: { ...defaultSettings.appearance, ...(saved.appearance ?? {}), railItems: saved.appearance?.railItems?.length ? saved.appearance.railItems : defaultSettings.appearance.railItems },
     invoice: { ...defaultSettings.invoice, ...(saved.invoice ?? {}) },
     cards: { ...defaultSettings.cards, ...(saved.cards ?? {}) },
     store: { ...defaultSettings.store, ...(saved.store ?? {}), banner: { ...defaultSettings.store.banner, ...(saved.store?.banner ?? {}) } },

@@ -37,6 +37,16 @@ const animationOptions = {
   menu: [["dropdown", "Drop Down — نزول"], ["fadeExpand", "Fade Expand — اتساع"], ["slideIn", "Slide In — دخول جانبي"], ["bounce", "Bounce — ارتداد"], ["scale", "Scale — تكبير"], ["unfold", "Unfold — فتح"]],
   buttons: [["lift", "Lift — رفع"], ["pulse", "Pulse — نبض"], ["tilt", "Tilt — ميلان"], ["ripple", "Ripple — موجة"], ["glow", "Glow — توهج"], ["flip", "Flip — قلب"]],
 };
+const RAIL_LABELS: Record<string, { label: string; icon: string }> = {
+  home: { label: "الرئيسية", icon: "home" },
+  sale: { label: "فاتورة بيع", icon: "receipt" },
+  purchase: { label: "فاتورة مشتريات", icon: "shopping" },
+  products: { label: "الأصناف", icon: "boxes" },
+  parties: { label: "العملاء والموردون", icon: "users" },
+  invoices: { label: "الفواتير المحفوظة", icon: "files" },
+  reports: { label: "التقارير", icon: "chart" },
+  users: { label: "المستخدمون", icon: "shield" },
+};
 const BAR_PRESETS = [
   { id: "navy", label: "كحلي الهوية", from: "#0a1b34", to: "#123a6b" },
   { id: "gold", label: "ذهبي", from: "#0a1b34", to: "#f5b301" },
@@ -160,7 +170,22 @@ export function SettingsPage() {
             <ColorField label="لون أسفل الشريط" value={settings.appearance.railTo} onChange={(railTo) => updateAppearance({ railTo })} />
           </div>
           <RangeField label="عرض الشريط" value={settings.appearance.railWidth} min={74} max={140} suffix="px" onChange={(railWidth) => updateAppearance({ railWidth })} />
-          <p className="settings-note">يمكنك إخفاء/إظهار الشريط من زر في الشريط العلوي أيضاً، وإعادة ترتيب القائمة من قسم «القائمة وخانات المبالغ».</p>
+          <div className="rail-custom-list">
+            {(settings.appearance.railItems ?? []).map((item, index) => (
+              <div key={item.id}>
+                <input type="checkbox" checked={item.visible} onChange={(event) => updateAppearance({ railItems: (settings.appearance.railItems ?? []).map((entry) => entry.id === item.id ? { ...entry, visible: event.target.checked } : entry) })} />
+                <AppIcon name={RAIL_LABELS[item.id]?.icon ?? "boxes"} size={15} />
+                <span>{RAIL_LABELS[item.id]?.label ?? item.id}</span>
+                <button disabled={index === 0} title="أعلى" onClick={() => { const items = [...(settings.appearance.railItems ?? [])]; const target = index - 1; if (target < 0) return; [items[index], items[target]] = [items[target], items[index]]; updateAppearance({ railItems: items }); }}><ChevronUp size={14} /></button>
+                <button disabled={index === (settings.appearance.railItems ?? []).length - 1} title="أسفل" onClick={() => { const items = [...(settings.appearance.railItems ?? [])]; const target = index + 1; if (target >= items.length) return; [items[index], items[target]] = [items[target], items[index]]; updateAppearance({ railItems: items }); }}><ChevronDown size={14} /></button>
+              </div>
+            ))}
+          </div>
+          <div className="toggle-grid two" style={{ marginTop: 10 }}>
+            <Toggle checked={settings.appearance.railShowSearch !== false} onChange={(railShowSearch) => updateAppearance({ railShowSearch })} label="زر البحث داخل الشريط" />
+            <Toggle checked={settings.appearance.railShowSettings !== false} onChange={(railShowSettings) => updateAppearance({ railShowSettings })} label="زر الإعدادات داخل الشريط" />
+          </div>
+          <p className="settings-note">يمكنك إخفاء/إظهار الشريط من زر في الشريط العلوي أيضاً، وعند إخفائه تستمر كل الوظائف متاحة من قائمة ☰.</p>
         </div>
       </div>
       <div className="settings-layout-two">

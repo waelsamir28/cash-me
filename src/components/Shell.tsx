@@ -184,7 +184,7 @@ export function Header({ onMinimize }: { onMinimize: () => void }) {
           </AnimatePresence>
         </div>
         <button className={`header-home-button icon-only ${screen === "home" ? "active" : ""}`} onClick={() => navigate("home")} title="الرئيسية" aria-label="الرئيسية"><AppIcon name="home" size={19} /></button>
-        <button className={`header-icon-button icon-only rail-toggle ${settings.appearance.railEnabled === false ? "off" : ""}`} onClick={() => updateSettings({ appearance: { ...settings.appearance, railEnabled: settings.appearance.railEnabled === false } })} title={settings.appearance.railEnabled === false ? "إظهار الشريط الجانبي" : "إخفاء الشريط الجانبي"} aria-label="الشريط الجانبي"><AppIcon name="boxes" size={19} /></button>
+        <button className={`header-icon-button icon-only rail-toggle ${settings.appearance.railEnabled === false ? "off" : ""}`} onClick={() => updateSettings({ appearance: { ...settings.appearance, railEnabled: settings.appearance.railEnabled === false } })} title={settings.appearance.railEnabled === false ? "إظهار الشريط الجانبي" : "إخفاء الشريط الجانبي"} aria-label="الشريط الجانبي"><AppIcon name={settings.appearance.railEnabled === false ? "railShow" : "railHide"} size={19} /></button>
         {settings.visibility.globalSearch && <button className="header-icon-button search-button icon-only" onClick={() => openModal("search")} title="البحث الشامل" aria-label="البحث"><Search size={20} /></button>}
       </div>
       <div className="header-center" role="button" tabIndex={0} onClick={() => navigate("home")} title="CASH ME">
@@ -203,42 +203,41 @@ export function Header({ onMinimize }: { onMinimize: () => void }) {
 
 /** شريط التنقّل الجانبي — الهيئة الجديدة (3.0) */
 export function NavRail() {
-  const { navigate, openModal, screen } = usePos();
-  const items: Array<{ id: string; label: string; icon: string; run: () => void; active?: boolean }> = [
+  const { navigate, openModal, screen, settings, updateSettings } = usePos();
+  const all: Array<{ id: string; label: string; icon: string; run: () => void; active?: boolean }> = [
     { id: "home", label: "الرئيسية", icon: "home", run: () => navigate("home"), active: screen === "home" },
-    { id: "sale", label: "بيع", icon: "receipt", run: () => navigate("sale") },
-    { id: "purchase", label: "مشتريات", icon: "shopping", run: () => navigate("purchase") },
-    { id: "products", label: "الأصناف", icon: "boxes", run: () => navigate("module:products") },
-    { id: "parties", label: "العملاء", icon: "users", run: () => navigate("module:customers") },
-    { id: "invoices", label: "الفواتير", icon: "files", run: () => navigate("invoices") },
-    { id: "reports", label: "التقارير", icon: "chart", run: () => navigate("reports") },
+    { id: "sale", label: "بيع", icon: "receipt", run: () => navigate("sale"), active: screen === "sale" },
+    { id: "purchase", label: "مشتريات", icon: "shopping", run: () => navigate("purchase"), active: screen === "purchase" },
+    { id: "products", label: "الأصناف", icon: "boxes", run: () => navigate("module:products"), active: false },
+    { id: "parties", label: "العملاء", icon: "users", run: () => navigate("module:customers"), active: false },
+    { id: "invoices", label: "الفواتير", icon: "files", run: () => navigate("invoices"), active: screen === "invoices" },
+    { id: "reports", label: "التقارير", icon: "chart", run: () => navigate("reports"), active: screen === "reports" },
+    { id: "users", label: "المستخدمون", icon: "shield", run: () => navigate("users"), active: screen === "users" },
   ];
+  const railItems = settings.appearance.railItems ?? all.map((item) => ({ id: item.id, visible: true }));
+  const railShowSearch = settings.appearance.railShowSearch !== false;
+  const railShowSettings = settings.appearance.railShowSettings !== false;
+  const order = new Map(railItems.map((item, index) => [item.id, index]));
+  const items = all
+    .filter((item) => railItems.find((entry) => entry.id === item.id)?.visible !== false)
+    .sort((a, b) => (order.get(a.id) ?? 99) - (order.get(b.id) ?? 99));
+  const hide = () => updateSettings({ appearance: { ...settings.appearance, railEnabled: false } });
   return (
     <nav className="nav-rail" aria-label="التنقّل الرئيسي">
       <button className="nav-rail-logo" onClick={() => navigate("home")} title="CASH ME">
-        <AppIcon name="shopping" size={24} />
+        <img src="/logo-glossy.png" alt="CASH ME" />
       </button>
       <div className="nav-rail-sep" />
       {items.map((item) => (
-        <button
-          key={item.id}
-          className={`nav-rail-item ${item.active ? "active" : ""}`}
-          onClick={item.run}
-          title={item.label}
-        >
+        <button key={item.id} className={`nav-rail-item ${item.active ? "active" : ""}`} onClick={item.run} title={item.label}>
           <AppIcon name={item.icon} size={20} />
           <span>{item.label}</span>
         </button>
       ))}
       <div className="nav-rail-spacer" />
-      <button className="nav-rail-item" onClick={() => openModal("search")} title="بحث شامل">
-        <AppIcon name="search" size={19} />
-        <span>بحث</span>
-      </button>
-      <button className="nav-rail-item" onClick={() => navigate("settings")} title="الإعدادات">
-        <AppIcon name="settings" size={19} />
-        <span>إعدادات</span>
-      </button>
+      {railShowSearch && <button className="nav-rail-item" onClick={() => openModal("search")} title="بحث شامل"><AppIcon name="search" size={19} /><span>بحث</span></button>}
+      {railShowSettings && <button className="nav-rail-item" onClick={() => navigate("settings")} title="الإعدادات"><AppIcon name="settings" size={19} /><span>إعدادات</span></button>}
+      <button className="nav-rail-item nav-rail-hide" onClick={hide} title="إخفاء الشريط الجانبي"><AppIcon name="railHide" size={19} /><span>إخفاء</span></button>
     </nav>
   );
 }
