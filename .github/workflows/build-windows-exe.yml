@@ -53,7 +53,13 @@ jobs:
 
       - name: Build Setup + Portable EXE with electron-builder
         working-directory: desktop
-        run: npm run dist
+        shell: pwsh
+        run: |
+          npm run dist 2>&1 | Tee-Object -FilePath desktop-build.log
+          if ($LASTEXITCODE -ne 0) {
+            Get-Content desktop-build.log -Tail 35 | ForEach-Object { Write-Host "::error::$_" }
+            exit $LASTEXITCODE
+          }
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
