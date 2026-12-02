@@ -10,35 +10,35 @@ const path = require("path");
 
 const TOUR_STEPS = [
   {
-    file: "1-pos.png",
+    file: "1-pos.jpg",
     badge: "١ من ٥",
     title: "شاشة البيع — أسرع كاشير في مصر",
     text: "اضغط على الصنف أو اقرأ الباركود، والفاتورة تُحسب في نفس اللحظة. إجمالي واضح، خصم سريع، وإتمام البيع بمفتاح F9.",
     points: ["بحث فوري بالباركود أو الاسم", "أصناف وتصنيفات غير محدودة", "دفع كاش / فيزا / تقسيط"],
   },
   {
-    file: "2-invoices.png",
+    file: "2-invoices.jpg",
     badge: "٢ من ٥",
     title: "فواتير بشعارك وأربعة قوالب",
     text: "فاتورة حرارية 80mm أو ورقة A4 أو A5، ببيانات متجرك وشعارك، ومشاركة على واتساب أو طباعة مباشرة بضغطة واحدة.",
     points: ["قالب حراري، A4، A5، ومبسط", "رقم ضريبي وبيانات المتجر", "حفظ PDF وإرسال واتساب"],
   },
   {
-    file: "3-reports.png",
+    file: "3-reports.jpg",
     badge: "٣ من ٥",
     title: "تعرف أرباحك لحظة بلحظة",
     text: "مبيعات اليوم، الأرباح، والأصناف التي أوشكت على النفاد — كل ذلك في لوحة واحدة مع تقارير يومية وشهرية جاهزة للطباعة.",
     points: ["مبيعات وأرباح اليوم والشهر", "تنبيه الأصناف منخفضة المخزون", "تقارير قابلة للطباعة والتصدير"],
   },
   {
-    file: "4-backup.png",
+    file: "4-backup.jpg",
     badge: "٤ من ٥",
     title: "بياناتك في أمان — دايماً",
     text: "نسخة احتياطية بضغطة واحدة، واستعادة كاملة في ثوانٍ. البرنامج يعمل بدون إنترنت، وكل بياناتك محفوظة على جهازك.",
     points: ["نسخ احتياطي واستعادة", "يعمل بدون إنترنت", "نسخة احتياطية تلقائية قبل التحديث"],
   },
   {
-    file: "5-start.png",
+    file: "5-start.jpg",
     badge: "٥ من ٥",
     title: "كل شيء جاهز — لنبدأ العمل",
     text: "اضغط «ابدأ» ثم أنشئ حساب المالك (اسم المتجر وكلمة المرور) لتفتح شاشة البيع فوراً في وضع ملء الشاشة.",
@@ -107,43 +107,43 @@ function tourHtml(index, options = {}) {
   :root{color-scheme:dark}
   *{margin:0;padding:0;box-sizing:border-box}
   body{height:100vh;overflow:hidden;font-family:"CairoTour","Segoe UI",Tahoma,Arial,sans-serif;
-    background:radial-gradient(120% 120% at 85% -10%,#1e293b,#0b1220 65%);color:#e8eef6;
+    background:radial-gradient(90% 90% at 88% -10%,#123a6b,#0a1b34 55%,#050e1c);color:#e8eef6;
     -webkit-app-region:drag;user-select:none}
-  .wrap{height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:18px 22px}
+  .wrap{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 18px 12px;gap:10px}
   header{display:flex;align-items:center;gap:10px;-webkit-app-region:drag}
-  header img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:9px;padding:3px}
-  header b{font-size:15px;letter-spacing:.6px}
-  header .ver{font-size:10.5px;color:#8ba0bb;margin-inline-start:2px}
+  header img{height:30px;width:auto;object-fit:contain}
+  header b{font-size:14px;letter-spacing:2px;color:#fff}
+  header .ver{font-size:10.5px;color:#9fb1c8;margin-inline-start:2px}
   header .close{margin-inline-start:auto;-webkit-app-region:no-drag;width:30px;height:30px;border:0;border-radius:8px;
-    background:rgba(148,163,184,.14);color:#cbd5e1;font-size:15px;cursor:pointer}
+    background:rgba(255,255,255,.1);color:#cfdcec;font-size:15px;cursor:pointer}
   header .close:hover{background:#b91c1c;color:#fff}
-  main{display:grid;grid-template-rows:1fr auto;gap:12px;min-height:0}
-  .shot{position:relative;border-radius:16px;overflow:hidden;background:#0f172a;
-    box-shadow:0 24px 60px rgba(0,0,0,.55);border:1px solid rgba(148,163,184,.18)}
-  .shot img{width:100%;height:100%;object-fit:cover;display:block;animation:fade .45s ease}
-  .shot .badge{position:absolute;top:12px;inset-inline-start:12px;background:rgba(234,88,12,.9);
-    color:#fff;font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px}
-  @keyframes fade{from{opacity:.15;transform:scale(1.02)}to{opacity:1;transform:none}}
-  .copy{padding:0 4px}
-  .copy h1{font-size:19px;margin-bottom:5px}
-  .copy p{font-size:12.5px;line-height:1.85;color:#a8bcd6;max-width:820px}
-  .copy ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-  .copy li{font-size:11px;color:#dbe6f3;background:rgba(148,163,184,.13);
-    border:1px solid rgba(148,163,184,.18);border-radius:999px;padding:4px 10px}
-  .copy li::before{content:"✔ ";color:#fb923c}
-  footer{display:flex;align-items:center;gap:12px;margin-top:12px}
+  main{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:9px;min-height:0}
+  .shot{position:relative;border-radius:14px;overflow:hidden;background:#050e1c;
+    box-shadow:0 18px 44px rgba(0,0,0,.55);border:1px solid rgba(245,179,1,.28)}
+  .shot img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;animation:fade .45s ease}
+  .shot .badge{position:absolute;top:10px;inset-inline-start:10px;background:linear-gradient(120deg,#f5b301,#e08a00);
+    color:#0a1b34;font-size:10.5px;font-weight:800;padding:4px 11px;border-radius:999px}
+  @keyframes fade{from{opacity:.15;transform:scale(1.015)}to{opacity:1;transform:none}}
+  .copy{padding:0 2px}
+  .copy h1{font-size:16.5px;margin-bottom:3px;color:#fff}
+  .copy p{font-size:11.5px;line-height:1.75;color:#a8bcd6;max-width:900px}
+  .copy ul{list-style:none;display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .copy li{font-size:10.5px;color:#e4edf7;background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px 9px}
+  .copy li::before{content:"✔ ";color:#f5b301}
+  footer{display:flex;align-items:center;gap:12px}
   .dots{display:flex;gap:6px}
-  .dots i{width:7px;height:7px;border-radius:50%;background:rgba(148,163,184,.35)}
-  .dots i.on{width:20px;border-radius:99px;background:#ea580c}
-  .sign{font-size:10.5px;color:#7c8ca3}
+  .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}
+  .dots i.on{width:20px;border-radius:99px;background:#f5b301}
+  .sign{font-size:10.5px;color:#8ba0bb}
   .buttons{margin-inline-start:auto;display:flex;gap:8px;-webkit-app-region:no-drag}
   button{font-family:inherit}
-  .skip{height:36px;padding:0 14px;border:1px solid rgba(148,163,184,.28);background:transparent;
-    color:#cbd5e1;border-radius:9px;font-size:11.5px;cursor:pointer}
-  .skip:hover{background:rgba(148,163,184,.14)}
-  .next{height:36px;padding:0 22px;border:0;border-radius:9px;background:#ea580c;color:#fff;
-    font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(234,88,12,.35)}
-  .next:hover{background:#c2410c}
+  .skip{height:34px;padding:0 14px;border:1px solid rgba(255,255,255,.2);background:transparent;
+    color:#cfdcec;border-radius:9px;font-size:11.5px;cursor:pointer}
+  .skip:hover{background:rgba(255,255,255,.1)}
+  .next{height:34px;padding:0 24px;border:0;border-radius:9px;background:linear-gradient(120deg,#f5b301,#e08a00);
+    color:#0a1b34;font-size:12px;font-weight:850;cursor:pointer;box-shadow:0 10px 22px rgba(245,179,1,.3)}
+  .next:hover{filter:brightness(1.05)}
 </style></head>
 <body><div class="wrap">
   <header>

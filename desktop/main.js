@@ -24,9 +24,9 @@ function appIconPath() {
 /** Locate the splash artwork (packaged resources first, then the repo copy). */
 function splashArtPath() {
   const candidates = [];
-  if (process.resourcesPath) candidates.push(path.join(process.resourcesPath, "tour", "splash-art.png"));
-  candidates.push(path.join(__dirname, "tour", "splash-art.png"));
-  candidates.push(path.join(__dirname, "build", "splash-art.png"));
+  if (process.resourcesPath) candidates.push(path.join(process.resourcesPath, "tour", "splash-art.jpg"));
+  candidates.push(path.join(__dirname, "tour", "splash-art.jpg"));
+  candidates.push(path.join(__dirname, "build", "splash-art.jpg"));
   return candidates.find((file) => file && fs.existsSync(file)) || "";
 }
 
@@ -117,13 +117,13 @@ function closeTour() {
 /** @param {(action: "start" | "skip") => void} onDone */
 function createTourWindow(onDone) {
   tourWindow = new BrowserWindow({
-    width: 1040,
-    height: 740,
-    minWidth: 900,
-    minHeight: 640,
+    width: 1120,
+    height: 800,
+    minWidth: 960,
+    minHeight: 660,
     show: false,
     autoHideMenuBar: true,
-    backgroundColor: "#0b1220",
+    backgroundColor: "#050e1c",
     title: "CASH ME — جولة تعريفية",
     icon: appIconPath(),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
