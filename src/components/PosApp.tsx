@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { PosProvider, usePos } from "./store";
-import { Dashboard, Footer, Header, LoginScreen, MinimizedWindow, ScreenMotion, SplashScreen } from "./Shell";
+import { Dashboard, NavRail, Footer, Header, LoginScreen, MinimizedWindow, ScreenMotion, SplashScreen } from "./Shell";
 import { InvoiceWorkspace } from "./InvoiceWorkspace";
 import { SettingsPage } from "./SettingsPage";
 import { GlobalModals } from "./GlobalModals";
@@ -12,7 +12,13 @@ import { Toasts } from "./ui";
 
 function ActiveScreen() {
   const { screen } = usePos();
-  if (screen === "home") return <Dashboard />;
+  if (screen === "home")
+    return (
+      <div className="dash-shell">
+        <NavRail />
+        <Dashboard />
+      </div>
+    );
   if (["sale", "purchase", "saleReturn", "purchaseReturn"].includes(screen)) return <InvoiceWorkspace key={screen} type={screen as "sale" | "purchase" | "saleReturn" | "purchaseReturn"} />;
   if (screen === "products") return <ProductsPage />;
   if (screen === "parties") return <PartiesPage />;

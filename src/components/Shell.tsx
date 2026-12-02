@@ -202,6 +202,48 @@ export function Header({ onMinimize }: { onMinimize: () => void }) {
   );
 }
 
+/** شريط التنقّل الجانبي — الهيئة الجديدة (3.0) */
+export function NavRail() {
+  const { navigate, openModal, screen } = usePos();
+  const items: Array<{ id: string; label: string; icon: string; run: () => void; active?: boolean }> = [
+    { id: "home", label: "الرئيسية", icon: "home", run: () => navigate("home"), active: screen === "home" },
+    { id: "sale", label: "بيع", icon: "receipt", run: () => navigate("sale") },
+    { id: "purchase", label: "مشتريات", icon: "shopping", run: () => navigate("purchase") },
+    { id: "products", label: "الأصناف", icon: "boxes", run: () => navigate("module:products") },
+    { id: "parties", label: "العملاء", icon: "users", run: () => navigate("module:customers") },
+    { id: "invoices", label: "الفواتير", icon: "files", run: () => navigate("invoices") },
+    { id: "reports", label: "التقارير", icon: "chart", run: () => navigate("reports") },
+  ];
+  return (
+    <nav className="nav-rail" aria-label="التنقّل الرئيسي">
+      <button className="nav-rail-logo" onClick={() => navigate("home")} title="CASH ME">
+        <AppIcon name="shopping" size={24} />
+      </button>
+      <div className="nav-rail-sep" />
+      {items.map((item) => (
+        <button
+          key={item.id}
+          className={`nav-rail-item ${item.active ? "active" : ""}`}
+          onClick={item.run}
+          title={item.label}
+        >
+          <AppIcon name={item.icon} size={20} />
+          <span>{item.label}</span>
+        </button>
+      ))}
+      <div className="nav-rail-spacer" />
+      <button className="nav-rail-item" onClick={() => openModal("search")} title="بحث شامل">
+        <AppIcon name="search" size={19} />
+        <span>بحث</span>
+      </button>
+      <button className="nav-rail-item" onClick={() => navigate("settings")} title="الإعدادات">
+        <AppIcon name="settings" size={19} />
+        <span>إعدادات</span>
+      </button>
+    </nav>
+  );
+}
+
 export function Footer() {
   const { currentUser, settings, online } = usePos();
   const [now, setNow] = useState<Date | null>(null);

@@ -185,3 +185,40 @@ button,input,select,textarea{font:inherit;text-align:center}button{cursor:pointe
 .dashboard-card{height:auto!important;min-height:calc(var(--card-height,96px) * 1px)}
 @media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:640px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* ==========================================================================
+   الهيئة الجديدة (3.0) — شريط تنقّل جانبي على اليمين + محتوى عريض
+   ========================================================================== */
+.app-shell{--rail-w:96px}
+.app-shell .workspace{padding-inline-start:0}
+.app-shell .top-header{padding-inline-end:calc(var(--rail-w) + 10px)}
+.dash-shell{display:grid;grid-template-columns:1fr var(--rail-w);height:100%;min-height:0}
+.dash-shell>.dashboard-screen{min-width:0;padding:14px 20px 26px}
+.nav-rail{grid-column:2;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;padding:12px 0 10px;background:#080e18;border-inline-start:1px solid rgba(255,255,255,.07);overflow-y:auto;scrollbar-width:none}
+.nav-rail::-webkit-scrollbar{display:none}
+.nav-rail-logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#fb923c,#ea580c);color:#fff;box-shadow:0 10px 22px rgba(234,88,12,.35);margin-bottom:6px;flex:0 0 auto}
+.nav-rail-sep{width:34px;height:1px;background:rgba(255,255,255,.1);margin:6px 0;flex:0 0 auto}
+.nav-rail-item{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;border:0;background:transparent;color:#8fa2bb;font-size:9.5px;font-weight:700;border-radius:12px;transition:.16s;flex:0 0 auto}
+.nav-rail-item svg{opacity:.85}
+.nav-rail-item:hover{background:rgba(255,255,255,.07);color:#e8eef6}
+.nav-rail-item.active{background:#17233a;color:#fff}
+.nav-rail-item.active::before{content:"";position:absolute;inset-inline-end:-1px;top:12px;bottom:12px;width:3px;border-radius:3px;background:#f97316}
+.nav-rail-item.active svg{color:#fb923c;opacity:1}
+.nav-rail-spacer{flex:1 1 auto;min-height:8px}
+@media(max-width:900px){.app-shell{--rail-w:64px}.nav-rail-item span{display:none}.nav-rail-item{padding:9px 2px}.nav-rail-logo{width:38px;height:38px;border-radius:12px}}
+
+/* شاشة البيع: عناوين أقسام بخلفية غامقة لراحة العين */
+.invoice-screen{--hdr-bg:#111c30;--hdr-bg-2:#0b1424;--hdr-ink:#e8eef6;--hdr-muted:#9fb1c8}
+.invoice-title-banner{background:linear-gradient(100deg,var(--hdr-bg),var(--hdr-bg-2))!important;border-bottom:1px solid rgba(255,255,255,.09)}
+.invoice-input-strip{background:#e9eef6}
+.compact-field>span{background:var(--hdr-bg);color:var(--hdr-muted);border-radius:6px 6px 0 0;padding:3px 6px;margin-bottom:-1px}
+.invoice-table th{background:var(--hdr-bg)!important;color:var(--hdr-ink)!important;border-bottom-color:#0a1220!important;border-left-color:rgba(255,255,255,.07)!important;letter-spacing:.2px}
+.touch-grid-header{background:var(--hdr-bg)!important;color:var(--hdr-ink)!important}
+.touch-grid-header small{color:var(--hdr-muted)!important}
+.table-caption{background:var(--hdr-bg-2)!important;color:#b9c8db!important;border-top-color:#0a1220!important}
+.instruction-banner{background:var(--hdr-bg-2)!important;color:#cfdcec!important}
+.touch-pagination{background:var(--hdr-bg-2)!important;border-top-color:#0a1220!important}
+.touch-pagination button{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.14)!important;color:#e8eef6!important}
+.touch-pagination button:hover:not(:disabled){background:rgba(255,255,255,.16)!important}
+.touch-pagination span{color:#b9c8db!important}
+.invoice-bottom-fixed{background:#f2f6fb}
