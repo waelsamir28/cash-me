@@ -57,7 +57,12 @@ jobs:
         run: |
           npm run dist 2>&1 | Tee-Object -FilePath desktop-build.log
           if ($LASTEXITCODE -ne 0) {
-            Get-Content desktop-build.log -Tail 35 | ForEach-Object { Write-Host "::error::$_" }
+            $lines = Get-Content desktop-build.log
+            $errorMatches = Select-String -Path desktop-build.log -Pattern '(?i)(error|fatal|invalid|unknown|cannot|failed|not found|could not|undefined|redefinition)'
+            foreach ($match in ($errorMatches | Select-Object -Last 8)) {
+              Write-Host "::error::$($lines[$match.LineNumber - 1])"
+            }
+            if ($errorMatches.Count -eq 0) { Get-Content desktop-build.log -Tail 12 | ForEach-Object { Write-Host "::error::$_" } }
             exit $LASTEXITCODE
           }
         env:
