@@ -433,3 +433,18 @@ button,input,select,textarea{font:inherit;text-align:center}button{cursor:pointe
 /* شريط عنوان كل قسم يأخذ نفس تدرّج الشريط العلوي */
 .invoice-title-banner{background:linear-gradient(100deg,var(--bar-from,#0a1b34),var(--bar-to,#123a6b))!important;border-bottom:1px solid rgba(255,255,255,.1)}
 .page-title-row{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--bar-from,#0a1b34),var(--bar-to,#123a6b)) 1;padding-bottom:12px}
+.tour-replay-button{margin-bottom:8px;min-height:36px;font-size:11.5px;display:inline-flex;align-items:center;gap:7px}
+
+/* خلفية التسويق (5-start) داخل لوحة الترحيب بعد «ابدأ» */
+.auth-brand-panel .auth-art{
+  position:absolute;inset:0;background:url("/auth-art.jpg") center/cover no-repeat;
+  opacity:.5;filter:saturate(1.02);
+  mask-image:linear-gradient(105deg,rgba(0,0,0,.15),#000 42%,#000 100%);
+  -webkit-mask-image:linear-gradient(105deg,rgba(0,0,0,.15),#000 42%,#000 100%)
+}
+.auth-brand-panel .auth-art:after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(160deg,rgba(5,14,28,.72),rgba(10,27,52,.86) 60%,rgba(5,14,28,.94))
+}
+.auth-brand-panel:before{z-index:1}
+.auth-brand-panel>*{z-index:2}

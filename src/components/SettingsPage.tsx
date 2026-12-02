@@ -10,6 +10,12 @@ import { AppIcon } from "./AppIcon";
 import { StoreLogo, Toggle } from "./ui";
 import { fonts, fontWeights } from "@/lib/fonts";
 
+/** يستدعي جولة الترحيب في نسخة الويندوز (لا يوجد أي أثر في المتصفح). */
+function replayTour() {
+  const bridge = (window as unknown as { cashmeDesktop?: { replayTour?: () => Promise<boolean> } }).cashmeDesktop;
+  return bridge?.replayTour?.();
+}
+
 const sections = [
   { id: "store", label: "بيانات المحل واللوجو", icon: "store" },
   { id: "appearance", label: "الثيمات والألوان والخطوط", icon: "palette" },
@@ -230,7 +236,9 @@ export function SettingsPage() {
           </div>
         </div></div>
       <div className="settings-layout-two"><div className="settings-card"><h3>إظهار وإخفاء عناصر البرنامج</h3><div className="visibility-list">{Object.entries(visibilityLabels).map(([key, label]) => <Toggle key={key} checked={settings.visibility[key] !== false} onChange={(checked) => updateSettings({ visibility: { ...settings.visibility, [key]: checked } })} label={label} />)}</div></div>
-        <div className="settings-card login-settings"><h3>شاشة الدخول</h3><Toggle checked={settings.login.enabled} onChange={(enabled) => updateSettings({ login: { ...settings.login, enabled }, visibility: { ...settings.visibility, login: enabled } })} label="تشغيل شاشة الدخول عند فتح البرنامج" /><div className="login-custom-fields"><SettingsInput label="العبارة الترحيبية" value={settings.login.welcome} onChange={(welcome) => updateSettings({ login: { ...settings.login, welcome } })} /><SettingsInput label="اسم المستخدم للدخول" value={settings.login.username} onChange={(username) => updateSettings({ login: { ...settings.login, username } })} ltr /><SettingsInput label="كلمة المرور" type="password" value={settings.login.password} onChange={(password) => updateSettings({ login: { ...settings.login, password } })} ltr /></div><p className="settings-note">عند تعطيلها ينتقل البرنامج بعد الشاشة الترحيبية مباشرة إلى «الرئيسية».</p></div></div>
+        <div className="settings-card login-settings"><h3>شاشة الدخول والجولة التعريفية</h3>
+          <button className="secondary-button tour-replay-button" type="button" onClick={() => { if (replayTour()) notify("جارٍ فتح الجولة التعريفية…", "info"); else notify("الجولة التعريفية متاحة داخل نسخة الويندوز فقط", "info"); }}><AppIcon name="presentation" size={16} />إعادة تشغيل الجولة التعريفية</button>
+          <p className="settings-note">تظهر الجولة تلقائياً في أول تشغيل فقط، ويمكنك إعادة مشاهدتها من هنا في أي وقت.</p><Toggle checked={settings.login.enabled} onChange={(enabled) => updateSettings({ login: { ...settings.login, enabled }, visibility: { ...settings.visibility, login: enabled } })} label="تشغيل شاشة الدخول عند فتح البرنامج" /><div className="login-custom-fields"><SettingsInput label="العبارة الترحيبية" value={settings.login.welcome} onChange={(welcome) => updateSettings({ login: { ...settings.login, welcome } })} /><SettingsInput label="اسم المستخدم للدخول" value={settings.login.username} onChange={(username) => updateSettings({ login: { ...settings.login, username } })} ltr /><SettingsInput label="كلمة المرور" type="password" value={settings.login.password} onChange={(password) => updateSettings({ login: { ...settings.login, password } })} ltr /></div><p className="settings-note">عند تعطيلها ينتقل البرنامج بعد الشاشة الترحيبية مباشرة إلى «الرئيسية».</p></div></div>
     </section>}
   </div>;
 }

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, shell, Menu } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, shell, Menu } = require("electron");
 const { tourHtml, splashHtml: splash2Html } = require("./ui");
 const { spawn } = require("child_process");
 const http = require("http");
@@ -154,6 +154,22 @@ function createTourWindow(onDone) {
   });
   renderTour();
 }
+
+/**
+ * Replays the tour from Settings. The window lives as long as the tour runs and
+ * is not tied to the splash flow, so it can be shown any time.
+ */
+function replayTour() {
+  tourStep = 0;
+  return new Promise((resolve) => {
+    createTourWindow(() => {
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.focus();
+      resolve(true);
+    });
+  });
+}
+
+ipcMain.handle("cashme:replay-tour", () => replayTour());
 
 function log(message) {
   const line = `[${new Date().toISOString()}] ${message}`;
@@ -329,8 +345,9 @@ function createWindow() {
     title: "CASH ME — نظام المبيعات ونقاط البيع",
     icon: appIconPath(),
     show: false,
-    fullscreen: process.env.CASHME_WINDOWED !== "1",
+    fullscreen: false,
     webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -339,6 +356,7 @@ function createWindow() {
   });
   mainWindow.once("ready-to-show", () => {
     if (!shouldShowTour() && process.env.CASHME_WINDOWED !== "1") mainWindow.setFullScreen(true);
+    else if (process.env.CASHME_WINDOWED !== "1") setImmediate(() => mainWindow.setFullScreen(true));
     mainWindow.show();
     mainWindow.focus();
   });
@@ -407,6 +425,9 @@ if (!gotLock) {
       const port = await startNextServer();
       if (shouldShowTour()) {
         createTourWindow(() => {
+          if (mainWindow && !mainWindow.isDestroyed() && process.env.CASHME_WINDOWED !== "1") {
+            try { mainWindow.setFullScreen(true); } catch { /* ignore */ }
+          }
           if (mainWindow && !mainWindow.isDestroyed()) {
             mainWindow.loadURL(dataUrl(bootSplash()));
             mainWindow.show();

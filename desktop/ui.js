@@ -149,7 +149,7 @@ function tourHtml(index, options = {}) {
   <header>
     ${logo ? `<img src="${logo}" alt="">` : ""}
     <b>CASH ME</b><span class="ver">جولة تعريفية</span>
-    <button class="close" data-go="skip" title="تخطي">✕</button>
+    <button class="close" data-go="skip" title="إغلاق وفتح البرنامج">✕</button>
   </header>
   <main>
     <div class="shot">${image ? `<img src="${image}" alt="">` : ""}<span class="badge">${escapeHtml(step.badge)}</span></div>
@@ -163,7 +163,7 @@ function tourHtml(index, options = {}) {
     <div class="dots">${dots}</div>
     <span class="sign">تنفيذ م/ وائل الجمال | 01222355769</span>
     <div class="buttons">
-      <button class="skip" data-go="skip">تخطي الكل</button>
+      <button class="skip" data-go="skip" title="إغلاق الجولة وفتح البرنامج">تخطي وفتح البرنامج</button>
       <button class="next" data-go="${nextTarget}">${nextLabel}</button>
     </div>
   </footer>
