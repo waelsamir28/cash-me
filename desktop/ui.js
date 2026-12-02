@@ -56,8 +56,8 @@ function assetDataUrl(target) {
   try {
     if (!target || !fs.existsSync(target)) return "";
     const ext = path.extname(target).toLowerCase().replace(".", "") || "png";
-    const mime = ext === "jpg" ? "jpeg" : ext;
-    return `data:image/${mime};base64,${fs.readFileSync(target).toString("base64")}`;
+    const mime = ext === "woff2" ? "font/woff2" : `image/${ext === "jpg" ? "jpeg" : ext}`;
+    return `data:${mime};base64,${fs.readFileSync(target).toString("base64")}`;
   } catch {
     return "";
   }

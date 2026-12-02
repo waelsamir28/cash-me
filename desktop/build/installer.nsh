@@ -38,5 +38,6 @@ FunctionEnd
   !define MUI_FINISHPAGE_TITLE "تم تثبيت CASH ME بنجاح"
   !define MUI_FINISHPAGE_TEXT "البرنامج جاهز للعمل الآن.$\r$\n$\r$\nاضغط «إنهاء» لتظهر لك جولة سريعة بالصور تشرح أهم الشاشات، ثم يُفتح البرنامج تلقائياً على شاشة إنشاء حساب المالك.$\r$\n$\r$\n${CASHME_SIGN}"
   !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+  !define MUI_FINISHPAGE_RUN_PARAMETERS "--tour"
   !insertmacro MUI_PAGE_FINISH
 !macroend

@@ -13,10 +13,8 @@ const logs = [];
 const startedAt = Date.now();
 
 function appIconPath() {
-  const packaged = process.resourcesPath ? path.join(process.resourcesPath, "app", "public", "app-logo.png") : "";
-  if (packaged && fs.existsSync(packaged)) return packaged;
-  const dev = path.join(__dirname, "payload", "public", "app-logo.png");
-  if (fs.existsSync(dev)) return dev;
+  const bundled = path.join(getAppDir(), "public", "app-logo.png");
+  if (fs.existsSync(bundled)) return bundled;
   const fallback = path.join(__dirname, "build", "icon.png");
   return fs.existsSync(fallback) ? fallback : undefined;
 }
@@ -117,6 +115,15 @@ function closeTour() {
 
 /** @param {(action: "start" | "skip") => void} onDone */
 function createTourWindow(onDone) {
+  let finished = false;
+  const finish = (action) => {
+    if (finished) return;
+    finished = true;
+    markTourDone();
+    if (tourWindow && !tourWindow.isDestroyed()) tourWindow.hide();
+    onDone(action);
+    closeTour();
+  };
   tourWindow = new BrowserWindow({
     width: 1120,
     height: 800,
@@ -144,14 +151,11 @@ function createTourWindow(onDone) {
       renderTour();
       return;
     }
-    // "start" on the last step, "skip" from any step
-    markTourDone();
-    tourWindow.hide();
-    onDone(action === "next" ? "start" : "skip");
-    closeTour();
+    if (action === "start" || action === "skip") finish(action);
   });
   tourWindow.on("closed", () => {
     tourWindow = null;
+    finish("skip");
   });
   renderTour();
 }
