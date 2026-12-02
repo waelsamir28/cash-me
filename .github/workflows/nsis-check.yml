@@ -43,7 +43,7 @@ jobs:
           Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force $work | Out-Null
           Copy-Item -Recurse -Force "desktop\node_modules\app-builder-lib\templates\nsis\include\*" $work
-          Copy-Item -Force desktop\build\installer-ui.nsh $work
+          Copy-Item -Force desktop\build\installer-custom.nsi $work
           Copy-Item -Force desktop\build\nsis-check.nsi $work
           Copy-Item -Recurse -Force desktop\build\art $work
           Copy-Item -Recurse -Force desktop\build\fonts $work
