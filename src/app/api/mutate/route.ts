@@ -38,27 +38,25 @@ export async function POST(request: Request) {
       [item] = await db.insert(users).values(values).returning();
     } else if (action === "updateUser") {
       const userId = String(payload.id);
-      // لا يمكن إيقاف أو نزع دور آخر مالك — وإلا يُقفل البرنامج على الجميع.
-      if (payload.active === false || (payload.role && payload.role !== "owner")) {
-        const [target] = await db.select().from(users).where(eq(users.id, userId));
-        if (target?.role === "owner") {
-          const owners = await db.select().from(users).where(eq(users.role, "owner"));
-          if (owners.filter((owner) => owner.active && owner.id !== userId).length === 0) {
-            return NextResponse.json({ error: "لا يمكن إيقاف آخر حساب مالك — أضف مالكاً آخر أولاً" }, { status: 400 });
-          }
+      item = await db.transaction(async (tx) => {
+        const allUsers = await tx.select().from(users).orderBy(users.id).for("update");
+        const target = allUsers.find((user) => user.id === userId);
+        if (target?.role === "owner" && target.active && (payload.active === false || (payload.role && payload.role !== "owner")) && !allUsers.some((user) => user.id !== userId && user.role === "owner" && user.active)) {
+          throw new Error("لا يمكن إيقاف آخر حساب مالك نشط أو تغيير دوره — أضف مالكاً نشطاً آخر أولاً");
         }
-      }
-      [item] = await db.update(users).set(payload).where(eq(users.id, userId)).returning();
+        const [updated] = await tx.update(users).set(payload).where(eq(users.id, userId)).returning();
+        return updated;
+      });
     } else if (action === "deleteUser") {
       const userId = String(payload.id);
-      const [target] = await db.select().from(users).where(eq(users.id, userId));
-      if (target?.role === "owner") {
-        const owners = await db.select().from(users).where(eq(users.role, "owner"));
-        if (owners.filter((owner) => owner.id !== userId).length === 0) {
-          return NextResponse.json({ error: "لا يمكن حذف آخر حساب مالك في البرنامج" }, { status: 400 });
+      await db.transaction(async (tx) => {
+        const allUsers = await tx.select().from(users).orderBy(users.id).for("update");
+        const target = allUsers.find((user) => user.id === userId);
+        if (target?.role === "owner" && target.active && !allUsers.some((user) => user.id !== userId && user.role === "owner" && user.active)) {
+          throw new Error("لا يمكن حذف آخر حساب مالك نشط — أضف مالكاً نشطاً آخر أولاً");
         }
-      }
-      await db.delete(users).where(eq(users.id, userId));
+        await tx.delete(users).where(eq(users.id, userId));
+      });
     } else if (action === "addRecord") {
       await assertCanCreate("records");
       [item] = await db.insert(records).values(payload as typeof records.$inferInsert).returning();

@@ -21,6 +21,7 @@ type NodePgDatabase = ReturnType<typeof drizzleNodePg>;
 const globalForDb = globalThis as typeof globalThis & {
   __arenaNextJsPostgresqlPool?: Pool;
   __cashyouEmbeddedDb?: ReturnType<typeof drizzlePglite>;
+  __cashyouCloudDb?: NodePgDatabase;
   __cashyouLazyDb?: NodePgDatabase;
   __cashyouReady?: Promise<void>;
 };
@@ -29,15 +30,13 @@ function createDb(): NodePgDatabase {
   if (isEmbedded) {
     return (globalForDb.__cashyouEmbeddedDb ??= drizzlePglite(getPglite())) as unknown as NodePgDatabase;
   }
-  const pool =
-    globalForDb.__arenaNextJsPostgresqlPool ??
-    new Pool({
+  if (!globalForDb.__cashyouCloudDb) {
+    const pool = globalForDb.__arenaNextJsPostgresqlPool ??= new Pool({
       connectionString: process.env.DATABASE_URL,
     });
-  if (process.env.NODE_ENV !== "production") {
-    globalForDb.__arenaNextJsPostgresqlPool = pool;
+    globalForDb.__cashyouCloudDb = drizzleNodePg(pool);
   }
-  return drizzleNodePg(pool);
+  return globalForDb.__cashyouCloudDb;
 }
 
 function lazyDb(): NodePgDatabase {
