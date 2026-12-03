@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld("cashmeDesktop", {
   replayTour: (images) => ipcRenderer.invoke("cashme:replay-tour", images),
   // فتح كاميرا الموبايل في نافذة مستقلة (الموبايل يرسل المسح عبر BroadcastChannel).
   openPhoneScan: () => ipcRenderer.invoke("cashme:phone-scan"),
+  // عنوان الخادم على شبكة المحلية (أو "" إن لم يتوفر) — لرمز QR كاميرا الموبايل.
+  serverUrl: () => ipcRenderer.invoke("cashme:server-url"),
   // جسر التحديث التلقائي: إشعار بالإصدارات الجديدة + تنزيل وتثبيت التحديث.
   updateApi: {
     onAvailable: (callback) => {

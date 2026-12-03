@@ -10,6 +10,7 @@ const { URL } = require("url");
 let mainWindow = null;
 let serverProcess = null;
 let serverPort = 0;
+let serverLanUrl = "";
 let quitting = false;
 const logs = [];
 const startedAt = Date.now();
@@ -281,6 +282,8 @@ function replayTour(images) {
 ipcMain.handle("cashme:replay-tour", (_event, images) => replayTour(images));
 // فتح كاميرا الموبايل: نافذة مستقلة + إعادة التركيز لنافذة البرنامج بعد الإرسال.
 ipcMain.handle("cashme:phone-scan", () => { openPhoneScan(); return true; });
+// عنوان الخادم على شبكة المحلية — لتوليد رمز QR يصل منه الموبايل.
+ipcMain.handle("cashme:server-url", () => serverLanUrl);
 
 function log(message) {
   const line = `[${new Date().toISOString()}] ${message}`;
@@ -442,7 +445,10 @@ async function startNextServer() {
   };
   // عنوان الشبكة المحلية حتى يستطيع هاتف الموبايل فتح صفحة كاميرا المسح.
   const lan = lanAddress();
-  if (lan) env.NEXT_PUBLIC_SERVER_URL = `http://${lan}:${serverPort}`;
+  if (lan) {
+    env.NEXT_PUBLIC_SERVER_URL = `http://${lan}:${serverPort}`;
+    serverLanUrl = env.NEXT_PUBLIC_SERVER_URL;
+  }
 
   const executable = runtimeExecutable();
   log(`Starting server on port ${serverPort} using ${executable}`);
@@ -522,7 +528,10 @@ function openPhoneScan() {
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
-  win.loadURL(dataUrl(phoneScanScreen()));
+  // صفحة الخادم (127.0.0.1) = سياق آمن للكاميرا + نفس أصل النافذة الرئيسية
+  // حتى يصل BroadcastChannel("cashme-scan") إلى ماسح الفاتورة فورًا.
+  if (serverPort > 0) win.loadURL(`http://127.0.0.1:${serverPort}/camera-scan`);
+  else win.loadURL(dataUrl(phoneScanScreen()));
   win.on("closed", () => { /* لا شيء — النافذة مستقلة */ });
   return win;
 }

@@ -174,7 +174,6 @@ export interface AppSettings {
     panelColor: string;
     panelTitleColor: string;
     panelImage?: string;
-    minimizeImageFile?: string;
     /** عناصر الشريط الجانبي وترتيبها */
     railItems: Array<{ id: string; visible: boolean }>;
     railShowSearch: boolean;

@@ -124,10 +124,22 @@ export function CameraScanModal() {
     source.onopen = () => setPhoneReady(true);
     (async () => {
       try {
-        const response = await fetch("/api/public-url");
-        const info = await response.json() as { url?: string };
-        const configured = (process.env.NEXT_PUBLIC_SERVER_URL ?? "").replace(/\/+$/, "");
-        const base = configured || info.url || window.location.origin;
+        // الأولوية لعنوان الشبكة المحلية من غلاف الويندوز، ثم رأس الطلب، ثم الأصل.
+        let base = "";
+        try {
+          const bridge = (window as unknown as { cashmeDesktop?: { serverUrl?: () => Promise<string> } }).cashmeDesktop;
+          base = String((await bridge?.serverUrl?.()) ?? "").replace(/\/+$/, "");
+        } catch { base = ""; }
+        if (!base) {
+          const response = await fetch("/api/public-url");
+          const info = await response.json() as { url?: string };
+          base = String(info.url ?? "").replace(/\/+$/, "");
+        }
+        if (!base || /127\.|localhost/i.test(base)) {
+          const response = await fetch("/api/public-url");
+          const info = await response.json() as { url?: string };
+          base = String(info.url ?? "").replace(/\/+$/, "") || window.location.origin;
+        }
         if (!base) return;
         const link = `${base.replace(/\/+$/, "")}/camera-scan?to=${encodeURIComponent(base)}&session=${phoneSession}`;
         const matrix = new QRCodeWriter().encode(link, BarcodeFormat.QR_CODE, 0, 0, { [EncodeHintType.CHARACTER_SET]: "utf-8" } as never);
