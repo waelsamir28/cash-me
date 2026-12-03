@@ -173,6 +173,7 @@ export interface AppSettings {
     /** خلفية منطقة الكروت في الشاشة الرئيسية */
     panelColor: string;
     panelTitleColor: string;
+    panelImage?: string;
     /** عناصر الشريط الجانبي وترتيبها */
     railItems: Array<{ id: string; visible: boolean }>;
     railShowSearch: boolean;

@@ -13,6 +13,20 @@ import { StoreLogo, Toggle } from "./ui";
 import { fonts, fontWeights } from "@/lib/fonts";
 import { BackgroundSettings } from "./BackgroundSettings";
 
+/** يحجّم الصورة ويحوّلها dataURL لتُحفظ داخل الإعدادات (تعمل مع التصدير والاستعادة). */
+async function readScaledImageDataUrl(file: File, maxSide = 1920, quality = 0.82) {
+  const source = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("تعذرت قراءة الصورة")); reader.readAsDataURL(file); });
+  const element = await new Promise<HTMLImageElement>((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => reject(new Error("صيغة الصورة غير مدعومة")); img.src = source; });
+  const scale = Math.min(1, maxSide / Math.max(element.width, element.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(element.width * scale));
+  canvas.height = Math.max(1, Math.round(element.height * scale));
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("تعذرت معالجة الصورة على هذا الجهاز");
+  context.drawImage(element, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", quality);
+}
+
 /** يستدعي جولة الترحيب في نسخة الويندوز (لا يوجد أي أثر في المتصفح). */
 function replayTour(images: string[]) {
   const bridge = (window as unknown as { cashmeDesktop?: { replayTour?: (images: string[]) => Promise<boolean> } }).cashmeDesktop;
@@ -292,6 +306,24 @@ export function SettingsPage() {
             <ColorField label="لون الخلفية" value={settings.appearance.panelColor} onChange={(panelColor) => updateAppearance({ panelColor })} />
             <ColorField label="لون العنوان" value={settings.appearance.panelTitleColor} onChange={(panelTitleColor) => updateAppearance({ panelTitleColor })} />
           </div>
+        </div>
+        <div className="settings-card">
+          <h3>رفع صورة خلفية منطقة الكروت (بديل اللون)</h3>
+          <div className="bar-preview" style={settings.appearance.panelImage ? { backgroundImage: `url(${settings.appearance.panelImage})`, backgroundSize: "cover", backgroundPosition: "center" } : { background: settings.appearance.panelColor, color: settings.appearance.panelTitleColor }}>{settings.appearance.panelImage ? "خلفية صورة" : <b>لا توجد صورة — يتم استخدام اللون</b>}</div>
+          <div className="settings-card-actions-row">
+            <label className="primary-button" style={{ display: "inline-flex", alignItems: "center", gap: 7, cursor: "pointer" }}><ImagePlus size={14} />رفع صورة<input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={async (event) => { const file = event.target.files?.[0]; event.target.value = ""; if (!file) return; try { const image = await readScaledImageDataUrl(file); updateAppearance({ panelImage: image }); notify("تم رفع خلفية منطقة الكروت", "success"); } catch (error) { notify(error instanceof Error ? error.message : "تعذر رفع الصورة", "error"); } }} /></label>
+            {settings.appearance.panelImage && <button type="button" className="danger-button" onClick={() => { updateAppearance({ panelImage: "" }); notify("تمت إزالة صورة الخلفية", "info"); }}><Trash2 size={14} />إزالة الصورة</button>}
+          </div>
+          <p className="upload-hint">الأبعاد المفضلة: <bdi>1920×600</bdi> بيكسل (أي صورة أخرى يتم تحجيمها تلقائياً) • الصيغة المطلوبة: <bdi>JPG / PNG / WEBP</bdi></p>
+        </div>
+        <div className="settings-card">
+          <h3>رفع صورة خلفية شاشة التصغير (Minimized)</h3>
+          <div className="bar-preview" style={settings.appearance.minimizeImage ? { backgroundImage: `url(${settings.appearance.minimizeImage})`, backgroundSize: "cover", backgroundPosition: "center" } : { background: `linear-gradient(150deg,${settings.appearance.minimizeFrom},${settings.appearance.minimizeTo})`, color: "#0a1b34" }}>{settings.appearance.minimizeImage ? "خلفية صورة" : <b>لا توجد صورة — يتم استخدام التدرّج</b>}</div>
+          <div className="settings-card-actions-row">
+            <label className="primary-button" style={{ display: "inline-flex", alignItems: "center", gap: 7, cursor: "pointer" }}><ImagePlus size={14} />رفع صورة<input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={async (event) => { const file = event.target.files?.[0]; event.target.value = ""; if (!file) return; try { const image = await readScaledImageDataUrl(file, 1600); updateAppearance({ minimizeImage: image }); notify("تم رفع خلفية شاشة التصغير", "success"); } catch (error) { notify(error instanceof Error ? error.message : "تعذر رفع الصورة", "error"); } }} /></label>
+            {settings.appearance.minimizeImage && <button type="button" className="danger-button" onClick={() => { updateAppearance({ minimizeImage: "" }); notify("تمت إزالة خلفية شاشة التصغير", "info"); }}><Trash2 size={14} />إزالة الصورة</button>}
+          </div>
+          <p className="upload-hint">الأبعاد المفضلة: <bdi>1600×900</bdi> بيكسل • الصيغة المطلوبة: <bdi>JPG / PNG / WEBP</bdi></p>
         </div>
       </div>
       <div className="settings-card">
