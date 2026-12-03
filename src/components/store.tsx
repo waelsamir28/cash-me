@@ -41,15 +41,17 @@ export function isOwner(users: { role: string }[]) {
 }
 
 /** دمج الإعدادات المحفوظة مع الافتراضية حتى لا تضيع الحقول الجديدة بعد التحديث. */
-function mergeSettings(saved?: Partial<AppSettings> | null): AppSettings {
+export function mergeSettings(saved?: Partial<AppSettings> | null): AppSettings {
   if (!saved) return defaultSettings;
   return {
     ...defaultSettings,
     ...saved,
     appearance: { ...defaultSettings.appearance, ...(saved.appearance ?? {}), railItems: saved.appearance?.railItems?.length ? saved.appearance.railItems : defaultSettings.appearance.railItems },
     invoice: { ...defaultSettings.invoice, ...(saved.invoice ?? {}) },
-    cards: { ...defaultSettings.cards, ...(saved.cards ?? {}) },
+    cards: { ...defaultSettings.cards, ...(saved.cards ?? {}), order: saved.cards?.order?.length ? saved.cards.order : defaultSettings.cards.order },
     saleTheme: { ...defaultSettings.saleTheme, ...(saved.saleTheme ?? {}) },
+    autoBackup: { ...defaultSettings.autoBackup, ...(saved.autoBackup ?? {}) },
+    keys: { ...defaultSettings.keys, ...(saved.keys ?? {}) },
     store: { ...defaultSettings.store, ...(saved.store ?? {}), banner: { ...defaultSettings.store.banner, ...(saved.store?.banner ?? {}) } },
     menu: { ...defaultSettings.menu, ...(saved.menu ?? {}) },
     visibility: { ...defaultSettings.visibility, ...(saved.visibility ?? {}) },

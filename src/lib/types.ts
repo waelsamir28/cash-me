@@ -226,6 +226,8 @@ export interface AppSettings {
     showLogo: boolean;
     showTax: boolean;
     showBarcode: boolean;
+    /** باركود QR داخل الفاتورة (بيانات المحل والفاتورة) */
+    showQr: boolean;
     /** نوع خط الفاتورة المطبوعة */
     fontFamily: string;
     /** موضع اللوجو داخل الفاتورة */
@@ -257,6 +259,24 @@ export interface AppSettings {
     btnPay: string;
     btnPrint: string;
     btnSave: string;
+    /** خلفية شاشة البيع نفسها — أساسي للثيمات الداكنة */
+    screenBg: string;
+  };
+  /** نسخ احتياطي تلقائي لمجلد محدد (قرص USB أو مجلد شبكة) */
+  autoBackup: {
+    enabled: boolean;
+    folder: string;
+    /** كل كم ساعة تُؤخذ نسخة */
+    hours: number;
+    /** كم نسخة نحتفظ بها — الأقدم يُحذف تلقائيًا */
+    keep: number;
+  };
+  /** اختصارات لوحة المفاتيح القابلة للتخصيص */
+  keys: {
+    /** تركيز خانة الباركود في شاشة البيع */
+    barcode: string;
+    /** فتح البحث العام */
+    search: string;
   };
   visibility: Record<string, boolean>;
   login: {
