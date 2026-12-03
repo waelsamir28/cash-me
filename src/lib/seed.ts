@@ -127,6 +127,7 @@ export const defaultSettings: AppSettings = {
   login: { enabled: false, welcome: "مرحباً بك في CASH ME", username: "wael", password: "123456" },
   connection: { mode: "local", localPath: "C:\\CASHYOU\\Data\\cashyou.db", cloudUrl: "", lastStatus: "النظام متصل" },
   license: { plan: "سنة واحدة", key: "", expiry: "حد 20 لكل نوع — 15 يوم", status: "trial", trialStartedAt: "" },
+  security: { autoLockMinutes: 10, pins: {} },
 };
 
 const line = (productId: string, qty: number) => {

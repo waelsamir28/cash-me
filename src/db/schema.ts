@@ -65,6 +65,20 @@ export const invoices = pgTable("pos_invoices", {
   sourceInvoiceId: integer("source_invoice_id"),
 });
 
+export const holds = pgTable("pos_holds", {
+  id: text("id").primaryKey(),
+  partyId: text("party_id").notNull().default(""),
+  partyName: text("party_name").notNull().default(""),
+  docType: text("doc_type").notNull().default("sale"),
+  paymentMethod: text("payment_method").notNull().default(""),
+  paymentType: text("payment_type").notNull().default("نقدي"),
+  items: jsonb("items").$type<import("@/lib/types").InvoiceLine[]>().notNull(),
+  net: doublePrecision("net").notNull().default(0),
+  userName: text("user_name").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const records = pgTable("pos_records", {
   id: serial("id").primaryKey(),
   kind: text("kind").notNull(),

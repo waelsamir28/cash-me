@@ -8,8 +8,9 @@ import { UpdateNotice } from "./UpdateNotice";
 import { InvoiceWorkspace } from "./InvoiceWorkspace";
 import { SettingsPage } from "./SettingsPage";
 import { GlobalModals } from "./GlobalModals";
-import { InvoicesPage, ModuleScreen, PartiesPage, ProductsPage, ReportsPage, UsersPage } from "./ManagementPages";
+import { HoldsPage, InvoicesPage, ModuleScreen, PartiesPage, ProductsPage, ReportsPage, UsersPage } from "./ManagementPages";
 import { Toasts } from "./ui";
+import { LockScreen } from "./LockScreen";
 
 function ActiveScreen() {
   const { screen, settings } = usePos();
@@ -22,7 +23,8 @@ function ActiveScreen() {
       </div>
     );
   }
-  if (["sale", "purchase", "saleReturn", "purchaseReturn"].includes(screen)) return <InvoiceWorkspace key={screen} type={screen as "sale" | "purchase" | "saleReturn" | "purchaseReturn"} />;
+  if (["sale", "purchase", "saleReturn", "purchaseReturn", "quote"].includes(screen)) return <InvoiceWorkspace key={screen} type={screen as "sale" | "purchase" | "saleReturn" | "purchaseReturn" | "quote"} />;
+  if (screen === "holds") return <HoldsPage />;
   if (screen === "products") return <ProductsPage />;
   if (screen === "parties") return <PartiesPage />;
   if (screen === "invoices") return <InvoicesPage />;
@@ -34,10 +36,11 @@ function ActiveScreen() {
 }
 
 function Desktop() {
-  const { phase, settings, screen, openModal, closeModal, toasts } = usePos();
+  const { phase, settings, screen, openModal, closeModal, toasts, locked } = usePos();
   const [minimized, setMinimized] = useState(false);
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
+      if (locked) return;
       const parts = (settings.keys?.search ?? "Ctrl+K").split("+").map((part) => part.trim().toLowerCase());
       const targetKey = parts[parts.length - 1] ?? "k";
       const needCtrl = parts.includes("ctrl");
@@ -48,7 +51,7 @@ function Desktop() {
       if (event.key === "Escape") closeModal();
     };
     window.addEventListener("keydown", keys); return () => window.removeEventListener("keydown", keys);
-  }, [openModal, closeModal, settings.visibility.globalSearch, settings.keys?.search]);
+  }, [openModal, closeModal, settings.visibility.globalSearch, settings.keys?.search, locked]);
   if (phase === "splash") return <SplashScreen />;
   if (phase === "login") return <><LoginScreen /><Toasts items={toasts} /></>;
   if (minimized) return <MinimizedWindow onRestore={() => setMinimized(false)} />;
@@ -86,6 +89,7 @@ function Desktop() {
     <UpdateNotice />
     <GlobalModals />
     <Toasts items={toasts} />
+    {locked && <LockScreen />}
   </main>;
 }
 

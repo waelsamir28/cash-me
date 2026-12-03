@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { categories, invoices, parties, products, records, settings, users } from "./schema";
+import { categories, holds, invoices, parties, products, records, settings, users } from "./schema";
 import { defaultSettings, seedCategories, seedInvoices, seedParties, seedProducts, seedUsers } from "@/lib/seed";
 import type { AppSettings, BootstrapData, Invoice, PosRecord } from "@/lib/types";
 
@@ -46,7 +46,7 @@ function normalizeSettings(saved?: AppSettings): AppSettings {
 
 export async function getBootstrapData(): Promise<BootstrapData> {
   await ensureSeed();
-  const [productRows, categoryRows, partyRows, invoiceRows, userRows, recordRows, settingRows] = await Promise.all([
+  const [productRows, categoryRows, partyRows, invoiceRows, userRows, recordRows, settingRows, holdRows] = await Promise.all([
     db.select().from(products).orderBy(products.code),
     db.select().from(categories).orderBy(categories.name),
     db.select().from(parties).orderBy(parties.name),
@@ -54,6 +54,8 @@ export async function getBootstrapData(): Promise<BootstrapData> {
     db.select().from(users).orderBy(users.name),
     db.select().from(records).orderBy(desc(records.createdAt)),
     db.select().from(settings).limit(1),
+    // قاعدة سحابية قديمة بلا جدول المعلقين لن تكسر الإقلاع — نرجع قائمة فارغة.
+    db.select().from(holds).orderBy(desc(holds.updatedAt)).catch(() => []),
   ]);
   // ختم بداية النسخة التجريبية (15 يوماً) وحفظه — مرة واحدة فقط لكل تثبيت.
   const normalized = normalizeSettings(settingRows[0]?.data);
@@ -73,5 +75,6 @@ export async function getBootstrapData(): Promise<BootstrapData> {
     settings: stampedSettings,
     invoices: invoiceRows.map((row): Invoice => ({ ...row, type: row.type as Invoice["type"], paymentType: row.paymentType as Invoice["paymentType"], overpaymentMode: row.overpaymentMode as Invoice["overpaymentMode"], createdAt: row.createdAt.toISOString() })),
     records: recordRows.map((row): PosRecord => ({ ...row, kind: row.kind as PosRecord["kind"], createdAt: row.createdAt.toISOString() })),
+    holds: holdRows.map((row) => ({ ...row, items: row.items, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString() })) as BootstrapData["holds"],
   };
 }

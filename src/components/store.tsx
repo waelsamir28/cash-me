@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { defaultSettings, seedCategories, seedInvoices, seedParties, seedProducts, seedUsers } from "@/lib/seed";
-import type { AppSettings, BootstrapData, Invoice, InvoiceLine, PosUser, Screen } from "@/lib/types";
+import type { AppSettings, BootstrapData, Invoice, InvoiceLine, InvoiceType, PosUser, Screen } from "@/lib/types";
 import type { ToastItem } from "./ui";
 
 type ModalState = { type: string; data?: unknown } | null;
@@ -33,6 +33,17 @@ type PosContextValue = BootstrapData & {
   smartDraft: { lines: InvoiceLine[]; partyId: string } | null;
   prepareSmartPurchase: (lines: InvoiceLine[], partyId: string) => void;
   clearSmartDraft: () => void;
+  /** مسودة بيع جاهزة للتحميل (تحويل عرض سعر لفاتورة بيع) */
+  saleDraft: { lines: InvoiceLine[]; partyId: string; paymentMethod: string } | null;
+  prepareSaleDraft: (lines: InvoiceLine[], partyId: string, paymentMethod: string) => void;
+  clearSaleDraft: () => void;
+  saveHold: (hold: { id?: string; docType: InvoiceType; partyId: string; partyName: string; paymentMethod: string; paymentType: "نقدي" | "آجل"; items: InvoiceLine[]; net: number; userName: string }) => Promise<unknown>;
+  deleteHold: (id: string) => Promise<unknown>;
+  /** القفل التلقائي بعد فترة خمول */
+  locked: boolean;
+  lock: () => void;
+  unlock: (code: string) => boolean;
+  touchActivity: () => void;
 };
 
 const PosContext = createContext<PosContextValue | null>(null);
@@ -60,6 +71,7 @@ export function mergeSettings(saved?: Partial<AppSettings> | null): AppSettings 
     saleTheme: { ...defaultSettings.saleTheme, ...(saved.saleTheme ?? {}) },
     autoBackup: { ...defaultSettings.autoBackup, ...(saved.autoBackup ?? {}) },
     keys: { ...defaultSettings.keys, ...(saved.keys ?? {}) },
+    security: { ...defaultSettings.security, ...(saved.security ?? {}), pins: { ...defaultSettings.security.pins, ...(saved.security?.pins ?? {}) } },
     store: { ...defaultSettings.store, ...(saved.store ?? {}), banner: { ...defaultSettings.store.banner, ...(saved.store?.banner ?? {}) } },
     menu: { ...defaultSettings.menu, ...(saved.menu ?? {}), items: menuItems },
     visibility: { ...defaultSettings.visibility, ...(saved.visibility ?? {}) },
@@ -69,7 +81,7 @@ export function mergeSettings(saved?: Partial<AppSettings> | null): AppSettings 
   };
 }
 
-const initialData: BootstrapData = { products: seedProducts, categories: seedCategories, parties: seedParties, users: seedUsers, invoices: [], records: [], settings: defaultSettings };
+const initialData: BootstrapData = { products: seedProducts, categories: seedCategories, parties: seedParties, users: seedUsers, invoices: [], records: [], holds: [], settings: defaultSettings };
 
 export function PosProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<BootstrapData>(initialData);
@@ -79,12 +91,27 @@ export function PosProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<"splash" | "login" | "app">("splash");
   const [screen, setScreen] = useState<Screen>("home");
   const [currentUser, setCurrentUser] = useState<PosUser>(seedUsers[0]);
+  const userRef = useRef(currentUser);
+  userRef.current = currentUser;
   const [modal, setModal] = useState<ModalState>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [saving, setSaving] = useState(false);
   const [online, setOnline] = useState(true);
   const [sound, setSound] = useState(true);
   const [smartDraft, setSmartDraft] = useState<{ lines: InvoiceLine[]; partyId: string } | null>(null);
+  const [saleDraft, setSaleDraft] = useState<{ lines: InvoiceLine[]; partyId: string; paymentMethod: string } | null>(null);
+  const [locked, setLocked] = useState(false);
+  const lastActivityRef = useRef(Date.now());
+  const touchActivity = useCallback(() => { lastActivityRef.current = Date.now(); }, []);
+  const lock = useCallback(() => { setLocked(true); }, []);
+  const unlock = useCallback((code: string) => {
+    const user = userRef.current;
+    if (!user) return false;
+    const pin = dataRef.current.settings.security?.pins?.[user.id];
+    const expected = pin && pin.length ? pin : user.password;
+    if (code === expected) { setLocked(false); lastActivityRef.current = Date.now(); return true; }
+    return false;
+  }, []);
   const toastId = useRef(0);
   const settingsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadedRef = useRef(false);
@@ -186,7 +213,7 @@ export function PosProvider({ children }: { children: ReactNode }) {
       if (!response.ok || !result.invoice) throw new Error(result.error ?? "تعذر حفظ الفاتورة");
       await refresh();
       beep(880);
-      notify(`تم حفظ الفاتورة رقم ${result.invoice.number} بنجاح`);
+      notify(result.invoice.type === "quote" ? `تم حفظ عرض السعر رقم ${result.invoice.number} بنجاح` : `تم حفظ الفاتورة رقم ${result.invoice.number} بنجاح`);
       return result.invoice;
     } finally { setSaving(false); }
   }, [refresh, beep, notify]);
@@ -204,10 +231,10 @@ export function PosProvider({ children }: { children: ReactNode }) {
     const sameUser = (value?: string) => clean(value).toLowerCase() === user0;
     const user = data.users.find((item) => item.active && sameUser(item.username) && clean(item.password) === pass);
     const configured = sameUser(data.settings.login.username) && clean(data.settings.login.password) === pass;
-    if (user) { setCurrentUser(user); setPhase("app"); setScreen("home"); beep(780); return true; }
+    if (user) { setCurrentUser(user); setPhase("app"); setScreen("home"); setLocked(false); lastActivityRef.current = Date.now(); beep(780); return true; }
     if (configured) {
       const matched = data.users.find((item) => item.active && sameUser(item.username)) ?? data.users[0] ?? seedUsers[0];
-      setCurrentUser(matched); setPhase("app"); setScreen("home"); beep(780); return true;
+      setCurrentUser(matched); setPhase("app"); setScreen("home"); setLocked(false); lastActivityRef.current = Date.now(); beep(780); return true;
     }
     return false;
   }, [data.users, data.settings.login, beep]);
@@ -215,12 +242,39 @@ export function PosProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     setScreen("home");
     setPhase("login");
+    setLocked(false);
     notify("تم قفل الجلسة — سجّل الدخول مرة أخرى", "info");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notify]);
   const prepareSmartPurchase = useCallback((lines: InvoiceLine[], partyId: string) => { setSmartDraft({ lines, partyId }); setScreen("purchase"); setModal(null); }, []);
   const clearSmartDraft = useCallback(() => setSmartDraft(null), []);
-  const value = useMemo<PosContextValue>(() => ({ ...data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, setSound, navigate, openModal, openUrl, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft }), [data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, navigate, openModal, openUrl, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft]);
+  const prepareSaleDraft = useCallback((lines: InvoiceLine[], partyId: string, paymentMethod: string) => { setSaleDraft({ lines, partyId, paymentMethod }); setScreen("sale"); setModal(null); }, []);
+  const clearSaleDraft = useCallback(() => setSaleDraft(null), []);
+  const saveHold = useCallback(async (hold: { id?: string; docType: InvoiceType; partyId: string; partyName: string; paymentMethod: string; paymentType: "نقدي" | "آجل"; items: InvoiceLine[]; net: number; userName: string }) => {
+    const response = await fetch("/api/holds", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(hold) });
+    const result = await response.json() as { error?: string };
+    if (!response.ok) throw new Error(result.error ?? "تعذر حفظ الفاتورة المعلقة");
+    await refresh();
+    return result;
+  }, [refresh]);
+  const deleteHold = useCallback(async (holdId: string) => {
+    const response = await fetch(`/api/holds?id=${encodeURIComponent(holdId)}`, { method: "DELETE" });
+    if (!response.ok) throw new Error("تعذر حذف الفاتورة المعلقة");
+    await refresh();
+  }, [refresh]);
+  useEffect(() => {
+    if (!currentUser || locked) return;
+    const activity = () => { lastActivityRef.current = Date.now(); };
+    const events: Array<keyof WindowEventMap> = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"];
+    events.forEach((event) => window.addEventListener(event, activity, { passive: true }));
+    const timer = window.setInterval(() => {
+      const minutes = dataRef.current.settings.security?.autoLockMinutes ?? 0;
+      if (minutes > 0 && Date.now() - lastActivityRef.current >= minutes * 60000) setLocked(true);
+    }, 5000);
+    return () => { events.forEach((event) => window.removeEventListener(event, activity)); window.clearInterval(timer); };
+  }, [currentUser, locked]);
+
+  const value = useMemo<PosContextValue>(() => ({ ...data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, setSound, navigate, openModal, openUrl, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft, saleDraft, prepareSaleDraft, clearSaleDraft, saveHold, deleteHold, locked, lock, unlock, touchActivity }), [data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, navigate, openModal, openUrl, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft, saleDraft, prepareSaleDraft, clearSaleDraft, saveHold, deleteHold, locked, lock, unlock, touchActivity]);
   return <PosContext.Provider value={value}>{children}</PosContext.Provider>;
 }
 

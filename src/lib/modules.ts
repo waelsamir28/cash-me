@@ -15,6 +15,8 @@ export const modules: ModuleDefinition[] = [
   { id: "customers", title: "العملاء", icon: "users", color: "#0284c7", target: "module:customers", group: "العمليات الرئيسية" },
   { id: "suppliers", title: "الموردين", icon: "truck", color: "#0d9488", target: "module:suppliers", group: "العمليات الرئيسية" },
   { id: "invoices", title: "سجل الفواتير", icon: "files", color: "#4f46e5", target: "invoices", group: "العمليات الرئيسية" },
+  { id: "quote", title: "عرض سعر", icon: "card", color: "#0891b2", target: "quote", group: "العمليات الرئيسية" },
+  { id: "holds", title: "الفواتير المعلقة", icon: "clipboard", color: "#b45309", target: "holds", group: "العمليات الرئيسية" },
   { id: "cashPurchase", title: "الشراء النقدي", icon: "cash", color: "#7c3aed", target: "module:cashPurchase", group: "العمليات الرئيسية" },
   { id: "priceCheck", title: "كشف السعر", icon: "scan", color: "#0891b2", target: "module:priceCheck", group: "العمليات الرئيسية" },
   { id: "lastPrint", title: "طباعة آخر فاتورة", icon: "printer", color: "#475569", target: "invoices", group: "العمليات الرئيسية" },

@@ -219,6 +219,8 @@ export function NavRail() {
     { id: "products", label: "الأصناف", icon: "boxes", run: () => navigate("module:products"), active: false },
     { id: "parties", label: "العملاء", icon: "users", run: () => navigate("module:customers"), active: false },
     { id: "invoices", label: "الفواتير", icon: "files", run: () => navigate("invoices"), active: screen === "invoices" },
+    { id: "quote", label: "عرض سعر", icon: "card", run: () => navigate("quote"), active: screen === "quote" },
+    { id: "holds", label: "المعلّقة", icon: "clipboard", run: () => navigate("holds"), active: screen === "holds" },
     { id: "reports", label: "التقارير", icon: "chart", run: () => navigate("reports"), active: screen === "reports" },
     { id: "users", label: "المستخدمون", icon: "shield", run: () => navigate("users"), active: screen === "users" },
     { id: "activation", label: "تفعيل", icon: "badge", run: () => navigate("module:activation"), active: screen === "module:activation" },
