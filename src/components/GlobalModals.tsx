@@ -9,11 +9,60 @@ import { Modal, StoreLogo } from "./ui";
 import { Receipt } from "./Receipt";
 import { CameraScanModal } from "./CameraScanModal";
 import { invoiceTitles, type AppSettings, type Invoice, type Party, type Product } from "@/lib/types";
+import { TRIAL_DAYS, trialDaysLeft, trialExpired } from "@/lib/license";
+
+/** تذكير عائمة صغيرة جداً تظهر كل 5 دقائق أثناء النسخة التجريبية مع زر تفعيل. */
+function TrialReminder() {
+  const { settings, screen, navigate } = usePos();
+  const [visible, setVisible] = useState(false);
+  const license = settings.license;
+  const trial = license.status === "trial";
+  const expired = trialExpired(license);
+  const onPage = screen === "module:activation";
+  useEffect(() => {
+    if (!trial || expired || onPage) { setVisible(false); return; }
+    const first = window.setTimeout(() => setVisible(true), 4000);
+    const interval = window.setInterval(() => setVisible(true), 5 * 60 * 1000);
+    return () => { window.clearTimeout(first); window.clearInterval(interval); };
+  }, [trial, expired, onPage]);
+  useEffect(() => {
+    if (!visible) return;
+    const hide = window.setTimeout(() => setVisible(false), 22000);
+    return () => window.clearTimeout(hide);
+  }, [visible]);
+  if (!trial || expired || onPage || !visible) return null;
+  const days = trialDaysLeft(license);
+  return <div className="trial-reminder" role="status">
+    <BadgeCheck size={15} />
+    <span>تذكير: النسخة التجريبية — متبقي {days} {days === 1 ? "يوم" : "أيام"}</span>
+    <button type="button" className="trial-reminder-go" onClick={() => { setVisible(false); navigate("module:activation"); }}>تفعيل</button>
+    <button type="button" className="trial-reminder-x" aria-label="إغلاق التذكير" onClick={() => setVisible(false)}>×</button>
+  </div>;
+}
+
+/** شاشة قفل كاملة عند انتهاء الـ15 يوماً — لا يمكن المتابعة إلا من صفحة التفعيل. */
+function TrialLock() {
+  const { settings, screen, navigate } = usePos();
+  if (!trialExpired(settings.license) || screen === "module:activation") return null;
+  return <div className="trial-lock" role="alertdialog" aria-label="انتهت مدة النسخة التجريبية">
+    <div className="trial-lock-card">
+      <img src="/app-logo.png" alt="CASH ME" />
+      <h1>انتهت مدة النسخة التجريبية</h1>
+      <p>مرت {TRIAL_DAYS} يوماً على التجربة وتوقفت إضافة البيانات (الأصناف والفواتير والعملاء…). فعّل أحد الأنظمة الثلاث للمتابعة بلا أي حدود.</p>
+      <div className="trial-lock-actions">
+        <button type="button" className="primary-button" onClick={() => navigate("module:activation")}><BadgeCheck size={16} />تفعيل البرنامج</button>
+        <a className="secondary-button" href={`https://wa.me/201222355769?text=${encodeURIComponent("أرغب في تفعيل برنامج CASH ME")}`} target="_blank" rel="noreferrer">طلب كود عبر واتساب</a>
+      </div>
+    </div>
+  </div>;
+}
 
 export function GlobalModals() {
   const { modal, closeModal, invoices, settings, logout, notify } = usePos();
   const invoice = modal?.type === "print" || modal?.type === "customerScreen" ? modal.data as Invoice : null;
   return <>
+    <TrialReminder />
+    <TrialLock />
     <ProductFormModal />
     <PartyFormModal />
     <CollectionModal />

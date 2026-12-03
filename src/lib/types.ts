@@ -297,6 +297,8 @@ export interface AppSettings {
     key: string;
     expiry: string;
     status: "licensed" | "trial";
+    /** بداية العد التنازلي للنسخة التجريبية (15 يوماً) — يُختم عند أول تشغيل. */
+    trialStartedAt?: string;
   };
 }
 

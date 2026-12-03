@@ -7,6 +7,7 @@ import { isOwner, usePos } from "./store";
 import { AppIcon } from "./AppIcon";
 import { BrandMark, StoreLogo } from "./ui";
 import { groups, menuLabels, modules } from "@/lib/modules";
+import { trialDaysLeft } from "@/lib/license";
 import type { Screen } from "@/lib/types";
 
 const screenVariants: Record<string, Variants> = {
@@ -220,6 +221,7 @@ export function NavRail() {
     { id: "invoices", label: "الفواتير", icon: "files", run: () => navigate("invoices"), active: screen === "invoices" },
     { id: "reports", label: "التقارير", icon: "chart", run: () => navigate("reports"), active: screen === "reports" },
     { id: "users", label: "المستخدمون", icon: "shield", run: () => navigate("users"), active: screen === "users" },
+    { id: "activation", label: "تفعيل", icon: "badge", run: () => navigate("module:activation"), active: screen === "module:activation" },
   ];
   const railItems = settings.appearance.railItems ?? all.map((item) => ({ id: item.id, visible: true }));
   const railShowSearch = settings.appearance.railShowSearch !== false;
@@ -259,13 +261,13 @@ function TourButton() {
 }
 
 export function Footer() {
-  const { currentUser, settings, online, openModal } = usePos();
+  const { currentUser, settings, online, navigate } = usePos();
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => { setNow(new Date()); const timer = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(timer); }, []);
   return <footer className="status-footer">
     <div className="footer-user"><span>المستخدم:</span><strong>{currentUser.name}</strong></div>
     <div className="footer-center"><time dir="ltr">{now ? `${now.toLocaleDateString("ar-EG")}  ${now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "—"}</time><b>تصميم وتنفيذ م/وائل الجمال <i /> <bdi>01222355769</bdi></b></div>
-    <div className="footer-status"><TourButton /><span className={online ? "connected" : "disconnected"}>● النظام {online ? "متصل" : "غير متصل"}</span><button type="button" className={`license-pill ${settings.license.status}`} title="عرض الباقات الثلاث وكود الجهاز والتفعيل" onClick={() => openModal("activation")}><BadgeCheck size={13} />{settings.license.status === "licensed" ? "تفعيل / نسخة مرخصة" : "نسخة تجريبية"}</button></div>
+    <div className="footer-status"><TourButton /><span className={online ? "connected" : "disconnected"}>● النظام {online ? "متصل" : "غير متصل"}</span><button type="button" className={`license-pill ${settings.license.status}`} title="فتح صفحة التفعيل: الأنظمة الثلاث وكود الجهاز" onClick={() => navigate("module:activation")}><BadgeCheck size={13} />{settings.license.status === "licensed" ? `مرخصة — ${settings.license.expiry}` : `تجريبية — متبقي ${trialDaysLeft(settings.license)} يوم`}</button></div>
   </footer>;
 }
 
@@ -285,7 +287,8 @@ export function Dashboard() {
   const bannerY = useTransform(scrollY, [0, 260], [0, 72]);
   const bannerScale = useTransform(scrollY, [0, 260], [1, 0.9]);
   const bannerRadius = useTransform(scrollY, [0, 260], [15, 32]);
-  const filtered = useMemo(() => group === "الكل" ? modules : modules.filter((module) => module.group === group), [group]);
+  const dashboardModules = useMemo(() => settings.license.status === "trial" ? modules : modules.filter((module) => module.id !== "activation"), [settings.license.status]);
+  const filtered = useMemo(() => group === "الكل" ? dashboardModules : dashboardModules.filter((module) => module.group === group), [group, dashboardModules]);
   const visible = expanded ? filtered : filtered.slice(0, 15);
   const cards = settings.cards ?? { style: "light" as const, background: "#ffffff", textColor: "#1e293b", accentColor: "#ea580c", iconBackground: "#fff3e8", radius: 12, gap: 10, width: 150, height: 96, titleSize: 11, iconSize: 24, shadow: true, border: true };
   const cardVars = {

@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import JsBarcode from "jsbarcode";
 import { BadgeCheck, Check, Cloud, Copy, Database, Download, HardDrive, Link2, ShieldCheck, Upload, Wifi } from "lucide-react";
 import { usePos } from "./store";
 import { AppIcon } from "./AppIcon";
 import { Toggle } from "./ui";
-import { licensePlans, verifyLicenseKey } from "@/lib/license";
+import { TRIAL_DAYS, keysForDevice, licensePlans, trialDaysLeft, verifyLicenseKey } from "@/lib/license";
 import type { AppSettings, Product } from "@/lib/types";
 
 function ToolShell({ title, eyebrow, description, children }: { title: string; eyebrow: string; description: string; children: ReactNode }) {
@@ -53,8 +53,30 @@ export function ActivationTool() {
   };
   const usage = [{ label: "الأصناف", value: products.length }, { label: "الفواتير", value: invoices.length }, { label: "العملاء", value: parties.filter((party) => party.type === "customer" && party.id !== "c0").length }, { label: "المستخدمون", value: users.length }];
   const licensed = settings.license.status === "licensed";
-  return <ToolShell eyebrow="شاشة الدعم الفني — غير ظاهرة في القوائم" title="تفعيل برنامج CASH ME" description="فعّل نسختك بالتواصل مع الدعم الفني، ثم أدخل كود التفعيل الذي يصلك واضغط تفعيل.">
-    <section className="activation-page-hero"><div className="activation-brand"><span><BadgeCheck size={32} /></span><div><strong>{licensed ? "النسخة الحالية مرخصة" : "النسخة التجريبية — حد 20 لكل نوع"}</strong><small>{licensed ? `${settings.license.plan} — ${settings.license.expiry}` : "التفعيل يلغي كل الحدود فوراً"}</small></div></div><label className="hardware-id"><span>كود الجهاز (أرسله للدعم)</span><div><code dir="ltr">{hardware || "جاري إنشاء المعرّف..."}</code><button onClick={() => { void navigator.clipboard?.writeText(hardware); notify("تم نسخ كود الجهاز", "info"); }}><Copy size={16} /></button></div></label></section>
+  const daysLeft = trialDaysLeft(settings.license);
+  const planKeys = useMemo(() => (hardware ? keysForDevice(hardware) : []), [hardware]);
+  const usePlanKey = (planKey: string, planTitle: string) => { setKey(planKey); setError(""); notify(`كود ${planTitle} جاهز — اضغط «تفعيل البرنامج»`, "info"); };
+  return <ToolShell eyebrow="الدعم الفني والترخيص" title="تفعيل برنامج CASH ME" description="اختر أحد الأنظمة الثلاث، انسخ كود التفعيل الخاص بجهازك واضغط تفعيل — أو اطلب الكود من الدعم الفني عبر واتساب.">
+    <section className="activation-page-hero"><div className="activation-brand"><span><BadgeCheck size={32} /></span><div><strong>{licensed ? "النسخة الحالية مرخصة" : `النسخة التجريبية — متبقي ${daysLeft} من ${TRIAL_DAYS} يوم`}</strong><small>{licensed ? `${settings.license.plan} — ${settings.license.expiry}` : "التفعيل يلغي كل الحدود والمدة فوراً"}</small></div></div><label className="hardware-id"><span>كود الجهاز (أرسله للدعم)</span><div><code dir="ltr">{hardware || "جاري إنشاء المعرّف..."}</code><button onClick={() => { void navigator.clipboard?.writeText(hardware); notify("تم نسخ كود الجهاز", "info"); }}><Copy size={16} /></button></div></label></section>
+    {!licensed && <div className="trial-days-banner">انتهت التجربة بعد {TRIAL_DAYS} يوماً ويتوقف البرنامج عن إضافة البيانات — فعّل الآن للمتابعة بلا حدود</div>}
+    <section className="activation-plans">
+      <div className="activation-plans-head"><h3>الأنظمة الثلاث المتاحة</h3><span>الكود مولَّد خصيصاً لكود الجهاز الظاهر بالأعلى</span></div>
+      <div className="activation-plans-grid">
+        {planKeys.map((plan) => (
+          <div key={plan.id} className={`activation-plan-card${licensed && settings.license.plan === plan.id ? " current" : ""}`}>
+            <strong>{plan.title}</strong>
+            <span className="activation-plan-price"><bdi>{plan.price}</bdi> ج.م{plan.years ? ` — صلاحية ${plan.years === 1 ? "سنة" : "سنتين"}` : " — دفعة واحدة مدى الحياة"}</span>
+            <span className="activation-plan-text">{plan.text}</span>
+            <ul>{plan.features.map((feature) => <li key={feature}><Check size={12} />{feature}</li>)}</ul>
+            <code dir="ltr">{plan.key}</code>
+            <div className="activation-plan-actions">
+              <button type="button" className="secondary-button" onClick={() => { void navigator.clipboard?.writeText(plan.key); notify("تم نسخ كود التفعيل", "info"); }}><Copy size={13} />نسخ الكود</button>
+              <button type="button" className="primary-button" onClick={() => usePlanKey(plan.key, plan.title)}><ShieldCheck size={13} />استخدام الكود</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
     {!licensed && <div className="trial-usage-grid">{usage.map((item) => <div key={item.label}><span>{item.label}</span><strong>{item.value} / 20</strong><i><b style={{ width: `${Math.min(100, item.value / 20 * 100)}%` }} /></i></div>)}</div>}
     <section className="support-activate-card">
       <div className="support-activate-head">
@@ -69,7 +91,7 @@ export function ActivationTool() {
     </section>
     <section className="activation-page-key"><label><span>كود التفعيل</span><input value={key} onChange={(event) => setKey(event.target.value)} dir="ltr" placeholder="CASHYOU-XXXX-XXXXXXXX-XXXXXXXX" /></label><button className="primary-button" onClick={activate}><ShieldCheck size={18} />تفعيل البرنامج</button></section>
     {error && <div className="form-error">{error}</div>}
-    <p className="activation-note">النسخة التجريبية تسمح بحد أقصى 20 صنفاً و20 فاتورة و20 عميلاً و20 مورداً و20 مستخدماً و20 تصنيفاً وسجلاً. التفعيل يزيل هذه الحدود فوراً.</p>
+    <p className="activation-note">النسخة التجريبية مدتها {TRIAL_DAYS} يوماً وبحد أقصى 20 صنفاً و20 فاتورة و20 عميلاً و20 مورداً و20 مستخدماً و20 تصنيفاً و20 سجلّاً و20 طريقة دفع. التفعيل يزيل الحدود والمدة فوراً.</p>
     <AnimatePresence>{celebrate && <motion.div className="license-celebration" initial={{ opacity: 0, y: 24, scale: .92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: .95 }}>
       <img src="/app-logo.png" alt="" />
       <div><strong>ألف مبروك! تم تفعيل CASH ME</strong><span>{settings.license.plan} — {settings.license.expiry}</span><small>كل حدود النسخة التجريبية أُلغيت الآن. شكراً لثقتك بنا.</small></div>

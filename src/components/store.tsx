@@ -44,20 +44,28 @@ export function isOwner(users: { role: string }[]) {
 /** دمج الإعدادات المحفوظة مع الافتراضية حتى لا تضيع الحقول الجديدة بعد التحديث. */
 export function mergeSettings(saved?: Partial<AppSettings> | null): AppSettings {
   if (!saved) return defaultSettings;
+  // ترحيل: زر «تفعيل البرنامج» لازم يكون موجوداً في القائمتين (العائمة والجانبية) حتى للتثبيتات القديمة.
+  const savedMenuItems = saved.menu?.items ?? defaultSettings.menu.items;
+  const menuItems = savedMenuItems.some((item) => item.id === "activation") ? savedMenuItems : [...savedMenuItems, { id: "activation", visible: true }];
+  const savedRail = saved.appearance?.railItems?.length ? saved.appearance.railItems : defaultSettings.appearance.railItems;
+  const railItems = savedRail.some((item) => item.id === "activation") ? savedRail : [...savedRail, { id: "activation", visible: true }];
+  const savedLicense: Partial<AppSettings["license"]> = saved.license ?? {};
+  const licenseStatus = savedLicense.status ?? defaultSettings.license.status;
   return {
     ...defaultSettings,
     ...saved,
-    appearance: { ...defaultSettings.appearance, ...(saved.appearance ?? {}), railItems: saved.appearance?.railItems?.length ? saved.appearance.railItems : defaultSettings.appearance.railItems },
+    appearance: { ...defaultSettings.appearance, ...(saved.appearance ?? {}), railItems },
     invoice: { ...defaultSettings.invoice, ...(saved.invoice ?? {}) },
     cards: { ...defaultSettings.cards, ...(saved.cards ?? {}), order: saved.cards?.order?.length ? saved.cards.order : defaultSettings.cards.order },
     saleTheme: { ...defaultSettings.saleTheme, ...(saved.saleTheme ?? {}) },
     autoBackup: { ...defaultSettings.autoBackup, ...(saved.autoBackup ?? {}) },
     keys: { ...defaultSettings.keys, ...(saved.keys ?? {}) },
     store: { ...defaultSettings.store, ...(saved.store ?? {}), banner: { ...defaultSettings.store.banner, ...(saved.store?.banner ?? {}) } },
-    menu: { ...defaultSettings.menu, ...(saved.menu ?? {}) },
+    menu: { ...defaultSettings.menu, ...(saved.menu ?? {}), items: menuItems },
     visibility: { ...defaultSettings.visibility, ...(saved.visibility ?? {}) },
     login: { ...defaultSettings.login, ...(saved.login ?? {}) },
     animations: { ...defaultSettings.animations, ...(saved.animations ?? {}) },
+    license: { ...defaultSettings.license, ...savedLicense, trialStartedAt: savedLicense.trialStartedAt || (licenseStatus === "trial" ? new Date().toISOString() : "") },
   };
 }
 
