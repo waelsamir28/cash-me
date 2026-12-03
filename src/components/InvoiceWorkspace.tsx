@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { Barcode, Home, Monitor, Package, PackageOpen, Plus, Search, Trash2 } from "lucide-react";
+import { Barcode, Camera, Home, Monitor, Package, PackageOpen, Plus, Search, Trash2 } from "lucide-react";
 import { invoiceTitles, summaryLabels, type Invoice, type InvoiceLine, type InvoiceType, type Product, type SummaryKey } from "@/lib/types";
 import { usePos } from "./store";
 import { AppIcon } from "./AppIcon";
@@ -132,6 +132,15 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
     addProduct(product); setBarcode(""); setItemSearch("");
   };
 
+  /** كود قادم من ماسح الكاميرا — مطابقة صارمة للكود بدون الرجوع لأول صنف في القائمة. */
+  const applyScannedCode = (code: string) => {
+    const query = code.trim();
+    if (!query) return;
+    const product = products.find((item) => item.barcode === query || item.code === query);
+    if (!product) { notify(`لم يتم العثور على صنف بالباركود ${query}`, "error"); beep(210); return; }
+    addProduct(product);
+  };
+
   const reset = useCallback(() => {
     setLines([]); setPaid(0); setBarcode(""); setItemSearch(""); setCategory("all"); setPage(0); setOverMode(null); setOverOpen(false); setPreviewInvoice(null); setPreviewOpen(false); setSourceInvoiceId(null); setUnitProduct(null);
     const fallback = parties.find((item) => item.id === (saleSide ? "c0" : "s0"));
@@ -198,7 +207,7 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
     <div className="invoice-input-strip">
       {returnMode && <label className="compact-field source-invoice-field"><span>الفاتورة الأصلية</span><div><select value={sourceInvoiceId ?? ""} onChange={(event) => chooseSourceInvoice(Number(event.target.value))}><option value="" disabled>اختر الفاتورة</option>{sourceInvoices.map((invoice) => <option key={invoice.id} value={invoice.id}>#{invoice.number} — {invoice.partyName} — {invoice.net.toFixed(2)} ج.م</option>)}</select></div></label>}
       <label className="compact-field party-field"><span>{saleSide ? "العميل" : "المورد"}</span><div><select disabled={returnMode && Boolean(sourceInvoice)} value={partyId} onChange={(event) => setPartyId(event.target.value)}>{parties.filter((item) => item.type === (saleSide ? "customer" : "supplier")).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><button className="strip-add" onClick={() => openModal("addParty", { type: saleSide ? "customer" : "supplier" })} title="إضافة سريعة"><Plus size={16} /></button></div></label>
-      <label className="compact-field barcode-field"><span>الكود / الباركود <kbd>{settings.keys?.barcode ?? "F3"}</kbd></span><div><Barcode size={18} /><input ref={barcodeRef} value={barcode} onChange={(event) => setBarcode(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") submitBarcode(); }} placeholder="امسح أو اكتب الكود" /></div></label>
+      <label className="compact-field barcode-field"><span>الكود / الباركود <kbd>{settings.keys?.barcode ?? "F3"}</kbd></span><div><Barcode size={18} /><input ref={barcodeRef} value={barcode} onChange={(event) => setBarcode(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") submitBarcode(); }} placeholder="امسح أو اكتب الكود" /></div><button type="button" className="strip-add camera-add" title="مسح بالكاميرا" onClick={() => openModal("cameraScan", { onScan: applyScannedCode })}><Camera size={16} /></button></label>
       <label className="compact-field search-field"><span>بحث الصنف</span><div><Search size={16} /><input value={itemSearch} onChange={(event) => setItemSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && filteredProducts[0]) addProduct(filteredProducts[0]); }} placeholder="اسم الصنف أو كوده" /></div><button className="strip-add item-add" onClick={() => openModal("addProduct", { categoryId: category === "all" ? undefined : category })} title="إضافة صنف"><Plus size={16} /></button></label>
       {settings.visibility.category && <label className="compact-field category-field"><span>التصنيفات</span><div><select value={category} onChange={(event) => setCategory(event.target.value)}><option value="all">كل التصنيفات</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><button className="strip-add neutral" onClick={() => openModal("addCategory")} title="إضافة تصنيف"><Plus size={15} /></button></div></label>}
       {settings.visibility.paymentMethod && <label className="compact-field payment-field"><span>طريقة الدفع</span><div><select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}>{settings.paymentMethods.map((method) => <option key={method}>{method}</option>)}</select><button className="strip-add" onClick={() => openModal("payments")} title="طرق الدفع"><Plus size={15} /></button></div></label>}

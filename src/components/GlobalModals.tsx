@@ -7,6 +7,7 @@ import { usePos } from "./store";
 import { AppIcon } from "./AppIcon";
 import { Modal, StoreLogo } from "./ui";
 import { Receipt } from "./Receipt";
+import { CameraScanModal } from "./CameraScanModal";
 import { invoiceTitles, type AppSettings, type Invoice, type Party, type Product } from "@/lib/types";
 
 export function GlobalModals() {
@@ -19,6 +20,7 @@ export function GlobalModals() {
     <CategoryModal />
     <PaymentsModal />
     <SearchModal />
+    <CameraScanModal />
     <Modal open={modal?.type === "print" && Boolean(invoice)} onClose={closeModal} title="معاينة الفاتورة" subtitle={invoice ? `${invoiceTitles[invoice.type]} رقم ${invoice.number}` : ""} width={settings.invoice.template === "a4" ? 760 : 500} className="print-preview-modal">
       {invoice && <Receipt invoice={invoice} />}<div className="modal-actions print-actions"><button className="secondary-button" onClick={closeModal}>إلغاء</button><button className="print-button" onClick={() => window.print()}><AppIcon name="printer" size={18} />طباعة</button></div>
     </Modal>

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain, shell, Menu } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, shell, Menu, session } = require("electron");
 const { tourHtml, splashHtml: splash2Html } = require("./ui");
 const { spawn } = require("child_process");
 const http = require("http");
@@ -442,6 +442,12 @@ if (!gotLock) {
   });
 
   app.whenReady().then(async () => {
+    // السماح بالكاميرا (ماسح الباركود) والإشعارات — بدونها يرفض Electron طلب getUserMedia.
+    try {
+      session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
+        callback(permission === "media" || permission === "notifications");
+      });
+    } catch { /* handler غير مدعوم في إصدار قديم — الافتراضي يعمل */ }
     // The splash is on screen within ~200 ms, before the server is even started,
     // so the customer never stares at a frozen desktop icon.
     createWindow();
