@@ -7,6 +7,8 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("cashmeDesktop", {
   isDesktop: true,
   replayTour: (images) => ipcRenderer.invoke("cashme:replay-tour", images),
+  // فتح كاميرا الموبايل في نافذة مستقلة (الموبايل يرسل المسح عبر BroadcastChannel).
+  openPhoneScan: () => ipcRenderer.invoke("cashme:phone-scan"),
   // جسر التحديث التلقائي: إشعار بالإصدارات الجديدة + تنزيل وتثبيت التحديث.
   updateApi: {
     onAvailable: (callback) => {

@@ -322,32 +322,17 @@ export function Dashboard() {
     else if (module.modal === "lastPrint") { if (invoices[0]) openModal("print", invoices[0]); else notify("لا توجد فاتورة محفوظة للطباعة", "info"); }
     else if (module.modal) openModal(module.modal);
   };
-  const uploadHomeBackground = async (file?: File) => {
-    if (!file) return;
-    try {
-      const source = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("تعذرت قراءة الصورة")); reader.readAsDataURL(file); });
-      const image = await new Promise<HTMLImageElement>((resolve, reject) => { const element = new Image(); element.onload = () => resolve(element); element.onerror = () => reject(new Error("صيغة الصورة غير مدعومة")); element.src = source; });
-      const scale = Math.min(1, 1920 / Math.max(image.width, image.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(image.width * scale));
-      canvas.height = Math.max(1, Math.round(image.height * scale));
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("تعذرت معالجة الصورة على هذا الجهاز");
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      updateSettings({ appearance: { ...settings.appearance, homeBackground: canvas.toDataURL("image/jpeg", 0.85) } });
-      notify("تم تحديث خلفية الرئيسية", "success");
-    } catch (error) { notify(error instanceof Error ? error.message : "تعذر رفع الخلفية", "error"); }
-  };
+
   return <div className={`dashboard-screen${settings.appearance.homeBackground ? " has-home-bg" : ""}`} ref={dashboardRef} style={{ ...cardVars, ...(settings.appearance.homeBackground ? { backgroundImage: `linear-gradient(rgba(2,6,23,${(settings.appearance.homeBackgroundDim ?? 0) / 100}),rgba(2,6,23,${(settings.appearance.homeBackgroundDim ?? 0) / 100})),url("${settings.appearance.homeBackground}")`, backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "local" } : {}) }}>
     <motion.i className="dashboard-scroll-progress" style={{ scaleX: scrollYProgress }} />
     <AnimatePresence>{settings.store.banner.enabled && settings.visibility.banner && <motion.section className="dashboard-banner" style={{ height: settings.store.banner.height, width: `${settings.store.banner.width}%`, marginInline: "auto", background: settings.store.banner.background, backgroundImage: settings.store.banner.image ? `linear-gradient(90deg,rgba(3,32,74,.78),rgba(3,32,74,.3)),url(${settings.store.banner.image})` : undefined, backgroundSize: "cover", backgroundPosition: "center", y: reduceMotion ? 0 : bannerY, scale: reduceMotion ? 1 : bannerScale, borderRadius: settings.store.banner.radius ?? (reduceMotion ? 15 : bannerRadius) }} initial={{ opacity: 0, clipPath: "inset(0 50% 0 50%)" }} animate={{ opacity: 1, clipPath: "inset(0 0% 0 0%)" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: .65, ease: [0.22, 1, 0.36, 1] }}>
-      <div className="banner-lines" /><div className="banner-quick-actions"><label title="رفع صورة للبانر"><ImagePlus size={15} /><input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadBanner(event.target.files?.[0])} /></label><button title="تخصيص البانر" onClick={() => navigate("settings")}><Palette size={15} /></button>{settings.store.banner.image && <button title="حذف صورة البانر" onClick={() => updateSettings({ store: { ...settings.store, banner: { ...settings.store.banner, image: "" } } })}><Trash2 size={14} /></button>}</div><div className="banner-copy"><small>نظام نقاط البيع الأكثر سهولة</small><h1>{settings.store.banner.title}</h1><p>{settings.store.banner.subtitle}</p></div>
-      {settings.store.banner.showLogo && <div className="banner-logo"><img src="/logo-glossy.png" alt="CASH ME" style={{ height: Math.max(46, Math.min(84, settings.store.banner.height - 20)), width: "auto", objectFit: "contain" }} /></div>}
-      <div className="banner-store"><strong>{settings.store.name}</strong><span>{settings.store.address}</span></div>
+      <div className="banner-lines" /><div className="banner-quick-actions"><label title="رفع صورة للبانر"><ImagePlus size={15} /><input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadBanner(event.target.files?.[0])} /></label><button title="تخصيص البانر" onClick={() => navigate("settings")}><Palette size={15} /></button>{settings.store.banner.image && <button title="حذف صورة البانر" onClick={() => updateSettings({ store: { ...settings.store, banner: { ...settings.store.banner, image: "" } } })}><Trash2 size={14} /></button>}</div><div className="banner-copy" style={{ order: 2 }}><small>نظام نقاط البيع الأكثر سهولة</small><h1>{settings.store.banner.title}</h1><p>{settings.store.banner.subtitle}</p></div>
+      {settings.store.banner.showLogo && <div className="banner-logo" style={{ order: 1 }}><img src="/logo-glossy.png" alt="CASH ME" style={{ height: Math.max(46, Math.min(84, settings.store.banner.height - 20)), width: "auto", objectFit: "contain" }} /></div>}
+      <div className="banner-store" style={{ order: 3 }}><strong>{settings.store.name}</strong><span>{settings.store.address}</span></div>
       {settings.store.banner.offer && <div className="banner-offer"><Sparkles size={13} /><span>{settings.store.banner.offerText}</span></div>}
     </motion.section>}</AnimatePresence>
-    <section className="dashboard-panel">
-      <div className="dashboard-heading"><div><span className="eyebrow">مساحة العمل الرئيسية</span><h2>ماذا تريد أن تنجز الآن؟</h2></div><div className="dashboard-heading-actions"><label className="heading-icon-button" title="رفع خلفية للرئيسية"><ImagePlus size={15} /><input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(event) => { void uploadHomeBackground(event.target.files?.[0]); event.target.value = ""; }} /></label>{settings.appearance.homeBackground && <button type="button" className="heading-icon-button" title="إزالة خلفية الرئيسية" onClick={() => { updateSettings({ appearance: { ...settings.appearance, homeBackground: "" } }); notify("تمت إزالة خلفية الرئيسية", "info"); }}><Trash2 size={14} /></button>}<span className="module-count">{visible.length} من {filtered.length} وحدة</span></div></div>
+    <section className="dashboard-panel" style={{ background: settings.appearance.panelColor, ...(settings.appearance.panelImage ? { backgroundImage: `linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)),url("${settings.appearance.panelImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : {}), ["--panel-title" as string]: settings.appearance.panelTitleColor } as React.CSSProperties}>
+      <div className="dashboard-heading"><div><span className="eyebrow">مساحة العمل الرئيسية</span><h2>ماذا تريد أن تنجز الآن؟</h2></div><div className="dashboard-heading-actions"><span className="module-count">{visible.length} من {filtered.length} وحدة</span></div></div>
       <div className="dashboard-filters">{["الكل", ...groups].map((item) => <button key={item} className={group === item ? "active" : ""} onClick={() => { setGroup(item); setExpanded(false); }}>{item}<span>{item === "الكل" ? modules.length : modules.filter((module) => module.group === item).length}</span></button>)}</div>
       <motion.div className={`dashboard-grid cards-style-${cards.style}`} layout>{orderedCards.map((module, index) => <motion.button
         key={module.id} className="dashboard-card" data-motion={settings.animations.buttons} onClick={() => launch(module)}
@@ -362,30 +347,10 @@ export function Dashboard() {
 }
 
 export function MinimizedWindow({ onRestore }: { onRestore: () => void }) {
-  const { settings, updateSettings, notify } = usePos();
+  const { settings } = usePos();
   const image = settings.appearance.minimizeImage ?? "";
   const style = { "--min-from": settings.appearance.minimizeFrom, "--min-to": settings.appearance.minimizeTo, ...(image ? { backgroundImage: `linear-gradient(rgba(248,251,255,.78),rgba(219,230,240,.78)),url("${image}")`, backgroundSize: "cover", backgroundPosition: "center" } : {}) } as React.CSSProperties;
-  const uploadImage = async (file?: File) => {
-    if (!file) return;
-    try {
-      const source = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("تعذرت قراءة الصورة")); reader.readAsDataURL(file); });
-      const element = await new Promise<HTMLImageElement>((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => reject(new Error("صيغة الصورة غير مدعومة")); img.src = source; });
-      const scale = Math.min(1, 1600 / Math.max(element.width, element.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(element.width * scale));
-      canvas.height = Math.max(1, Math.round(element.height * scale));
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("تعذرت معالجة الصورة على هذا الجهاز");
-      context.drawImage(element, 0, 0, canvas.width, canvas.height);
-      updateSettings({ appearance: { ...settings.appearance, minimizeImage: canvas.toDataURL("image/jpeg", 0.8) } });
-      notify("تم تحديث خلفية شاشة التصغير", "success");
-    } catch (error) { notify(error instanceof Error ? error.message : "تعذر رفع الخلفية", "error"); }
-  };
   return <main className="minimized-window" style={style}>
-    <div className="minimized-tools">
-      <label title="رفع خلفية لشاشة التصغير"><ImagePlus size={14} /><input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(event) => { void uploadImage(event.target.files?.[0]); event.target.value = ""; }} /></label>
-      {image && <button type="button" title="إزالة خلفية التصغير" onClick={() => { updateSettings({ appearance: { ...settings.appearance, minimizeImage: "" } }); notify("تمت إزالة خلفية شاشة التصغير", "info"); }}><Trash2 size={13} /></button>}
-    </div>
     <motion.button onClick={onRestore} initial={{ scale: .8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><BrandMark /><span>تم تصغير مساحة العمل</span><b>استعادة CASH ME</b></motion.button>
   </main>;
 }

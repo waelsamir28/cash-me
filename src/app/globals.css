@@ -546,3 +546,33 @@ button,input,select,textarea{font:inherit;text-align:center}button{cursor:pointe
 .camera-controls{display:flex;align-items:center;gap:10px;margin-top:11px;flex-wrap:wrap}
 .camera-controls select{border:1px solid #cbd5e1;border-radius:9px;background:#fff;padding:7px 10px;font-size:12px;color:#1e293b;max-width:220px}
 .camera-hint{flex:1;min-width:180px;font-size:10.5px;color:#64748b;line-height:1.6}
+
+/* === إصلاحات 3.2.9: القائمة داخل الشاشة + الكروت بعرض البانر و6 بالصف + ظهور الاختصارات === */
+.floating-menu{inset-inline-end:auto!important;inset-inline-start:0!important;transform-origin:top right;max-width:calc(100vw - 20px)}
+.dashboard-banner{width:min(100%,1720px)!important;align-self:center}
+.dashboard-panel{width:min(100%,1720px)!important;align-self:center;margin:0 auto}
+.dashboard-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+@media(max-width:1150px){.dashboard-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:640px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.compact-field kbd,.fixed-shortcuts kbd{background:#fff;color:#0f172a;border:1px solid #94a3b8;box-shadow:0 1px 0 rgba(2,6,23,.25)}
+.strip-add.camera-add{position:static;transform:none;margin:0 4px 0 6px;width:32px;height:32px;flex:0 0 32px}
+.upload-hint{margin:6px 0 0;font-size:10px;color:#64748b;line-height:1.6;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.upload-hint bdi{background:#0f172a;color:#e2e8f0;border-radius:5px;padding:1px 6px;font-size:9px;direction:ltr}
+
+/* لوحة الكروت الفاتحة: نصوص الشريط والعدادات تبقى مقروءة */
+.dashboard-panel .dashboard-filters button{background:color-mix(in srgb,var(--panel-title,#0a1b34) 6%,#fff);border-color:color-mix(in srgb,var(--panel-title,#0a1b34) 18%,transparent);color:color-mix(in srgb,var(--panel-title,#0a1b34) 75%,#64748b)}
+.dashboard-panel .module-count{background:color-mix(in srgb,var(--panel-title,#0a1b34) 8%,transparent);color:color-mix(in srgb,var(--panel-title,#0a1b34) 70%,#64748b)}
+
+/* ربط كاميرا الموبايل داخل ماسح الباركود */
+.camera-phone{display:flex;gap:14px;align-items:center;margin-top:12px;padding:12px;border:1px dashed color-mix(in srgb,var(--primary) 40%,transparent);border-radius:14px;background:color-mix(in srgb,var(--primary) 5%,#fff)}
+.camera-phone>div:first-child{flex:1;min-width:0}
+.camera-phone-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.camera-phone-state{font-size:10.5px;color:#64748b}
+.camera-phone-state.ready{color:#16a34a;font-weight:700}
+.camera-phone img{width:118px;height:118px;border-radius:10px;border:1px solid #e2e8f0;flex:0 0 118px}
+.camera-phone strong{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--primary)}
+.camera-phone p{font-size:11px;color:#475569;line-height:1.7;margin:6px 0 8px}
+.camera-phone .primary-button{min-height:30px;font-size:11px;padding:6px 12px}
+.settings-card-actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.settings-card-actions-row .primary-button,.settings-card-actions-row .danger-button{min-height:32px;font-size:11px}

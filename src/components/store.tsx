@@ -20,6 +20,7 @@ type PosContextValue = BootstrapData & {
   setSound: (value: boolean) => void;
   navigate: (screen: Screen) => void;
   openModal: (type: string, data?: unknown) => void;
+  openUrl: (url: string) => void;
   closeModal: () => void;
   updateSettings: (patch: Partial<AppSettings> | ((current: AppSettings) => AppSettings)) => void;
   notify: (message: string, tone?: ToastItem["tone"]) => void;
@@ -150,6 +151,12 @@ export function PosProvider({ children }: { children: ReactNode }) {
   }, [beep]);
 
   const openModal = useCallback((type: string, modalData?: unknown) => { setModal({ type, data: modalData }); beep(700); }, [beep]);
+  /** يفتح الروابط الخارجية (مثل رابط كاميرا الموبايل) خارج النافذة. */
+  const openUrl = useCallback((url: string) => {
+    const bridge = (window as unknown as { cashmeDesktop?: { openPhoneScan?: () => Promise<boolean> } }).cashmeDesktop;
+    if (bridge?.openPhoneScan) void bridge.openPhoneScan();
+    else window.open(url, "_blank", "noopener,noreferrer");
+  }, []);
   const closeModal = useCallback(() => setModal(null), []);
 
   const mutate = useCallback(async (action: string, payload: Record<string, unknown>) => {
@@ -205,7 +212,7 @@ export function PosProvider({ children }: { children: ReactNode }) {
   }, [notify]);
   const prepareSmartPurchase = useCallback((lines: InvoiceLine[], partyId: string) => { setSmartDraft({ lines, partyId }); setScreen("purchase"); setModal(null); }, []);
   const clearSmartDraft = useCallback(() => setSmartDraft(null), []);
-  const value = useMemo<PosContextValue>(() => ({ ...data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, setSound, navigate, openModal, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft }), [data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, navigate, openModal, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft]);
+  const value = useMemo<PosContextValue>(() => ({ ...data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, setSound, navigate, openModal, openUrl, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft }), [data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, navigate, openModal, openUrl, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft]);
   return <PosContext.Provider value={value}>{children}</PosContext.Provider>;
 }
 

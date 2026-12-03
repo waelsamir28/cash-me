@@ -2,8 +2,10 @@ const { app, BrowserWindow, dialog, ipcMain, shell, Menu, session } = require("e
 const { tourHtml, splashHtml: splash2Html } = require("./ui");
 const { spawn } = require("child_process");
 const http = require("http");
+const os = require("os");
 const path = require("path");
 const fs = require("fs");
+const { URL } = require("url");
 
 let mainWindow = null;
 let serverProcess = null;
@@ -46,6 +48,101 @@ function bootSplash() {
     font: resourcePath("fonts", "cairo-arabic.woff2"),
     fontBold: resourcePath("fonts", "cairo-latin.woff2"),
   });
+}
+
+/** شاشة كاميرا الموبايل (تعمل بدون خادم Next — كل البث يحدث محليًا). */
+function phoneScanScreen() {
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CASH ME — كاميرا الموبايل</title>
+<style>
+  *{margin:0;box-sizing:border-box}
+  body{min-height:100vh;font-family:"Segoe UI",Tahoma,sans-serif;background:radial-gradient(120% 120% at 80% -10%,#123a6b,#0a1b34 60%,#050e1c);color:#eef4fb;display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 16px}
+  h1{font-size:19px;letter-spacing:1px}
+  h1 small{display:block;font-size:11px;color:#93a5bd;letter-spacing:0;margin-top:4px;font-weight:400}
+  video{width:100%;max-width:520px;aspect-ratio:4/3;border-radius:16px;background:#000;object-fit:cover;border:1px solid rgba(148,163,184,.25)}
+  #status{font-size:14px;text-align:center;min-height:22px;color:#ffd166;font-weight:700}
+  #status.error{color:#fca5a5}
+  .log{width:100%;max-width:520px;display:flex;flex-direction:column;gap:6px}
+  .log div{background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.2);border-radius:10px;padding:8px 12px;font-size:13px;display:flex;justify-content:space-between}
+  .log bdi{direction:ltr;font-weight:800;color:#7dd3fc}
+  #torch{border:0;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:700;background:linear-gradient(145deg,#f5b301,#e08a00);color:#1a1205;cursor:pointer}
+</style></head>
+<body>
+  <h1>CASH ME — كاميرا الموبايل<small>وجّه الكاميرا نحو الباركود — كل مسح يصل للفاتورة فورًا</small></h1>
+  <video id="video" muted playsinline autoplay></video>
+  <p id="status">جارٍ فتح الكاميرا…</p>
+  <button id="torch" hidden>كشاف الفلاش</button>
+  <div class="log" id="log"></div>
+  <script>
+    const statusEl = document.getElementById("status");
+    const logEl = document.getElementById("log");
+    let track = null, last = { code: "", at: 0 }, total = 0;
+    function setStatus(text, error) { statusEl.textContent = text; statusEl.className = error ? "error" : ""; }
+    function send(code) {
+      const now = Date.now();
+      if (code === last.code && now - last.at < 1500) return;
+      last = { code, at: now };
+      total += 1;
+      const row = document.createElement("div");
+      const label = document.createElement("span"); label.textContent = "تم إرسال المسح ×" + total;
+      const value = document.createElement("bdi"); value.textContent = code;
+      row.append(label, value);
+      logEl.prepend(row);
+      while (logEl.children.length > 8) logEl.lastChild.remove();
+      setStatus("تم الإرسال — واصل المسح");
+      try {
+        const channel = new BroadcastChannel("cashme-scan");
+        channel.postMessage({ code, at: now });
+        channel.close();
+      } catch (error) { /* القناة غير مدعومة */ }
+      if (navigator.vibrate) { try { navigator.vibrate(60); } catch (error) {} }
+    }
+    function message(text, error) { setStatus(text, true); }
+    (async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        const video = document.getElementById("video");
+        video.srcObject = stream;
+        track = stream.getVideoTracks()[0];
+        if (track && typeof track.applyConstraints === "function" && track.getCapabilities().torch) {
+          document.getElementById("torch").hidden = false;
+        }
+      } catch (error) {
+        const name = error && error.name ? error.name : "";
+        if (name === "NotAllowedError") message("تم رفض إذن الكاميرا — اسمحوا بالوصول من إعدادات المتصفح ثم أعدوا التحميل");
+        else if (name === "NotFoundError") message("لا توجد كاميرا على هذا الجهاز");
+        else message("تعذّر تشغيل الكاميرا: " + (error && error.message ? error.message : name));
+        return;
+      }
+      if (!("BarcodeDetector" in window)) { message("الجهاز لا يدعم كشف الباركود — افتحوا الصفحة من البرنامج عبر المتصفح (Chrome / Safari الحديث)"); return; }
+      let detector;
+      try { detector = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "code_128", "code_39", "code_93", "upc_a", "upc_e", "itf", "codabar"] }); }
+      catch (error) { message("صيغة الباركود غير مدعومة على هذا الجهاز"); return; }
+      setStatus("جاهز — وجّه الكاميرا نحو الباركود");
+      const video = document.getElementById("video");
+      let busy = false;
+      (async () => {
+        while (true) {
+          if (video.readyState >= 2 && !busy) {
+            busy = true;
+            try {
+              const codes = await detector.detect(video);
+              if (codes && codes.length) send(codes[0].rawValue);
+            } catch (error) { /* إطار تالف */ }
+            busy = false;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 180));
+        }
+      })();
+    })();
+    document.getElementById("torch").addEventListener("click", async () => {
+      if (!track) return;
+      const settings = track.getSettings ? track.getSettings() : {};
+      try { await track.applyConstraints({ advanced: [{ torch: !settings.torch }] }); } catch (error) {}
+    });
+  </script>
+</body></html>`;
 }
 
 /** Sends a live progress update to the splash (if it is still on screen). */
@@ -182,6 +279,8 @@ function replayTour(images) {
 }
 
 ipcMain.handle("cashme:replay-tour", (_event, images) => replayTour(images));
+// فتح كاميرا الموبايل: نافذة مستقلة + إعادة التركيز لنافذة البرنامج بعد الإرسال.
+ipcMain.handle("cashme:phone-scan", () => { openPhoneScan(); return true; });
 
 function log(message) {
   const line = `[${new Date().toISOString()}] ${message}`;
@@ -294,6 +393,19 @@ function freePort() {
   });
 }
 
+/** أول عنوان IPv4 للشبكة المحلية — يستخدمه هاتف الموبايل للوصول لكاميرته. */
+function lanAddress() {
+  try {
+    const nets = os.networkInterfaces();
+    for (const name of Object.keys(nets)) {
+      for (const net of nets[name] ?? []) {
+        if (net.family === "IPv4" && !net.internal) return net.address;
+      }
+    }
+  } catch { /* لا شبكات */ }
+  return "";
+}
+
 /**
  * Electron already ships a Node.js runtime. Use it as a normal executable by
  * launching it with ELECTRON_RUN_AS_NODE=1 — no external Node.js install needed.
@@ -320,7 +432,7 @@ async function startNextServer() {
   const env = {
     ...process.env,
     PORT: String(serverPort),
-    HOSTNAME: "127.0.0.1",
+    HOSTNAME: "0.0.0.0",
     NODE_ENV: "production",
     NODE_OPTIONS: "",
     NODE_NO_WARNINGS: "1",
@@ -328,6 +440,9 @@ async function startNextServer() {
     ELECTRON_RUN_AS_NODE: "1",
     CASHYOU_DATA_DIR: path.join(dataRoot, "database"),
   };
+  // عنوان الشبكة المحلية حتى يستطيع هاتف الموبايل فتح صفحة كاميرا المسح.
+  const lan = lanAddress();
+  if (lan) env.NEXT_PUBLIC_SERVER_URL = `http://${lan}:${serverPort}`;
 
   const executable = runtimeExecutable();
   log(`Starting server on port ${serverPort} using ${executable}`);
@@ -393,6 +508,23 @@ function createWindow() {
   mainWindow.on("closed", () => {
     mainWindow = null;
   });
+}
+
+/**
+ * يفتح كاميرا الموبايل في نافذة مستقلة — الصفحة تعمل بدون خادم Next وتبث
+ * الباركود عبر BroadcastChannel ("cashme-scan") الذي يسمعه ماسح الفاتورة.
+ */
+function openPhoneScan() {
+  const win = new BrowserWindow({
+    width: 480, height: 780, minWidth: 380, minHeight: 560,
+    title: "CASH ME — كاميرا الموبايل",
+    backgroundColor: "#050e1c",
+    autoHideMenuBar: true,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  win.loadURL(dataUrl(phoneScanScreen()));
+  win.on("closed", () => { /* لا شيء — النافذة مستقلة */ });
+  return win;
 }
 
 /** Shows the real app inside the same (already visible) window. */
