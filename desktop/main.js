@@ -500,6 +500,32 @@ function stopServer() {
   serverProcess = null;
 }
 
+/* ===== التحديث التلقائي: فحص GitHub Releases عند الإقلاع وكل ٦ ساعات =====
+ * عند وجود إصدار أحدث يُرسل إشعار للواجهة (زر «تحديث الآن» في UpdateNotice)،
+ * وعند طلب التثبيت يُنزَّل التحديث ثم يُثبَّت تلقائيًا بعد اكتماله. */
+const { autoUpdater } = require("electron-updater");
+
+function initAutoUpdater() {
+  if (!app.isPackaged) return;
+  autoUpdater.autoDownload = false;
+  autoUpdater.on("update-available", (info) => {
+    const version = info && info.version ? info.version : "";
+    for (const win of BrowserWindow.getAllWindows()) win.webContents.send("update:available", { version });
+  });
+  autoUpdater.on("update-downloaded", (info) => {
+    const version = info && info.version ? info.version : "";
+    for (const win of BrowserWindow.getAllWindows()) win.webContents.send("update:available", { version, downloaded: true });
+    setImmediate(() => autoUpdater.quitAndInstall(false, true));
+  });
+  autoUpdater.on("error", (err) => console.error("[autoUpdater]", (err && err.message) || err));
+  const check = () => { autoUpdater.checkForUpdates().catch(() => { /* لا إنترنت = لا تحديث */ }); };
+  setTimeout(check, 25000);
+  setInterval(check, 6 * 60 * 60 * 1000);
+  ipcMain.on("update:install", () => { autoUpdater.downloadUpdate().catch(() => {}); });
+  ipcMain.on("update:check", check);
+}
+initAutoUpdater();
+
 app.on("before-quit", () => {
   quitting = true;
   stopServer();

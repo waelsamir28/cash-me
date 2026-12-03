@@ -157,6 +157,10 @@ export interface AppSettings {
     footerTextColor: string;
     homeBackground: string;
     loginBackground: string;
+    /** صورة خلفية شاشة التصغير */
+    minimizeImage: string;
+    /** تعتيم خلفية الرئيسية بنسبة 0-85 */
+    homeBackgroundDim: number;
     tourImages: string[];
     /** خلفية شاشة التصغير */
     minimizeFrom: string;
@@ -191,6 +195,8 @@ export interface AppSettings {
     iconSize: number;
     shadow: boolean;
     border: boolean;
+    /** ترتيب مخصص للكروت (معرّفات) — فارغ = الترتيب الطبيعي */
+    order: string[];
   };
   menu: {
     backgroundColor: string;
@@ -229,6 +235,28 @@ export interface AppSettings {
     accent: string;
     inkColor: string;
     paperTint: string;
+    /** حجم اللوجو داخل الفاتورة بالبكسل */
+    logoSize: number;
+  };
+  /** ألوان شاشة البيع — تحكم كامل في كل جزء */
+  saleTheme: {
+    barFrom: string;
+    barTo: string;
+    barText: string;
+    stripBg: string;
+    inputBg: string;
+    inputText: string;
+    inputBorder: string;
+    cardBg: string;
+    cardText: string;
+    cardPrice: string;
+    tableHeadBg: string;
+    tableHeadText: string;
+    tableAlt: string;
+    btnNew: string;
+    btnPay: string;
+    btnPrint: string;
+    btnSave: string;
   };
   visibility: Record<string, boolean>;
   login: {

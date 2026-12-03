@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { PosProvider, usePos } from "./store";
 import { Dashboard, NavRail, Footer, Header, LoginScreen, MinimizedWindow, ScreenMotion, SplashScreen } from "./Shell";
+import { UpdateNotice } from "./UpdateNotice";
 import { InvoiceWorkspace } from "./InvoiceWorkspace";
 import { SettingsPage } from "./SettingsPage";
 import { GlobalModals } from "./GlobalModals";
@@ -76,6 +77,7 @@ function Desktop() {
     <Header onMinimize={() => setMinimized(true)} />
     <div className="workspace"><AnimatePresence mode="wait" initial={false}><ScreenMotion screen={screen}><ActiveScreen /></ScreenMotion></AnimatePresence></div>
     <Footer />
+    <UpdateNotice />
     <GlobalModals />
     <Toasts items={toasts} />
   </main>;

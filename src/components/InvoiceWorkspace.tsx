@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { Barcode, Home, Monitor, Package, PackageOpen, Plus, Search, Trash2 } from "lucide-react";
 import { invoiceTitles, summaryLabels, type Invoice, type InvoiceLine, type InvoiceType, type Product, type SummaryKey } from "@/lib/types";
 import { usePos } from "./store";
@@ -185,7 +186,9 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
   const visibleSummaryKeys = (Object.keys(summaryValues) as SummaryKey[]).filter((key) => key === "net" || key === "paid" || key === "remaining" || (key === "previous" ? settings.visibility.previousBalance : settings.visibility.afterBalance));
   const change = round(Math.max(0, paid - net));
 
-  return <section className="invoice-screen">
+  const saleTheme = settings.saleTheme;
+  const saleVars = { "--sale-bar-from": saleTheme.barFrom, "--sale-bar-to": saleTheme.barTo, "--sale-bar-text": saleTheme.barText, "--sale-strip-bg": saleTheme.stripBg, "--sale-input-bg": saleTheme.inputBg, "--sale-input-text": saleTheme.inputText, "--sale-input-border": saleTheme.inputBorder, "--sale-card-bg": saleTheme.cardBg, "--sale-card-text": saleTheme.cardText, "--sale-card-price": saleTheme.cardPrice, "--sale-table-head": saleTheme.tableHeadBg, "--sale-table-head-text": saleTheme.tableHeadText, "--sale-table-alt": saleTheme.tableAlt, "--sale-btn-new": saleTheme.btnNew, "--sale-btn-pay": saleTheme.btnPay, "--sale-btn-print": saleTheme.btnPrint, "--sale-btn-save": saleTheme.btnSave } as CSSProperties;
+  return <section className="invoice-screen" style={saleVars}>
     <header className="invoice-title-banner">
       <div className="invoice-title-actions"><button className="invoice-home" onClick={() => navigate("home")}><Home size={16} /><span>الرئيسية</span></button><button className={`payment-toggle ${paymentType === "آجل" ? "credit" : ""}`} onClick={() => { const next = paymentType === "نقدي" ? "آجل" : "نقدي"; setPaymentType(next); if (next === "آجل") setPaid(0); }}><i />{paymentType}<small>/ {paymentType === "نقدي" ? "آجل" : "نقدي"}</small></button>{settings.visibility.customerScreen && <button className="customer-screen-button" onClick={() => openModal("customerScreen", buildInvoice())}><Monitor size={15} />شاشة الزبون</button>}</div>
       <h1>{invoiceTitles[type]}</h1>{settings.visibility.invoiceNumber && <div className="invoice-number"><small>فاتورة رقم</small><strong>{nextNumber}</strong></div>}

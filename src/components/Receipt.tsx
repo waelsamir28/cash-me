@@ -24,7 +24,7 @@ export function Receipt({ invoice }: { invoice: Invoice }) {
   } as CSSProperties;
   return <article className={`print-receipt template-${settings.invoice.template} logo-${logoPos} name-${namePos}`} dir="rtl" style={printStyle}>
     <header className="receipt-header" style={{ flexDirection: order, justifyContent: logoPos === "center" ? "center" : "flex-start", textAlign: namePos }}>
-      {settings.invoice.showLogo && <StoreLogo src={settings.store.logo} size={big ? 64 : 48} />}
+      {settings.invoice.showLogo && <StoreLogo src={settings.store.logo} size={settings.invoice.logoSize ?? (big ? 64 : 48)} />}
       <div style={{ textAlign: namePos }}><h2>{settings.store.name}</h2><h3>{settings.store.englishName}</h3><p>{settings.store.address}</p><p>هاتف: <bdi>{settings.store.phone}</bdi></p></div>
     </header>
     <div className="receipt-title"><strong>{invoiceTitles[invoice.type]}</strong><span>رقم الفاتورة: {invoice.number || "مسودة"}</span></div>
