@@ -72,7 +72,8 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          python -m pip install --quiet pillow arabic-reshaper python-bidi
+          # اعتماديات scripts/arabic_text.py الحقيقية: رسم الحروف عبر HarfBuzz + FreeType
+          python -m pip install --quiet pillow numpy uharfbuzz freetype-py
           python scripts/make-installer-art.py
           if ($LASTEXITCODE -ne 0) {
             Write-Host "::warning::installer art step failed — using the BMPs committed in desktop/build"
