@@ -100,7 +100,7 @@ export function LoginScreen() {
     <motion.main className="auth-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <section className="auth-brand-panel">
         <div className="auth-art" aria-hidden="true" style={settings.appearance.loginBackground ? { backgroundImage: `url("${settings.appearance.loginBackground}")` } : undefined} />
-        <img src="/logo-glossy.png" alt="CASH ME" className="auth-logo" />
+        <img src="/images/auth-logo.png" alt="CASH ME" className="auth-logo" />
         <h2>أهلاً بك في CASH ME</h2>
         <p>نظام المبيعات ونقاط البيع الذي يعمل على جهازك بدون إنترنت، مع قاعدة بيانات محلية ونسخ احتياطي بضغطة.</p>
         <ul>
