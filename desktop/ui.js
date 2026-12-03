@@ -90,7 +90,9 @@ function escapeHtml(value) {
  */
 function tourHtml(index, options = {}) {
   const step = TOUR_STEPS[Math.max(0, Math.min(TOUR_STEPS.length - 1, index))];
-  const image = assetDataUrl(tourAsset(step.file));
+  const image = typeof options.image === "string" && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(options.image)
+    ? options.image
+    : assetDataUrl(tourAsset(step.file));
   const logo = assetDataUrl(options.logo);
   const tourFont = assetDataUrl(options.font);
   const fontFaces = tourFont

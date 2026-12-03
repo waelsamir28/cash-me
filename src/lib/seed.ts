@@ -105,6 +105,9 @@ export const defaultSettings: AppSettings = {
   },
   appearance: {
     barFrom: "#0a1b34", barTo: "#123a6b", barGradient: true,
+    barTextColor: "#ffffff", barButtonColor: "#123a6b", barButtonTextColor: "#ffffff",
+    railTextColor: "#dbe7f5", footerFrom: "#0a1b34", footerTo: "#123a6b", footerTextColor: "#ffffff",
+    homeBackground: "", loginBackground: "", tourImages: ["", "", "", "", ""],
     minimizeFrom: "#eef3f9", minimizeTo: "#cfe0f2",
     railEnabled: true, railFrom: "#050e1c", railTo: "#0a1b34", railWidth: 96, panelColor: "#ffffff", panelTitleColor: "#0a1b34", railItems: [{ id: "home", visible: true }, { id: "sale", visible: true }, { id: "purchase", visible: true }, { id: "products", visible: true }, { id: "parties", visible: true }, { id: "invoices", visible: true }, { id: "reports", visible: true }, { id: "users", visible: true }], railShowSearch: true, railShowSettings: true, theme: "sky", fontFamily: "cairo", fontScale: 100, fontWeight: 600, letterSpacing: 0, buttonStyle: "rounded", primaryColor: "#ea580c", hoverColor: "#c2410c", pressedColor: "#9a3412", textColor: "#ffffff" },
   cards: { style: "light", background: "#ffffff", textColor: "#1e293b", accentColor: "#ea580c", iconBackground: "#fff3e8", radius: 12, gap: 10, width: 150, height: 96, titleSize: 11, iconSize: 24, shadow: true, border: true },

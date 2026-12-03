@@ -76,7 +76,6 @@ export function PosProvider({ children }: { children: ReactNode }) {
   const toastId = useRef(0);
   const settingsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadedRef = useRef(false);
-  const settingsTouchedRef = useRef(false);
 
   const notify = useCallback((message: string, tone: ToastItem["tone"] = "success") => {
     const id = ++toastId.current;
@@ -128,22 +127,15 @@ export function PosProvider({ children }: { children: ReactNode }) {
     return () => { window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); };
   }, []);
 
-  useEffect(() => {
-    // جلسة واحدة فقط: أي فتح/تحديث للبرنامج يبدأ من شاشة الدخول (أو إنشاء المالك في أول تشغيل).
-    if (phase === "app" && loadedRef.current && !settingsTouchedRef.current) setPhase("login");
-  }, [data.settings.login.enabled, phase]);
-
   const updateSettings = useCallback((patch: Partial<AppSettings> | ((current: AppSettings) => AppSettings)) => {
-    settingsTouchedRef.current = true;
     setData((current) => ({ ...current, settings: typeof patch === "function" ? patch(current.settings) : { ...current.settings, ...patch } }));
   }, []);
 
   useEffect(() => {
     if (!hydrated || !loadedRef.current) return;
-    localStorage.setItem("cashyou-settings", JSON.stringify(data.settings));
     if (settingsTimer.current) clearTimeout(settingsTimer.current);
     settingsTimer.current = setTimeout(() => {
-      fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data.settings) }).catch(() => notify("تعذر حفظ الإعدادات على الخادم", "error"));
+      fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data.settings) }).then((response) => { if (!response.ok) throw new Error("settings save failed"); }).catch(() => notify("تعذر حفظ الإعدادات على الخادم", "error"));
     }, 450);
     return () => { if (settingsTimer.current) clearTimeout(settingsTimer.current); };
   }, [data.settings, hydrated, notify]);

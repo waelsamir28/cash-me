@@ -9,11 +9,12 @@ import { usePos } from "./store";
 import { AppIcon } from "./AppIcon";
 import { StoreLogo, Toggle } from "./ui";
 import { fonts, fontWeights } from "@/lib/fonts";
+import { BackgroundSettings } from "./BackgroundSettings";
 
 /** يستدعي جولة الترحيب في نسخة الويندوز (لا يوجد أي أثر في المتصفح). */
-function replayTour() {
-  const bridge = (window as unknown as { cashmeDesktop?: { replayTour?: () => Promise<boolean> } }).cashmeDesktop;
-  return bridge?.replayTour?.();
+function replayTour(images: string[]) {
+  const bridge = (window as unknown as { cashmeDesktop?: { replayTour?: (images: string[]) => Promise<boolean> } }).cashmeDesktop;
+  return bridge?.replayTour?.(images);
 }
 
 const sections = [
@@ -166,6 +167,11 @@ export function SettingsPage() {
             <ColorField label="اللون الثاني" value={settings.appearance.barTo} onChange={(barTo) => updateAppearance({ barTo })} />
           </div>
           <Toggle checked={settings.appearance.barGradient !== false} onChange={(barGradient) => updateAppearance({ barGradient })} label="دمج اللونين كتدرّج (أو لون واحد)" />
+          <div className="color-control-grid three">
+            <ColorField label="لون نص الشريط" value={settings.appearance.barTextColor} onChange={(barTextColor) => updateAppearance({ barTextColor })} />
+            <ColorField label="خلفية الأزرار" value={settings.appearance.barButtonColor} onChange={(barButtonColor) => updateAppearance({ barButtonColor })} />
+            <ColorField label="لون أيقونات الأزرار" value={settings.appearance.barButtonTextColor} onChange={(barButtonTextColor) => updateAppearance({ barButtonTextColor })} />
+          </div>
           <div className="bar-presets">{BAR_PRESETS.map((preset) => <button key={preset.id} title={preset.label} className={settings.appearance.barFrom === preset.from && settings.appearance.barTo === preset.to ? "selected" : ""} style={{ background: `linear-gradient(100deg,${preset.from},${preset.to})` }} onClick={() => updateAppearance({ barFrom: preset.from, barTo: preset.to, barGradient: true })}><span /></button>)}</div>
         </div>
         <div className="settings-card">
@@ -175,6 +181,7 @@ export function SettingsPage() {
             <ColorField label="لون أعلى الشريط" value={settings.appearance.railFrom} onChange={(railFrom) => updateAppearance({ railFrom })} />
             <ColorField label="لون أسفل الشريط" value={settings.appearance.railTo} onChange={(railTo) => updateAppearance({ railTo })} />
           </div>
+          <ColorField label="لون نص وأيقونات الشريط" value={settings.appearance.railTextColor} onChange={(railTextColor) => updateAppearance({ railTextColor })} />
           <RangeField label="عرض الشريط" value={settings.appearance.railWidth} min={74} max={140} suffix="px" onChange={(railWidth) => updateAppearance({ railWidth })} />
           <div className="rail-custom-list">
             {(settings.appearance.railItems ?? []).map((item, index) => (
@@ -212,6 +219,16 @@ export function SettingsPage() {
           </div>
         </div>
       </div>
+      <div className="settings-card">
+        <h3>الشريط السفلي</h3>
+        <div className="bar-preview" style={{ background: `linear-gradient(100deg,${settings.appearance.footerFrom},${settings.appearance.footerTo})`, color: settings.appearance.footerTextColor }}><b>المستخدم</b><span>النظام متصل</span></div>
+        <div className="color-control-grid three">
+          <ColorField label="لون البداية" value={settings.appearance.footerFrom} onChange={(footerFrom) => updateAppearance({ footerFrom })} />
+          <ColorField label="لون النهاية" value={settings.appearance.footerTo} onChange={(footerTo) => updateAppearance({ footerTo })} />
+          <ColorField label="لون النص" value={settings.appearance.footerTextColor} onChange={(footerTextColor) => updateAppearance({ footerTextColor })} />
+        </div>
+      </div>
+      <BackgroundSettings />
     </section>}
 
     {section === "invoice" && <section className="settings-section">
@@ -237,7 +254,7 @@ export function SettingsPage() {
         </div></div>
       <div className="settings-layout-two"><div className="settings-card"><h3>إظهار وإخفاء عناصر البرنامج</h3><div className="visibility-list">{Object.entries(visibilityLabels).map(([key, label]) => <Toggle key={key} checked={settings.visibility[key] !== false} onChange={(checked) => updateSettings({ visibility: { ...settings.visibility, [key]: checked } })} label={label} />)}</div></div>
         <div className="settings-card login-settings"><h3>شاشة الدخول والجولة التعريفية</h3>
-          <button className="secondary-button tour-replay-button" type="button" onClick={() => { if (replayTour()) notify("جارٍ فتح الجولة التعريفية…", "info"); else notify("الجولة التعريفية متاحة داخل نسخة الويندوز فقط", "info"); }}><AppIcon name="presentation" size={16} />إعادة تشغيل الجولة التعريفية</button>
+          <button className="secondary-button tour-replay-button" type="button" onClick={() => { if (replayTour(settings.appearance.tourImages)) notify("جارٍ فتح الجولة التعريفية…", "info"); else notify("الجولة التعريفية متاحة داخل نسخة الويندوز فقط", "info"); }}><AppIcon name="presentation" size={16} />إعادة تشغيل الجولة التعريفية</button>
           <p className="settings-note">تظهر الجولة تلقائياً في أول تشغيل فقط، ويمكنك إعادة مشاهدتها من هنا في أي وقت.</p><Toggle checked={settings.login.enabled} onChange={(enabled) => updateSettings({ login: { ...settings.login, enabled }, visibility: { ...settings.visibility, login: enabled } })} label="تشغيل شاشة الدخول عند فتح البرنامج" /><div className="login-custom-fields"><SettingsInput label="العبارة الترحيبية" value={settings.login.welcome} onChange={(welcome) => updateSettings({ login: { ...settings.login, welcome } })} /><SettingsInput label="اسم المستخدم للدخول" value={settings.login.username} onChange={(username) => updateSettings({ login: { ...settings.login, username } })} ltr /><SettingsInput label="كلمة المرور" type="password" value={settings.login.password} onChange={(password) => updateSettings({ login: { ...settings.login, password } })} ltr /></div><p className="settings-note">عند تعطيلها ينتقل البرنامج بعد الشاشة الترحيبية مباشرة إلى «الرئيسية».</p></div></div>
     </section>}
   </div>;

@@ -72,6 +72,7 @@ function dataUrl(html) {
 
 let tourWindow = null;
 let tourStep = 0;
+let tourImages = [];
 
 function tourDoneFile() {
   // Each copy/portable folder keeps its own marker, so a fresh portable always shows the tour once.
@@ -100,6 +101,7 @@ function renderTour() {
       tourHtml(tourStep, {
         logo: appIconPath(),
         font: resourcePath("fonts", "cairo-arabic.woff2"),
+        image: tourImages[tourStep],
       }),
     ),
   );
@@ -164,7 +166,12 @@ function createTourWindow(onDone) {
  * Replays the tour from Settings. The window lives as long as the tour runs and
  * is not tied to the splash flow, so it can be shown any time.
  */
-function replayTour() {
+function replayTour(images) {
+  if (tourWindow && !tourWindow.isDestroyed()) {
+    tourWindow.focus();
+    return Promise.resolve(false);
+  }
+  tourImages = Array.isArray(images) ? images.slice(0, 5).map((image) => typeof image === "string" && image.length <= 1100000 && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(image) ? image : "") : [];
   tourStep = 0;
   return new Promise((resolve) => {
     createTourWindow(() => {
@@ -174,7 +181,7 @@ function replayTour() {
   });
 }
 
-ipcMain.handle("cashme:replay-tour", () => replayTour());
+ipcMain.handle("cashme:replay-tour", (_event, images) => replayTour(images));
 
 function log(message) {
   const line = `[${new Date().toISOString()}] ${message}`;

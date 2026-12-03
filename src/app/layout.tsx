@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import "./customization.css";
 
 export const metadata: Metadata = {
   title: "CASH ME — نظام المبيعات ونقاط البيع",

@@ -99,7 +99,7 @@ export function LoginScreen() {
   return (
     <motion.main className="auth-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <section className="auth-brand-panel">
-        <div className="auth-art" aria-hidden="true" />
+        <div className="auth-art" aria-hidden="true" style={settings.appearance.loginBackground ? { backgroundImage: `url("${settings.appearance.loginBackground}")` } : undefined} />
         <img src="/logo-glossy.png" alt="CASH ME" className="auth-logo" />
         <h2>أهلاً بك في CASH ME</h2>
         <p>نظام المبيعات ونقاط البيع الذي يعمل على جهازك بدون إنترنت، مع قاعدة بيانات محلية ونسخ احتياطي بضغطة.</p>
@@ -134,7 +134,7 @@ export function LoginScreen() {
             <h1>{settings.login.welcome}</h1>
             <p>سجّل الدخول للانتقال إلى الشاشة الرئيسية.</p>
             <label className="auth-field"><UserRound size={17} /><input value={username} onChange={(event) => { setUsername(event.target.value); setError(""); }} placeholder="اسم المستخدم" autoFocus /></label>
-            <label className="auth-field"><LockKeyhole size={17} /><input type="password" value={password} onChange={(event) => { setPassword(event.target.value); setError(""); }} onKeyDown={(event) => { if (event.key === "Enter") submitLogin(event as unknown as FormEvent); }} placeholder="كلمة المرور" dir="ltr" /></label>
+            <label className="auth-field"><LockKeyhole size={17} /><input type="password" value={password} onChange={(event) => { setPassword(event.target.value); setError(""); }} placeholder="كلمة المرور" dir="ltr" /></label>
             {error && <div className="form-error">{error}</div>}
             <button className="primary-button auth-submit" type="submit">دخول إلى النظام<ChevronLeft size={17} /></button>
             <small className="auth-note">نسيت كلمة المرور؟ تواصل مع الدعم الفني على 01222355769.</small>
@@ -194,9 +194,9 @@ export function Header({ onMinimize }: { onMinimize: () => void }) {
         <button className={`header-icon-button icon-only rail-toggle ${settings.appearance.railEnabled === false ? "off" : ""}`} onClick={() => updateSettings({ appearance: { ...settings.appearance, railEnabled: settings.appearance.railEnabled === false } })} title={settings.appearance.railEnabled === false ? "إظهار الشريط الجانبي" : "إخفاء الشريط الجانبي"} aria-label="الشريط الجانبي"><AppIcon name={settings.appearance.railEnabled === false ? "railShow" : "railHide"} size={19} /></button>
         {settings.visibility.globalSearch && <button className="header-icon-button search-button icon-only" onClick={() => openModal("search")} title="البحث الشامل" aria-label="البحث"><Search size={20} /></button>}
       </div>
-      <div className="header-center" role="button" tabIndex={0} onClick={() => navigate("home")} title="CASH ME">
+      <button type="button" className="header-center" onClick={() => navigate("home")} title="الرئيسية" aria-label="الرئيسية - CASH ME">
         <BrandMark />
-      </div>
+      </button>
       <div className="header-left">
         {settings.visibility.windowControls && <div className="window-controls">
           <button onClick={onMinimize} title="تصغير"><Minus size={15} /></button>
@@ -251,11 +251,11 @@ export function NavRail() {
 
 /** يفتح الجولة التعريفية (صور البرنامج) داخل نسخة الويندوز في أي وقت. */
 function TourButton() {
-  const { notify } = usePos();
+  const { notify, settings } = usePos();
   const bridge = typeof window !== "undefined"
-    ? (window as unknown as { cashmeDesktop?: { replayTour?: () => Promise<boolean>; isDesktop?: boolean } }).cashmeDesktop
+    ? (window as unknown as { cashmeDesktop?: { replayTour?: (images: string[]) => Promise<boolean>; isDesktop?: boolean } }).cashmeDesktop
     : undefined;
-  return <button className="footer-tour-button" title="مشاهدة الجولة التعريفية (صور البرنامج)" onClick={() => { if (bridge?.replayTour) { void bridge.replayTour(); notify("جارٍ فتح الجولة التعريفية…", "info"); } else notify("الجولة التعريفية متاحة داخل نسخة الويندوز", "info"); }}><AppIcon name="presentation" size={13} />الجولة</button>;
+  return <button className="footer-tour-button" title="مشاهدة الجولة التعريفية (صور البرنامج)" onClick={() => { if (bridge?.replayTour) { void bridge.replayTour(settings.appearance.tourImages); notify("جارٍ فتح الجولة التعريفية…", "info"); } else notify("الجولة التعريفية متاحة داخل نسخة الويندوز", "info"); }}><AppIcon name="presentation" size={13} />الجولة</button>;
 }
 
 export function Footer() {
@@ -320,7 +320,7 @@ export function Dashboard() {
     else if (module.modal === "lastPrint") { if (invoices[0]) openModal("print", invoices[0]); else notify("لا توجد فاتورة محفوظة للطباعة", "info"); }
     else if (module.modal) openModal(module.modal);
   };
-  return <div className="dashboard-screen" ref={dashboardRef} style={cardVars}>
+  return <div className="dashboard-screen" ref={dashboardRef} style={{ ...cardVars, ...(settings.appearance.homeBackground ? { backgroundImage: `url("${settings.appearance.homeBackground}")`, backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "local" } : {}) }}>
     <motion.i className="dashboard-scroll-progress" style={{ scaleX: scrollYProgress }} />
     <AnimatePresence>{settings.store.banner.enabled && settings.visibility.banner && <motion.section className="dashboard-banner" style={{ height: settings.store.banner.height, width: `${settings.store.banner.width}%`, marginInline: "auto", background: settings.store.banner.background, backgroundImage: settings.store.banner.image ? `linear-gradient(90deg,rgba(3,32,74,.78),rgba(3,32,74,.3)),url(${settings.store.banner.image})` : undefined, backgroundSize: "cover", backgroundPosition: "center", y: reduceMotion ? 0 : bannerY, scale: reduceMotion ? 1 : bannerScale, borderRadius: settings.store.banner.radius ?? (reduceMotion ? 15 : bannerRadius) }} initial={{ opacity: 0, clipPath: "inset(0 50% 0 50%)" }} animate={{ opacity: 1, clipPath: "inset(0 0% 0 0%)" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: .65, ease: [0.22, 1, 0.36, 1] }}>
       <div className="banner-lines" /><div className="banner-quick-actions"><label title="رفع صورة للبانر"><ImagePlus size={15} /><input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadBanner(event.target.files?.[0])} /></label><button title="تخصيص البانر" onClick={() => navigate("settings")}><Palette size={15} /></button>{settings.store.banner.image && <button title="حذف صورة البانر" onClick={() => updateSettings({ store: { ...settings.store, banner: { ...settings.store.banner, image: "" } } })}><Trash2 size={14} /></button>}</div><div className="banner-copy"><small>نظام نقاط البيع الأكثر سهولة</small><h1>{settings.store.banner.title}</h1><p>{settings.store.banner.subtitle}</p></div>
@@ -344,5 +344,7 @@ export function Dashboard() {
 }
 
 export function MinimizedWindow({ onRestore }: { onRestore: () => void }) {
-  return <main className="minimized-window"><motion.button onClick={onRestore} initial={{ scale: .8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><BrandMark /><span>تم تصغير مساحة العمل</span><b>استعادة CASH ME</b></motion.button></main>;
+  const { settings } = usePos();
+  const style = { "--min-from": settings.appearance.minimizeFrom, "--min-to": settings.appearance.minimizeTo } as React.CSSProperties;
+  return <main className="minimized-window" style={style}><motion.button onClick={onRestore} initial={{ scale: .8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><BrandMark /><span>تم تصغير مساحة العمل</span><b>استعادة CASH ME</b></motion.button></main>;
 }

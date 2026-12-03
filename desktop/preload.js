@@ -6,5 +6,5 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("cashmeDesktop", {
   isDesktop: true,
-  replayTour: () => ipcRenderer.invoke("cashme:replay-tour"),
+  replayTour: (images) => ipcRenderer.invoke("cashme:replay-tour", images),
 });

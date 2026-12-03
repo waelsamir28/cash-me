@@ -148,6 +148,16 @@ export interface AppSettings {
     barFrom: string;
     barTo: string;
     barGradient: boolean;
+    barTextColor: string;
+    barButtonColor: string;
+    barButtonTextColor: string;
+    railTextColor: string;
+    footerFrom: string;
+    footerTo: string;
+    footerTextColor: string;
+    homeBackground: string;
+    loginBackground: string;
+    tourImages: string[];
     /** خلفية شاشة التصغير */
     minimizeFrom: string;
     minimizeTo: string;

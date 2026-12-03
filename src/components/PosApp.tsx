@@ -57,6 +57,13 @@ function Desktop() {
     "--bar-to": settings.appearance.barGradient === false
       ? (settings.appearance.barFrom ?? "#0a1b34")
       : (settings.appearance.barTo ?? "#123a6b"),
+    "--bar-text": settings.appearance.barTextColor,
+    "--bar-button": settings.appearance.barButtonColor,
+    "--bar-button-text": settings.appearance.barButtonTextColor,
+    "--rail-text": settings.appearance.railTextColor,
+    "--footer-from": settings.appearance.footerFrom,
+    "--footer-to": settings.appearance.footerTo,
+    "--footer-text": settings.appearance.footerTextColor,
     "--rail-from": settings.appearance.railFrom ?? "#050e1c",
     "--rail-to": settings.appearance.railTo ?? "#0a1b34",
     "--rail-w": `${settings.appearance.railWidth ?? 96}px`,
