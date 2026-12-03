@@ -71,6 +71,8 @@ jobs:
       - name: Refresh installer artwork (version stamp)
         continue-on-error: true
         shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
         run: |
           # اعتماديات scripts/arabic_text.py الحقيقية: رسم الحروف عبر HarfBuzz + FreeType
           $pipOut  = python -m pip install pillow numpy uharfbuzz freetype-py 2>&1
