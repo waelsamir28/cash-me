@@ -106,7 +106,7 @@ def main():
     draw.line([(0, HH - 3), (HW, HH - 3)], fill=ORANGE, width=3)
     head.convert("RGB").save(BUILD / "installerHeader.bmp", "BMP")
 
-    print(f"[installer-art] {VERSION} → installerSidebar.bmp (164x314), installerHeader.bmp (150x57)")
+    print(f"[installer-art] {VERSION} -> installerSidebar.bmp (164x314), installerHeader.bmp (150x57)")
 
 
 if __name__ == "__main__":
