@@ -2,8 +2,8 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { settings } from "./schema";
 
-export type LimitedEntity = "products" | "invoices" | "customers" | "suppliers" | "users" | "categories" | "records";
-const arabicNames: Record<LimitedEntity, string> = { products: "الأصناف", invoices: "الفواتير", customers: "العملاء", suppliers: "الموردين", users: "المستخدمين", categories: "التصنيفات", records: "السجلات" };
+export type LimitedEntity = "products" | "invoices" | "customers" | "suppliers" | "users" | "categories" | "records" | "holds";
+const arabicNames: Record<LimitedEntity, string> = { products: "الأصناف", invoices: "الفواتير", customers: "العملاء", suppliers: "الموردين", users: "المستخدمين", categories: "التصنيفات", records: "السجلات", holds: "الفواتير المعلقة" };
 
 export async function assertCanCreate(entity: LimitedEntity) {
   const [setting] = await db.select({ data: settings.data }).from(settings).limit(1);
@@ -14,6 +14,7 @@ export async function assertCanCreate(entity: LimitedEntity) {
     throw new Error("انتهت مدة النسخة التجريبية (15 يوماً) وتوقفت إضافة البيانات. فعّل البرنامج من صفحة التفعيل للمتابعة");
   }
   let query = sql`select count(*)::int as value from pos_products`;
+  if (entity === "holds") query = sql`select count(*)::int as value from pos_holds`;
   if (entity === "invoices") query = sql`select count(*)::int as value from pos_invoices`;
   if (entity === "users") query = sql`select count(*)::int as value from pos_users`;
   if (entity === "categories") query = sql`select count(*)::int as value from pos_categories`;

@@ -67,6 +67,20 @@ create table if not exists pos_invoices (
   source_invoice_id integer
 );
 
+create table if not exists pos_holds (
+  id text primary key,
+  party_id text not null default '',
+  party_name text not null default '',
+  doc_type text not null default 'sale',
+  payment_method text not null default '',
+  payment_type text not null default 'نقدي',
+  items jsonb not null,
+  net double precision not null default 0,
+  user_name text not null default '',
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now()
+);
+
 create table if not exists pos_records (
   id serial primary key,
   kind text not null,

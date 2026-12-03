@@ -85,6 +85,7 @@ const sections = [
   { id: "invoice", label: "الفاتورة وإخفاء العناصر", icon: "receipt" },
   { id: "sale", label: "تنسيق شاشة البيع", icon: "palette" },
   { id: "system", label: "النسخ والاختصارات", icon: "backup" },
+  { id: "security", label: "الأمان والقفل", icon: "shield" },
 ];
 const themes = [
   { id: "sky", name: "سماء ويندوز", colors: ["#eff6ff", "#2563eb", "#1d4ed8", "#1e40af"], primary: "#2563eb", hover: "#1d4ed8", pressed: "#1e40af" },
@@ -129,8 +130,9 @@ const visibilityLabels: Record<string, string> = {
 };
 
 export function SettingsPage() {
-  const { settings, updateSettings, notify } = usePos();
+  const { settings, updateSettings, notify, currentUser, lock, products, categories, parties, invoices, users, records, holds } = usePos();
   const [section, setSection] = useState("store");
+  const [pinDraft, setPinDraft] = useState("");
   useEffect(() => { const handler = (event: Event) => setSection((event as CustomEvent<string>).detail); window.addEventListener("settings-section", handler); return () => window.removeEventListener("settings-section", handler); }, []);
   const updateStore = (patch: Partial<AppSettings["store"]>) => updateSettings({ store: { ...settings.store, ...patch } });
   const updateAppearance = (patch: Partial<AppSettings["appearance"]>) => updateSettings({ appearance: { ...settings.appearance, ...patch } });
@@ -360,6 +362,24 @@ export function SettingsPage() {
         <ColorField label="زر الحفظ" value={settings.saleTheme.btnSave} onChange={(btnSave) => updateSale({ btnSave })} />
         <ColorField label="خلفية الشاشة" value={settings.saleTheme.screenBg ?? "#e8eef5"} onChange={(screenBg) => updateSale({ screenBg })} />
       </div><button type="button" className="secondary-button small" style={{ marginTop: 12 }} onClick={() => updateSettings({ saleTheme: defaultSettings.saleTheme })}>استعادة الألوان الافتراضية</button></div>
+    </section>}
+    {section === "security" && <section className="settings-section">
+      <div className="settings-section-heading"><span>09</span><div><h2>الأمان والقفل التلقائي</h2><p>قفل البرنامج تلقائياً بعد فترة خمول، وفتحه برقم سري لكل مستخدم.</p></div></div>
+      <div className="settings-card"><h3>القفل التلقائي بعد الخمول</h3><p className="settings-note">بعد هذه المدة من عدم أي حركة مايل أو كيبورد تُقفل الشاشة، ولا يفتحها إلا الرقم السري الخاص بالمستخدم الحالي.</p>
+        <div className="form-grid two">
+          <label className="settings-field"><span>مدة الخمول قبل القفل</span><select value={settings.security.autoLockMinutes} onChange={(event) => updateSettings({ security: { ...settings.security, autoLockMinutes: Number(event.target.value) } })}>{[[0, "إيقاف القفل التلقائي"], [1, "دقيقة واحدة"], [5, "5 دقائق"], [10, "10 دقائق"], [15, "15 دقيقة"], [30, "30 دقيقة"], [60, "ساعة"]].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          <div className="settings-field"><span>قفل الآن للتجربة</span><button type="button" className="secondary-button" onClick={() => lock()}>🔒 قفل الشاشة فوراً</button></div>
+        </div>
+      </div>
+      <div className="settings-card"><h3>الرقم السري الشخصي</h3><p className="settings-note">{settings.security.pins[currentUser.id] ? "لديك رقم سري مضبوط — افتح القفل به من شاشة القفل." : "لم تضبط رقماً سرياً بعد — عند القفل التلقائي ستُطلب كلمة مرور تسجيل الدخول."}</p>
+        <div className="form-grid two">
+          <SettingsInput label="رقم سري جديد (4–8 أرقام، اتركه فارغاً للمسح)" value={pinDraft} onChange={(value) => setPinDraft(value.replace(/[^0-9]/g, "").slice(0, 8))} ltr type="password" />
+          <div className="settings-field"><span>حفظ الرقم السري</span><button type="button" className="primary-button" onClick={() => { if (pinDraft && !/^\d{4,8}$/.test(pinDraft)) { notify("الرقم السري يجب أن يكون من 4 إلى 8 أرقام", "error"); return; } const pins = { ...settings.security.pins }; if (pinDraft) pins[currentUser.id] = pinDraft; else delete pins[currentUser.id]; void updateSettings({ security: { ...settings.security, pins } }); setPinDraft(""); notify(pinDraft ? "تم ضبط الرقم السري" : "تم مسح الرقم السري — سيُستخدم كلمة المرور", "success"); }}>{pinDraft ? "حفظ" : "مسح الرقم السري"}</button></div>
+        </div>
+      </div>
+      <div className="settings-card"><h3>تصدير كل البيانات Excel</h3><p className="settings-note">ملف Excel واحد فيه كل حاجة: الأصناف والعملاء والموردون والفواتير وتفاصيلها والمستخدمون والحركات — في ورقة لكل جدول.</p>
+        <button type="button" className="primary-button" onClick={() => { void import("@/lib/excel").then((mod) => mod.exportEverythingExcel({ products, categories, parties, invoices, users, records, holds, settings })).then(() => notify("تم توليد ملف Excel", "success")).catch(() => notify("تعذر توليد ملف Excel", "error")); }}>⬇ تنزيل ملف Excel شامل</button>
+      </div>
     </section>}
     {section === "system" && <section className="settings-section">
       <div className="settings-section-heading"><span>08</span><div><h2>النسخ الاحتياطي والاختصارات</h2><p>نسخ احتياطي تلقائي على قرص USB أو مجلد شبكة، ونقل الإعدادات بين الأجهزة، واختصارات كيبورد قابلة للتبديل.</p></div></div>

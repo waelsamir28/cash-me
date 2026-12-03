@@ -1,4 +1,4 @@
-export type InvoiceType = "sale" | "purchase" | "saleReturn" | "purchaseReturn";
+export type InvoiceType = "sale" | "purchase" | "saleReturn" | "purchaseReturn" | "quote";
 export type PartyType = "customer" | "supplier";
 export type Screen =
   | "home"
@@ -6,6 +6,8 @@ export type Screen =
   | "purchase"
   | "saleReturn"
   | "purchaseReturn"
+  | "quote"
+  | "holds"
   | "products"
   | "parties"
   | "invoices"
@@ -279,6 +281,13 @@ export interface AppSettings {
     /** فتح البحث العام */
     search: string;
   };
+  /** الأمان: قفل تلقائي بعد فترة خمول + أرقام سرية لكل مستخدم */
+  security: {
+    /** دقائق الخمول قبل القفل التلقائي — 0 يعني إيقاف القفل التلقائي */
+    autoLockMinutes: number;
+    /** الرقم السري للقفل لكل مستخدم (معرّف المستخدم ← رقم) */
+    pins: Record<string, string>;
+  };
   visibility: Record<string, boolean>;
   login: {
     enabled: boolean;
@@ -309,6 +318,7 @@ export interface BootstrapData {
   invoices: Invoice[];
   users: PosUser[];
   records: PosRecord[];
+  holds: HeldInvoice[];
   settings: AppSettings;
 }
 
@@ -317,7 +327,23 @@ export const invoiceTitles: Record<InvoiceType, string> = {
   purchase: "فاتورة مشتريات",
   saleReturn: "مرتجع مبيعات",
   purchaseReturn: "مرتجع مشتريات",
+  quote: "عرض سعر",
 };
+
+/** فاتورة معلقة — عمل متوقف في شاشة البيع يُستعاد لاحقاً. */
+export interface HeldInvoice {
+  id: string;
+  docType: InvoiceType;
+  partyId: string;
+  partyName: string;
+  paymentMethod: string;
+  paymentType: "نقدي" | "آجل";
+  items: InvoiceLine[];
+  net: number;
+  userName: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export const summaryLabels: Record<SummaryKey, string> = {
   net: "المبلغ الصافي",

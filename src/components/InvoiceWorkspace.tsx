@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { Barcode, Camera, Home, Monitor, Package, PackageOpen, Plus, Search, Trash2 } from "lucide-react";
+import { Barcode, Camera, Home, Monitor, Package, PackageOpen, PauseCircle, Plus, Search, Trash2 } from "lucide-react";
 import { invoiceTitles, summaryLabels, type Invoice, type InvoiceLine, type InvoiceType, type Product, type SummaryKey } from "@/lib/types";
 import { usePos } from "./store";
 import { AppIcon } from "./AppIcon";
@@ -10,17 +10,17 @@ import { Modal } from "./ui";
 import { Receipt } from "./Receipt";
 
 const outgoing = (type: InvoiceType) => type === "sale" || type === "purchaseReturn";
-const isSaleSide = (type: InvoiceType) => type === "sale" || type === "saleReturn";
+const isSaleSide = (type: InvoiceType) => type === "sale" || type === "saleReturn" || type === "quote";
 const isReturn = (type: InvoiceType) => type === "saleReturn" || type === "purchaseReturn";
 const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 const lineKey = (line: InvoiceLine) => `${line.productId}-${line.factor || 1}`;
 const lineFactor = (line: InvoiceLine) => line.factor || 1;
 
 export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
-  const { products, parties, settings, invoices, currentUser, navigate, openModal, saveInvoice, notify, saving, beep, categories, smartDraft, clearSmartDraft } = usePos();
+  const { products, parties, settings, invoices, currentUser, navigate, openModal, saveInvoice, notify, saving, beep, categories, smartDraft, clearSmartDraft, saleDraft, clearSaleDraft, saveHold, locked } = usePos();
   const saleSide = isSaleSide(type);
   const returnMode = isReturn(type);
-  const initialDraft = type === "purchase" ? smartDraft : null;
+  const initialDraft = type === "purchase" ? smartDraft : type === "sale" ? saleDraft : null;
   const [lines, setLines] = useState<InvoiceLine[]>(initialDraft?.lines ?? []);
   const defaultParty = parties.find((party) => party.id === (saleSide ? "c0" : "s0")) ?? parties.find((party) => party.type === (saleSide ? "customer" : "supplier"));
   const [partyId, setPartyId] = useState(initialDraft?.partyId ?? defaultParty?.id ?? "");
@@ -41,7 +41,7 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
   const party = parties.find((item) => item.id === partyId);
   const net = round(lines.reduce((sum, line) => sum + line.total, 0));
   const previousBalance = party?.balance ?? 0;
-  const balanceDirection = type === "sale" || type === "purchase" ? 1 : -1;
+  const balanceDirection = type === "sale" || type === "quote" || type === "purchase" ? 1 : -1;
   const creditedPaid = overMode === "change" ? Math.min(paid, net) : paid;
   const balanceAfter = round(previousBalance + balanceDirection * (net - creditedPaid));
   const remaining = round(Math.max(0, net - paid));
@@ -146,7 +146,8 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
     const fallback = parties.find((item) => item.id === (saleSide ? "c0" : "s0"));
     if (fallback) setPartyId(fallback.id);
     if (type === "purchase") clearSmartDraft();
-  }, [parties, saleSide, type, clearSmartDraft]);
+    if (type === "sale") clearSaleDraft();
+  }, [parties, saleSide, type, clearSmartDraft, clearSaleDraft]);
 
   const buildInvoice = useCallback((): Invoice => ({
     id: 0, number: nextNumber, type, partyId, partyName: party?.name ?? (saleSide ? "عميل نقدي" : "مورد نقدي"), paymentMethod, paymentType,
@@ -157,14 +158,23 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
   const validate = () => {
     if (!lines.length) { notify("أضف صنفاً واحداً على الأقل قبل الحفظ", "info"); return false; }
     if (returnMode && !sourceInvoiceId) { notify("اختر الفاتورة الأصلية أولاً حتى يتم ربط المرتجع بها", "error"); return false; }
-    if (paid < net && (partyId === "c0" || partyId === "s0")) { notify(`اختر ${saleSide ? "عميلاً" : "مورداً"} مسجلاً لحفظ فاتورة آجلة`, "error"); return false; }
-    if (paid > net && !overMode) { setOverOpen(true); notify("حدد طريقة التعامل مع المبلغ الزائد أولاً", "info"); return false; }
+    if (type !== "quote" && paid < net && (partyId === "c0" || partyId === "s0")) { notify(`اختر ${saleSide ? "عميلاً" : "مورداً"} مسجلاً لحفظ فاتورة آجلة`, "error"); return false; }
+    if (type !== "quote" && paid > net && !overMode) { setOverOpen(true); notify("حدد طريقة التعامل مع المبلغ الزائد أولاً", "info"); return false; }
     return true;
   };
   const persist = async () => { if (!validate()) throw new Error("راجع بيانات الفاتورة"); return saveInvoice(buildInvoice()); };
   const saveOnly = async () => {
     if (saving || !validate()) return;
     try { await saveInvoice(buildInvoice()); reset(); } catch (error) { notify(error instanceof Error ? error.message : "تعذر الحفظ", "error"); }
+  };
+  const hold = async () => {
+    if (!lines.length) { notify("أضف صنفاً واحداً على الأقل قبل التعليق", "info"); return; }
+    try {
+      await saveHold({ docType: type, partyId, partyName: party?.name ?? (saleSide ? "عميل نقدي" : "مورد نقدي"), paymentMethod, paymentType, items: lines, net, userName: currentUser.name });
+      notify("تم تعليق المستند — استعده لاحقاً من شاشة الفواتير المعلقة", "success");
+      reset();
+      navigate("home");
+    } catch (error) { notify(error instanceof Error ? error.message : "تعذر تعليق المستند", "error"); }
   };
   const showPreview = () => { if (!validate()) return; setPreviewInvoice(buildInvoice()); setPreviewOpen(true); };
   const printAndSave = async () => {
@@ -182,6 +192,7 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
   }, [paid, net, overMode]);
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
+      if (locked) { event.preventDefault(); event.stopPropagation(); return; }
       const barcodeKey = (settings.keys?.barcode ?? "F3").toUpperCase();
       if (event.key.toUpperCase() === barcodeKey) { event.preventDefault(); barcodeRef.current?.focus(); }
       if (event.key === "F4") { event.preventDefault(); reset(); notify("تم تجهيز فاتورة جديدة", "info"); }
@@ -201,7 +212,7 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
   return <section className="invoice-screen" style={saleVars}>
     <header className="invoice-title-banner">
       <div className="invoice-title-actions"><button className="invoice-home" onClick={() => navigate("home")}><Home size={16} /><span>الرئيسية</span></button><button className={`payment-toggle ${paymentType === "آجل" ? "credit" : ""}`} onClick={() => { const next = paymentType === "نقدي" ? "آجل" : "نقدي"; setPaymentType(next); if (next === "آجل") setPaid(0); }}><i />{paymentType}<small>/ {paymentType === "نقدي" ? "آجل" : "نقدي"}</small></button>{settings.visibility.customerScreen && <button className="customer-screen-button" onClick={() => openModal("customerScreen", buildInvoice())}><Monitor size={15} />شاشة الزبون</button>}</div>
-      <h1>{invoiceTitles[type]}</h1>{settings.visibility.invoiceNumber && <div className="invoice-number"><small>فاتورة رقم</small><strong>{nextNumber}</strong></div>}
+      <h1>{invoiceTitles[type]}</h1>{settings.visibility.invoiceNumber && <div className="invoice-number"><small>{type === "quote" ? "عرض سعر رقم" : "فاتورة رقم"}</small><strong>{nextNumber}</strong></div>}
     </header>
 
     <div className="invoice-input-strip">
@@ -222,7 +233,7 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
       {settings.visibility.productGrid && <section className="touch-products-column"><div className="touch-grid-header"><span>قائمة الأصناف</span><small>{category === "all" ? "جميع التصنيفات" : categories.find((item) => item.id === category)?.name}</small></div><div className="touch-products-grid">{visibleProducts.map((product) => <button key={product.id} className={`touch-product ${outgoing(type) && product.stock <= 0 ? "out-of-stock" : ""}`} data-motion={settings.animations.buttons} onClick={() => addProduct(product)}><span className="touch-product-stock">{product.stock} {product.unit}</span><strong>{product.name}</strong><b>{unitPrice(product).toFixed(2)} <small>ج.م</small></b>{saleSide && product.unitsPerBox > 1 && <em>قطعة / دستة</em>}<i style={{ background: categories.find((item) => item.id === product.categoryId)?.color }} /></button>)}</div><div className="touch-pagination"><button disabled={page === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}><AppIcon name="previous" size={14} />السابق</button><span>{page + 1} / {totalPages} — {filteredProducts.length} صنف</span><button disabled={page >= totalPages - 1} onClick={() => setPage((value) => Math.min(totalPages - 1, value + 1))}>التالي<AppIcon name="next" size={14} /></button></div></section>}
     </div>
 
-    <div className="invoice-bottom-fixed"><div className="financial-summary-row">{visibleSummaryKeys.map((key) => { const style = settings.summary[key]; return <div key={key} className={`financial-box align-${style.align} ${key === "paid" ? "editable" : ""}`} style={{ background: style.background, color: style.numberColor, height: style.height, flexBasis: style.width, flexGrow: 1 }}><span>{summaryLabels[key]}</span>{key === "paid" ? <input aria-label="المدفوع" type="number" min="0" step="0.01" value={paid} onFocus={(event) => event.target.select()} onChange={(event) => { setPaid(Math.max(0, Number(event.target.value))); setOverMode(null); }} style={{ color: style.numberColor, fontSize: style.fontSize }} /> : <strong style={{ color: key === "remaining" && remaining > 0 ? "#b91c1c" : style.numberColor, fontSize: style.fontSize }}>{summaryValues[key].toLocaleString("ar-EG", { minimumFractionDigits: 2 })}<small> ج.م</small></strong>}</div>; })}</div><div className="invoice-action-bar"><button className="action-new" onClick={() => { reset(); notify("تم تجهيز فاتورة جديدة", "info"); }}><kbd>F4</kbd><span>فاتورة جديدة</span></button><button className="action-full-pay" disabled={!net} onClick={() => { setPaid(net); setPaymentType("نقدي"); setOverMode(null); }}><kbd>F12</kbd><span>دفع كامل</span></button><button className="action-save-print" disabled={saving || !lines.length} onClick={showPreview}><kbd>F10</kbd><span>حفظ وطباعة</span></button><button className="action-save" disabled={saving || !lines.length} onClick={() => void saveOnly()}><kbd>F5</kbd><span>{saving ? "جاري الحفظ..." : "حفظ"}</span></button></div></div>
+    <div className="invoice-bottom-fixed"><div className="financial-summary-row">{visibleSummaryKeys.map((key) => { const style = settings.summary[key]; return <div key={key} className={`financial-box align-${style.align} ${key === "paid" ? "editable" : ""}`} style={{ background: style.background, color: style.numberColor, height: style.height, flexBasis: style.width, flexGrow: 1 }}><span>{summaryLabels[key]}</span>{key === "paid" ? <input aria-label="المدفوع" type="number" min="0" step="0.01" value={paid} onFocus={(event) => event.target.select()} onChange={(event) => { setPaid(Math.max(0, Number(event.target.value))); setOverMode(null); }} style={{ color: style.numberColor, fontSize: style.fontSize }} /> : <strong style={{ color: key === "remaining" && remaining > 0 ? "#b91c1c" : style.numberColor, fontSize: style.fontSize }}>{summaryValues[key].toLocaleString("ar-EG", { minimumFractionDigits: 2 })}<small> ج.م</small></strong>}</div>; })}</div><div className="invoice-action-bar"><button className="action-hold" disabled={!lines.length} onClick={() => void hold()}><PauseCircle size={15} /><span>تعليق</span></button><button className="action-new" onClick={() => { reset(); notify("تم تجهيز فاتورة جديدة", "info"); }}><kbd>F4</kbd><span>فاتورة جديدة</span></button><button className="action-full-pay" disabled={!net} onClick={() => { setPaid(net); setPaymentType("نقدي"); setOverMode(null); }}><kbd>F12</kbd><span>دفع كامل</span></button><button className="action-save-print" disabled={saving || !lines.length} onClick={showPreview}><kbd>F10</kbd><span>حفظ وطباعة</span></button><button className="action-save" disabled={saving || !lines.length} onClick={() => void saveOnly()}><kbd>F5</kbd><span>{saving ? "جاري الحفظ..." : "حفظ"}</span></button></div></div>
 
     <Modal open={Boolean(unitProduct)} onClose={() => setUnitProduct(null)} title="اختر وحدة البيع" subtitle={unitProduct?.name} width={440} className="unit-choice-modal">{unitProduct && <div className="unit-choice-grid"><button onClick={() => commitProduct(unitProduct, 1)}><Package size={30} /><strong>قطعة</strong><span>{unitProduct.unit}</span><b>{unitProduct.price.toFixed(2)} ج.م</b></button><button onClick={() => commitProduct(unitProduct, unitProduct.unitsPerBox)}><PackageOpen size={30} /><strong>دستة (علبة)</strong><span>{unitProduct.unitsPerBox} قطعة</span><b>{(unitProduct.boxPrice || unitProduct.price * unitProduct.unitsPerBox).toFixed(2)} ج.م</b></button></div>}</Modal>
     <Modal open={overOpen} onClose={() => setOverOpen(false)} title="المبلغ المدفوع أكبر من الفاتورة" subtitle="اختر كيفية التعامل مع الباقي" width={460} className="overpayment-modal"><div className="overpayment-values">{([["الرصيد السابق", previousBalance], ["إجمالي الفاتورة", net], ["المدفوع", paid], ["الباقي", change]] as [string, number][]).map(([label, value]) => <div key={label} className={label === "الباقي" ? "change" : ""}><span>{label}</span><strong>{value.toFixed(2)}<small> ج.م</small></strong></div>)}</div><div className="overpayment-actions"><button className="change-button" onClick={() => { setOverMode("change"); setOverOpen(false); notify(`تم تجهيز باقي ${change.toFixed(2)} ج.م للعميل`, "info"); }}>تسليم الباقي للعميل</button><button className="credit-button" onClick={() => { if (partyId === "c0" || partyId === "s0") { notify(`اختر ${saleSide ? "عميلاً" : "مورداً"} مسجلاً أولاً لإضافة الباقي إلى رصيده`, "error"); return; } setOverMode("credit"); setOverOpen(false); notify("سيُضاف الباقي إلى رصيد الحساب"); }}>تنزيل من الحساب / إضافة للرصيد</button></div></Modal>

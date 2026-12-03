@@ -5,7 +5,7 @@ import { invoices, parties, products, records } from "@/db/schema";
 import type { Invoice, InvoiceType } from "@/lib/types";
 import { assertCanCreate } from "@/db/limits";
 
-const stockDirection: Record<InvoiceType, number> = { sale: -1, purchase: 1, saleReturn: 1, purchaseReturn: -1 };
+const stockDirection: Record<InvoiceType, number> = { sale: -1, purchase: 1, saleReturn: 1, purchaseReturn: -1, quote: 0 };
 
 export async function POST(request: Request) {
   await ensureSchema();
@@ -31,22 +31,24 @@ export async function POST(request: Request) {
           if (returnedBefore + returnedNow > original.qty + .0001) throw new Error(`كمية المرتجع من ${line.name} تتجاوز المتاح في الفاتورة الأصلية`);
         }
       }
-      for (const line of body.items) {
-        const [product] = await tx.select().from(products).where(eq(products.id, line.productId)).limit(1);
-        if (!product) throw new Error(`الصنف ${line.name} غير موجود`);
-        const nextStock = product.stock + stockDirection[body.type] * line.qty * (line.factor || 1);
-        if (nextStock < 0) throw new Error(`الرصيد المتاح من ${line.name} هو ${product.stock} فقط`);
-        await tx.update(products).set({ stock: nextStock }).where(eq(products.id, product.id));
+      if (body.type !== "quote") {
+        for (const line of body.items) {
+          const [product] = await tx.select().from(products).where(eq(products.id, line.productId)).limit(1);
+          if (!product) throw new Error(`الصنف ${line.name} غير موجود`);
+          const nextStock = product.stock + stockDirection[body.type] * line.qty * (line.factor || 1);
+          if (nextStock < 0) throw new Error(`الرصيد المتاح من ${line.name} هو ${product.stock} فقط`);
+          await tx.update(products).set({ stock: nextStock }).where(eq(products.id, product.id));
+        }
       }
       const [last] = await tx.select({ number: invoices.number }).from(invoices).orderBy(desc(invoices.number)).limit(1);
       const number = Math.max(4015, last?.number ?? 4015) + 1;
       const [created] = await tx.insert(invoices).values({ ...body, number, createdAt: new Date() }).returning();
-      const balanceChange = body.balanceAfter - body.previousBalance;
+      const balanceChange = body.type === "quote" ? 0 : body.balanceAfter - body.previousBalance;
       if (body.partyId && balanceChange !== 0) {
         const [party] = await tx.select().from(parties).where(eq(parties.id, body.partyId)).limit(1);
         if (party) await tx.update(parties).set({ balance: party.balance + balanceChange }).where(eq(parties.id, party.id));
       }
-      await tx.insert(records).values({ kind: "activity", title: `حفظ فاتورة رقم ${number}`, amount: body.net, details: `${body.partyName} — مدفوع ${body.paid.toFixed(2)} ج.م — ${body.items.length} أصناف` });
+      await tx.insert(records).values({ kind: "activity", title: body.type === "quote" ? `حفظ عرض سعر رقم ${number}` : `حفظ فاتورة رقم ${number}`, amount: body.net, details: `${body.partyName} — مدفوع ${body.paid.toFixed(2)} ج.م — ${body.items.length} أصناف` });
       return created;
     });
     return NextResponse.json({ ok: true, invoice: { ...result, createdAt: result.createdAt.toISOString() } });
