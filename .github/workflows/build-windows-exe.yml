@@ -73,11 +73,15 @@ jobs:
         shell: pwsh
         run: |
           # اعتماديات scripts/arabic_text.py الحقيقية: رسم الحروف عبر HarfBuzz + FreeType
-          python -m pip install --quiet pillow numpy uharfbuzz freetype-py
-          python scripts/make-installer-art.py
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host "::warning::installer art step failed — using the BMPs committed in desktop/build"
-          }
+          $pipOut  = python -m pip install pillow numpy uharfbuzz freetype-py 2>&1
+          $pipCode = $LASTEXITCODE
+          $artOut  = python scripts/make-installer-art.py 2>&1
+          $artCode = $LASTEXITCODE
+          Write-Host "python: $(python --version 2>&1) | pip exit=$pipCode | art exit=$artCode"
+          if ($pipCode -ne 0) { Write-Host "::error::pip install failed: $(($pipOut | Select-Object -Last 12) -join ' / ')" }
+          if ($artCode -ne 0) { Write-Host "::error::installer art failed: $(($artOut | Select-Object -Last 12) -join ' / ')" }
+          if ($pipCode -eq 0 -and $artCode -ne 0) { Write-Host "::warning::using the BMPs committed in desktop/build" }
+          exit $(if ($pipCode -ne 0) { $pipCode } else { $artCode })
 
       - name: Bundle 7za.exe for the installer
         shell: pwsh
