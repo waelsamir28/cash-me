@@ -2,28 +2,173 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مولد أكواد تفعيل CASH YOU</title>
+<title>مولد أكواد تفعيل CASH ME — م/ وائل الجمال</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(circle at 15% 10%,#dbeafe,transparent 32%),linear-gradient(145deg,#f8fbff,#e8eff7);color:#172033;display:grid;place-items:center;padding:24px;text-align:center}.card{width:min(650px,100%);background:rgba(255,255,255,.94);border:1px solid #fff;border-radius:22px;padding:28px;box-shadow:0 25px 70px #1e3a8a22}.logo{width:62px;height:62px;margin:auto;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#2563eb,#1e40af);color:#fff;font-size:26px;font-weight:900;box-shadow:0 10px 25px #2563eb44}h1{font-size:23px;margin:14px 0 5px}h2{font-size:13px;color:#64748b;font-weight:400;margin:0 0 22px}label{display:block;text-align:right;font-size:12px;font-weight:700;color:#475569;margin:13px 0 6px}input,select{width:100%;height:46px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:8px 12px;font:inherit;text-align:center;direction:ltr}input:focus,select:focus{outline:3px solid #bfdbfe;border-color:#2563eb}.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.plan{border:2px solid #e2e8f0;background:#f8fafc;border-radius:11px;padding:12px 5px;cursor:pointer;color:#475569}.plan.active{border-color:#2563eb;background:#eff6ff;color:#1d4ed8}.plan strong{display:block;font-size:13px}.plan span{display:block;font-size:20px;font-weight:800;margin-top:5px}.plan small{font-size:10px}.generate{width:100%;height:48px;margin-top:18px;border:0;border-radius:11px;background:#2563eb;color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 18px #2563eb33}.generate:hover{background:#1d4ed8}.result{display:none;margin-top:18px;padding:17px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px}.result.show{display:block}.result label{text-align:center;color:#166534;margin-top:0}.key{direction:ltr;font:800 17px Consolas,monospace;word-break:break-all;color:#14532d;padding:10px;background:#fff;border-radius:8px;border:1px dashed #86efac}.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1;height:38px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:8px;cursor:pointer;font:inherit;font-weight:700}.message{min-height:20px;color:#b91c1c;font-size:11px;margin-top:8px}.note{font-size:10px;line-height:1.8;color:#64748b;margin-top:17px}.footer{margin-top:17px;padding-top:13px;border-top:1px solid #e2e8f0;color:#334155;font-size:11px;font-weight:700}@media(max-width:520px){.card{padding:20px 14px}.plans{grid-template-columns:1fr}.plan{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}.plan span{font-size:16px;margin:0}.key{font-size:13px}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 520px at 12% -8%,#1e293b,transparent 62%),linear-gradient(160deg,#0b1220,#0f172a 58%,#111827);color:#e2e8f0;display:grid;place-items:center;padding:26px}
+.card{width:min(880px,100%);background:linear-gradient(180deg,#111c2f,#0d1626);border:1px solid rgba(148,163,184,.18);border-radius:24px;padding:28px;box-shadow:0 40px 90px rgba(2,6,23,.65);position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;inset:0;background:radial-gradient(520px 240px at 88% -10%,rgba(234,88,12,.28),transparent 70%);pointer-events:none}
+header{display:flex;align-items:center;gap:14px;position:relative}
+header img{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:14px;padding:5px;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+h1{font-size:21px;margin:0;color:#f8fafc}
+header p{margin:3px 0 0;font-size:11.5px;color:#94a3b8}
+.badge{margin-inline-start:auto;font-size:10px;font-weight:700;color:#fdba74;background:rgba(234,88,12,.16);border:1px solid rgba(234,88,12,.4);padding:6px 11px;border-radius:999px}
+label{display:block;text-align:right;font-size:12px;font-weight:700;color:#cbd5e1;margin:20px 0 7px}
+input{width:100%;height:47px;border:1px solid rgba(148,163,184,.3);border-radius:11px;background:#0a1425;color:#f1f5f9;padding:8px 12px;font:700 15px Consolas,monospace;text-align:center;direction:ltr;letter-spacing:.6px}
+input:focus{outline:3px solid rgba(234,88,12,.35);border-color:#ea580c}
+.hint{font-size:10.5px;color:#7b8ba3;margin-top:6px}
+.message{min-height:18px;color:#fca5a5;font-size:11.5px;margin-top:8px;text-align:center}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.keycard{border:1px solid rgba(148,163,184,.22);background:linear-gradient(170deg,rgba(30,41,59,.9),rgba(15,23,42,.9));border-radius:15px;padding:14px 12px;display:flex;flex-direction:column;gap:6px;transition:.2s;opacity:.45;transform:translateY(4px)}
+.keycard.ready{opacity:1;transform:none;border-color:rgba(251,146,60,.45);box-shadow:0 14px 34px rgba(234,88,12,.16)}
+.keycard.mid{border-color:rgba(56,189,248,.4)}
+.keycard h3{margin:0;font-size:13.5px;color:#f8fafc;display:flex;align-items:center;gap:6px}
+.keycard .price{font-size:11px;color:#fdba74;font-weight:700}
+.keycode{direction:ltr;font:700 10.5px/1.5 Consolas,monospace;word-break:break-all;color:#e2e8f0;background:#060d1a;border:1px dashed rgba(148,163,184,.35);border-radius:8px;padding:8px 7px;text-align:center;min-height:42px;display:flex;align-items:center;justify-content:center}
+.keycard .row{display:flex;gap:6px}
+.keycard button{flex:1;height:30px;border:0;border-radius:7px;font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;background:rgba(148,163,184,.16);color:#e2e8f0}
+.keycard button.main{background:#ea580c;color:#fff}
+.keycard button.main:hover{background:#c2410c}
+.keycard button:disabled{opacity:.4;cursor:not-allowed}
+.tip{font-size:10.5px;line-height:1.9;color:#8b9cb5;margin:16px 0 0;border-top:1px solid rgba(148,163,184,.15);padding-top:13px}
+footer{margin-top:16px;font-size:11px;color:#93a4bd;text-align:center;font-weight:700}
+footer b{color:#fb923c}
+/* floating congrats */
+.congrats{position:fixed;inset-inline-start:50%;bottom:34px;transform:translate(-50%,20px);z-index:99;display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:15px;background:linear-gradient(135deg,#15803d,#0f766e);color:#fff;box-shadow:0 22px 50px rgba(6,78,59,.55);border:1px solid rgba(134,239,172,.5);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,.9,.25,1);max-width:min(520px,92vw)}
+.congrats.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.congrats .tick{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+.congrats strong{display:block;font-size:12.5px}
+.congrats span{display:block;font-size:10.5px;color:#d1fae5;margin-top:2px}
+@media(max-width:760px){.keys{grid-template-columns:1fr}.card{padding:20px 15px}.card:before{opacity:.6}}
 </style>
 </head>
 <body>
 <main class="card">
-<div class="logo">CY</div><h1>مولد أكواد تفعيل CASH YOU</h1><h2>صفحة مستقلة تعمل دون إنترنت — كود خاص بكل جهاز وباقة</h2>
-<label for="hardware">كود الجهاز المرسل من العميل</label><input id="hardware" autocomplete="off" placeholder="CY-XXXXXXXX-8C" dir="ltr">
-<label>اختر باقة الترخيص</label><div class="plans"><button class="plan active" data-plan="1Y"><strong>سنة واحدة</strong><span>1000 <small>ج.م</small></span></button><button class="plan" data-plan="2Y"><strong>سنتين</strong><span>1500 <small>ج.م</small></span></button><button class="plan" data-plan="LIFE"><strong>مدى الحياة</strong><span>2500 <small>ج.م</small></span></button></div>
-<button class="generate" id="generate">توليد كود التفعيل</button><div class="message" id="message"></div>
-<section class="result" id="result"><label>كود التفعيل الجاهز للإرسال للعميل</label><div class="key" id="key"></div><div class="actions"><button id="copy">نسخ الكود</button><button id="download">تنزيل ملف نصي</button></div></section>
-<p class="note">احتفظ بهذه الصفحة على جهازك ولا ترسلها للعميل. أدخل كود الجهاز كما يظهر في صفحة التفعيل داخل CASH YOU، ثم اختر نفس الباقة عند إدخال الكود في البرنامج.</p>
-<footer class="footer">تصميم وتنفيذ م/وائل الجمال | <bdi>01222355769</bdi></footer>
+  <header>
+    <img src="../public/logo-orange.png" alt="CASH ME">
+    <div><h1>مولد أكواد التفعيل — CASH ME</h1><p>يعمل بدون إنترنت — كود خاص بكل جهاز، وثلاث باقات في نفس الوقت</p></div>
+    <span class="badge">نسخة الدعم الفني</span>
+  </header>
+
+  <label for="hardware">كود الجهاز المرسل من العميل (شاشة الدعم الفني)</label>
+  <input id="hardware" autocomplete="off" placeholder="CY-XXXXXXXX-8C" dir="ltr">
+  <div class="hint">اكتب كود الجهاز ثم اضغط Enter — تظهر أكواد الباقات الثلاثة (سنة / سنتين / مدى الحياة) فوراً.</div>
+  <div class="message" id="message"></div>
+
+  <section class="keys" id="keys">
+    <article class="keycard" data-plan="1Y">
+      <h3>⏱ باقة سنة واحدة</h3><span class="price">1000 ج.م</span>
+      <div class="keycode" data-slot="1Y">—</div>
+      <div class="row"><button class="main" data-copy="1Y" disabled>نسخ</button><button data-file="1Y" disabled>ملف</button></div>
+    </article>
+    <article class="keycard mid" data-plan="2Y">
+      <h3>📅 باقة سنتين</h3><span class="price">1500 ج.م</span>
+      <div class="keycode" data-slot="2Y">—</div>
+      <div class="row"><button class="main" data-copy="2Y" disabled>نسخ</button><button data-file="2Y" disabled>ملف</button></div>
+    </article>
+    <article class="keycard" data-plan="LIFE">
+      <h3>♾ باقة مدى الحياة</h3><span class="price">2500 ج.م</span>
+      <div class="keycode" data-slot="LIFE">—</div>
+      <div class="row"><button class="main" data-copy="LIFE" disabled>نسخ</button><button data-file="LIFE" disabled>ملف</button></div>
+    </article>
+  </section>
+
+  <p class="tip">احتفظ بهذه الصفحة على جهازك ولا ترسلها للعميل. الكود يعمل فقط على نفس كود الجهاز. عند التفعيل داخل البرنامج اختر الباقة المطابقة للكود الذي أرسلته.</p>
+  <footer>تنفيذ <b>م/ وائل الجمال</b> | <bdi>01222355769</bdi></footer>
 </main>
+
+<div class="congrats" id="congrats">
+  <div class="tick">🎉</div>
+  <div><strong>ألف مبروك! تم توليد الأكواد الثلاثة</strong><span id="congratsText">انسخ الكود المناسب للباقة التي دفعها العميل وأرسله له.</span></div>
+</div>
+
 <script>
-(function(){"use strict";var selected="1Y",currentKey="";var plans=document.querySelectorAll(".plan");plans.forEach(function(button){button.addEventListener("click",function(){plans.forEach(function(item){item.classList.remove("active")});button.classList.add("active");selected=button.dataset.plan;document.getElementById("result").classList.remove("show")})});
-function hashText(text,seed){var hash=(2166136261^seed)>>>0;for(var i=0;i<text.length;i++){hash^=text.charCodeAt(i);hash=Math.imul(hash,16777619)>>>0}hash=Math.imul(hash^(hash>>>16),2246822507)>>>0;return((hash^(hash>>>13))>>>0).toString(16).toUpperCase().padStart(8,"0").slice(0,8)}
-function generate(hardware,plan){var source=hardware.trim().toUpperCase()+"|"+plan+"|CASHYOU-WAEL-2026";return"CASHYOU-"+plan+"-"+hashText(source,17)+"-"+hashText(source,91)}
-document.getElementById("generate").addEventListener("click",function(){var hardware=document.getElementById("hardware").value.trim();var message=document.getElementById("message");if(hardware.length<5){message.textContent="أدخل كود الجهاز الصحيح أولاً";return}message.textContent="";currentKey=generate(hardware,selected);document.getElementById("key").textContent=currentKey;document.getElementById("result").classList.add("show")});
-document.getElementById("copy").addEventListener("click",function(){if(!currentKey)return;if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(currentKey)}else{var area=document.createElement("textarea");area.value=currentKey;document.body.appendChild(area);area.select();document.execCommand("copy");area.remove()}document.getElementById("message").style.color="#166534";document.getElementById("message").textContent="تم نسخ كود التفعيل"});
-document.getElementById("download").addEventListener("click",function(){if(!currentKey)return;var hardware=document.getElementById("hardware").value.trim();var content="CASH YOU — كود التفعيل\r\nكود الجهاز: "+hardware+"\r\nالباقة: "+selected+"\r\nكود التفعيل: "+currentKey+"\r\n";var blob=new Blob([content],{type:"text/plain;charset=utf-8"});var url=URL.createObjectURL(blob);var link=document.createElement("a");link.href=url;link.download="CASHYOU-"+selected+"-license.txt";link.click();URL.revokeObjectURL(url)});
+(function () {
+  "use strict";
+  var PLANS = { "1Y": "باقة سنة واحدة", "2Y": "باقة سنتين", "LIFE": "باقة مدى الحياة" };
+  var keys = { "1Y": "", "2Y": "", "LIFE": "" };
+  var input = document.getElementById("hardware");
+  var message = document.getElementById("message");
+  var congrats = document.getElementById("congrats");
+  var congratsText = document.getElementById("congratsText");
+  var timer = null;
+
+  function hashText(text, seed) {
+    var hash = (2166136261 ^ seed) >>> 0;
+    for (var i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619) >>> 0; }
+    hash = Math.imul(hash ^ (hash >>> 16), 2246822507) >>> 0;
+    return ((hash ^ (hash >>> 13)) >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 8);
+  }
+  function generate(hardware, plan) {
+    var source = hardware.trim().toUpperCase() + "|" + plan + "|CASHYOU-WAEL-2026";
+    return "CASHYOU-" + plan + "-" + hashText(source, 17) + "-" + hashText(source, 91);
+  }
+  function flash(text, ok) {
+    message.style.color = ok ? "#86efac" : "#fca5a5";
+    message.textContent = text;
+  }
+  function celebrate(text) {
+    congratsText.textContent = text;
+    congrats.classList.add("show");
+    clearTimeout(timer);
+    timer = setTimeout(function () { congrats.classList.remove("show"); }, 5200);
+  }
+  function copy(value, okText) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(value).then(function () { flash(okText, true); }, function () { fallbackCopy(value, okText); });
+    } else { fallbackCopy(value, okText); }
+  }
+  function fallbackCopy(value, okText) {
+    var area = document.createElement("textarea");
+    area.value = value; document.body.appendChild(area); area.select();
+    try { document.execCommand("copy"); flash(okText, true); } catch (error) { flash("تعذر النسخ — انسخ الكود يدوياً", false); }
+    area.remove();
+  }
+  function build() {
+    var hardware = input.value.trim().toUpperCase();
+    ["1Y", "2Y", "LIFE"].forEach(function (plan) {
+      var card = document.querySelector('.keycard[data-plan="' + plan + '"]');
+      var slot = document.querySelector('[data-slot="' + plan + '"]');
+      var copyButton = document.querySelector('[data-copy="' + plan + '"]');
+      var fileButton = document.querySelector('[data-file="' + plan + '"]');
+      if (hardware.length < 5) {
+        keys[plan] = ""; slot.textContent = "—"; card.classList.remove("ready");
+        copyButton.disabled = true; fileButton.disabled = true;
+        return;
+      }
+      keys[plan] = generate(hardware, plan);
+      slot.textContent = keys[plan];
+      card.classList.add("ready");
+      copyButton.disabled = false; fileButton.disabled = false;
+    });
+    if (hardware.length < 5) { flash("أدخل كود الجهاز الصحيح أولاً (5 أحرف على الأقل)", false); return; }
+    flash("تم توليد الأكواد الثلاثة لهذا الجهاز ✔", true);
+    celebrate("كود " + PLANS["1Y"] + " و" + PLANS["2Y"] + " و" + PLANS["LIFE"] + " جاهزة للنسخ.");
+  }
+
+  input.addEventListener("input", function () { if (input.value.trim().length >= 5) build(); });
+  input.addEventListener("keydown", function (event) { if (event.key === "Enter") build(); });
+  document.querySelectorAll("[data-copy]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var plan = button.dataset.copy;
+      copy(keys[plan], "تم نسخ كود " + PLANS[plan]);
+      celebrate("كود " + PLANS[plan] + " تم نسخه — أرسله للعميل الآن.");
+    });
+  });
+  document.querySelectorAll("[data-file]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var plan = button.dataset.file;
+      if (!keys[plan]) return;
+      var hardware = input.value.trim();
+      var content = "CASH ME — كود التفعيل\r\nكود الجهاز: " + hardware + "\r\nالباقة: " + PLANS[plan] + "\r\nكود التفعيل: " + keys[plan] + "\r\nتنفيذ م/ وائل الجمال | 01222355769\r\n";
+      var blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url; link.download = "CASHME-" + plan + "-license.txt"; link.click();
+      URL.revokeObjectURL(url);
+    });
+  });
 })();
 </script>
-</body></html>
+</body>
+</html>

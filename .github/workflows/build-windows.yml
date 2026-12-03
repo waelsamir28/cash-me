@@ -1,17 +1,27 @@
-name: Build CASH YOU Windows EXE
+name: Build Cash-Me Native EXE (VB.NET)
+
+# Alternative build: a small native WPF/SQLite build of the app.
+# The full POS (Next.js + embedded PostgreSQL) is produced by
+# .github/workflows/build-windows-exe.yml — use this one only when you need the
+# lightweight native shell.
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - 'desktop/**'
+      - 'desktop/CashYou/**'
       - 'tools/cashyou-activation-generator.html'
       - '.github/workflows/build-windows.yml'
+
+permissions:
+  contents: read
 
 jobs:
   build-windows:
     runs-on: windows-latest
+    timeout-minutes: 30
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -28,13 +38,13 @@ jobs:
         run: dotnet publish desktop/CashYou/CashYou.vbproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/CASHYOU-Windows-x64
 
       - name: Include offline activation generator
-        run: Copy-Item tools/cashyou-activation-generator.html artifacts/CASHYOU-Windows-x64/cashyou-activation-generator.html
         shell: pwsh
+        run: Copy-Item tools/cashyou-activation-generator.html artifacts/CASHYOU-Windows-x64/cashyou-activation-generator.html
 
       - name: Upload CASH YOU EXE and activation tool
         uses: actions/upload-artifact@v4
         with:
-          name: CASHYOU-Windows-x64
+          name: Cash-Me-Native-Windows-x64
           path: artifacts/CASHYOU-Windows-x64/**
           if-no-files-found: error
           retention-days: 30

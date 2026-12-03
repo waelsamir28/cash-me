@@ -15,3 +15,16 @@ export function generateLicenseKey(hardwareId: string, planCode: string) {
   const source = `${hardwareId.trim().toUpperCase()}|${planCode}|CASHYOU-WAEL-2026`;
   return `CASHYOU-${planCode}-${hashText(source, 17)}-${hashText(source, 91)}`;
 }
+
+/** يولّد أكواد الباقات الثلاث لجهاز واحد — تُستخدم في صفحة التفعيل بعد إدخال كود الجهاز. */
+export function keysForDevice(hardwareId: string) {
+  return licensePlans.map((plan) => ({ ...plan, key: generateLicenseKey(hardwareId, plan.code) }));
+}
+
+/** التحقق من كود مُدخل: يقبل الكود الجديد أو الأكواد القديمة. */
+export function verifyLicenseKey(hardwareId: string, planCode: string, entered: string) {
+  const value = entered.trim().toUpperCase();
+  const plan = licensePlans.find((item) => item.code === planCode);
+  if (!plan) return false;
+  return value === generateLicenseKey(hardwareId, planCode) || value === plan.legacyKey || (plan.id === "مدى الحياة" && value === "CASHYOU-LIFE-WAEL");
+}

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Cash-Me — معاينة التصاميم</title>
+<style>
+@font-face{font-family:'Cairo';src:url('/node_modules/@fontsource-variable/cairo/files/cairo-arabic-wght-normal.woff2') format('woff2');font-weight:200 1000;font-display:swap}
+@font-face{font-family:'Cairo';src:url('/node_modules/@fontsource-variable/cairo/files/cairo-latin-wght-normal.woff2') format('woff2');font-weight:200 1000;font-display:swap}
+@font-face{font-family:'Noto Arabic';src:url('/node_modules/@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2') format('woff2');font-weight:100 900}
+@font-face{font-family:'Tajawal';src:url('/node_modules/@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2') format('woff2');font-weight:700}
+@font-face{font-family:'Readex';src:url('/node_modules/@fontsource/readex-pro/files/readex-pro-arabic-700-normal.woff2') format('woff2');font-weight:700}
+*{box-sizing:border-box;margin:0}
+body{background:#0b1120;color:#e5eaf3;font-family:'Cairo',Tahoma,sans-serif;padding:34px 22px 60px}
+h1.page{font-size:22px;margin-bottom:6px}
+p.page{color:#8fa1bb;font-size:12px;margin-bottom:26px}
+.title{display:flex;align-items:center;gap:10px;font-size:13px;color:#9fb3d1;margin:34px 4px 12px;font-weight:700}
+.title:before{content:'';width:26px;height:3px;border-radius:9px;background:linear-gradient(90deg,#f97316,#fb923c)}
+.muted{color:#7d8fa9;font-size:11px}
+
+/* ---------- generic installer window (Win11 dark style) ---------- */
+.inst{width:760px;max-width:100%;border-radius:12px;overflow:hidden;background:#202020;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.07);margin-bottom:26px}
+.inst-bar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 12px;background:#202020;border-bottom:1px solid #ffffff10}
+.inst-bar .t{font-size:11px;color:#cbd5e1;display:flex;align-items:center;gap:8px}
+.inst-bar .t img{height:16px}
+.inst-bar .winbtns{display:flex}
+.inst-bar .winbtns i{width:34px;height:30px;display:grid;place-items:center;color:#cbd5e1;font-style:normal;font-size:11px}
+.inst-bar .winbtns i.x:hover{background:#c42b1c}
+.inst-body{padding:26px 30px 20px;background:radial-gradient(120% 130% at 100% 0%,#26313f 0%,#202020 55%)}
+
+/* splash */
+.splash{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 0 8px;text-align:center}
+.splash img.logo{width:230px}
+.splash h2{font-size:20px;letter-spacing:.5px}
+.splash .sub{color:#93a4bd;font-size:12px}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid #ffffff1f;border-top-color:#f97316;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* banner header used on the next screens */
+.banner{position:relative;border-radius:10px;overflow:hidden;height:150px;margin-bottom:20px;background:
+ linear-gradient(120deg,#0f172a 0%,#1c2a41 45%,#2b1a10 100%)}
+.banner:after{content:'';position:absolute;inset:0;background:radial-gradient(60% 120% at 88% 20%,rgba(249,115,22,.35),transparent 60%)}
+.banner img{position:absolute;left:18px;top:50%;transform:translateY(-50%);height:104px;filter:drop-shadow(0 12px 24px rgba(0,0,0,.5))}
+.banner .txt{position:absolute;right:26px;top:50%;transform:translateY(-50%);text-align:right}
+.banner .txt strong{display:block;font-size:19px}
+.banner .txt span{display:block;color:#f7b98a;font-size:11px;margin-top:6px}
+.banner .txt small{display:block;color:#93a4bd;font-size:11px;margin-top:10px}
+
+h3.step{font-size:17px;margin-bottom:6px}
+p.step{font-size:11.5px;color:#93a4bd;margin-bottom:16px}
+.lic{height:104px;overflow:auto;border:1px solid #ffffff14;border-radius:8px;background:#191919;padding:12px 14px;font-size:10.5px;line-height:2;color:#a9b7c9}
+.radio{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#c7d2e0;margin-top:14px}
+.radio i{width:16px;height:16px;border-radius:50%;border:1px solid #64748b;display:grid;place-items:center}
+.radio.on i{border-color:#f97316}
+.radio.on i:after{content:'';width:8px;height:8px;border-radius:50%;background:#f97316}
+.path{display:flex;gap:8px;margin-top:8px}
+.path input{flex:1;height:34px;border-radius:7px;border:1px solid #ffffff1a;background:#191919;color:#cbd5e1;font:inherit;font-size:11px;padding:0 12px;direction:ltr}
+.path button{height:34px;padding:0 16px;border-radius:7px;border:1px solid #ffffff1f;background:#2b2b2b;color:#dbe4f0;font:inherit;font-size:11px}
+
+/* progress + moving hints + footer */
+.prog{height:5px;border-radius:9px;background:#ffffff17;overflow:hidden;margin-top:20px}
+.prog i{display:block;height:100%;width:46%;border-radius:9px;background:linear-gradient(90deg,#f97316,#fb923c,#fbbf24);transition:.4s}
+.pct{display:flex;justify-content:space-between;font-size:10.5px;color:#8fa1bb;margin-top:8px}
+.hint{height:24px;overflow:hidden;margin-top:4px;color:#fbbf24;font-size:11px}
+.hint span{display:block;animation:hint 9s infinite}
+@keyframes hint{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-24px)}66%,94%{transform:translateY(-48px)}100%{transform:translateY(-72px)}}
+.inst-foot{height:70px;background:#181818;border-top:1px solid #ffffff0d;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.inst-foot .brand{display:flex;align-items:center;gap:10px}
+.inst-foot img{height:34px}
+.inst-foot .b1{font-size:12px;font-weight:700}
+.inst-foot .b2{font-size:10px;color:#8fa1bb;margin-top:2px}
+.inst-foot .dev{text-align:left;font-size:10px;color:#8fa1bb;line-height:1.9;direction:ltr}
+.btns{display:flex;gap:8px}
+.btn{height:34px;padding:0 22px;border-radius:6px;border:1px solid #ffffff1f;background:#2b2b2b;color:#e6edf7;font:inherit;font-size:11.5px;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:#c2410c;border-color:#ea580c;color:#fff;box-shadow:0 6px 18px rgba(234,88,12,.25)}
+.btn.ghost{background:transparent}
+
+/* finish -> tour screens */
+.tour{width:760px;max-width:100%;border-radius:12px;overflow:hidden;background:#1b2432;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px #ffffff10;margin-bottom:26px}
+.tour-top{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#141c28;border-bottom:1px solid #ffffff10;font-size:11px;color:#a9b7c9}
+.tour-top .dots{display:flex;gap:6px}
+.tour-top .dots b{width:22px;height:4px;border-radius:9px;background:#ffffff22}
+.tour-top .dots b.on{background:#f97316}
+.tour-body{display:grid;grid-template-columns:1fr 300px;gap:22px;padding:24px 26px}
+.tour-body h3{font-size:19px;margin-bottom:8px}
+.tour-body p{font-size:11.5px;color:#9db0c8;line-height:2}
+.tour-body ul{margin:12px 0 0;padding:0 18px 0 0;font-size:11px;color:#b9c8db;line-height:2.1}
+.tour-art{height:196px;border-radius:12px;position:relative;overflow:hidden;background:linear-gradient(140deg,#0e1726,#1e2b3f);display:grid;place-items:center}
+.tour-art:before{content:'';position:absolute;inset:-40%;background:conic-gradient(from 200deg,rgba(249,115,22,.55),transparent 40%,rgba(59,130,246,.4) 70%,transparent);opacity:.35;filter:blur(18px)}
+.tour-art img{position:relative;width:78%}
+.tour-foot{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#141c28;border-top:1px solid #ffffff10}
+
+/* final "start" screen */
+.ready{border-radius:12px;background:linear-gradient(150deg,#101a29,#1d2a3d 60%,#3a2415);padding:34px;text-align:center;width:760px;max-width:100%;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px #ffffff12;margin-bottom:26px}
+.ready img{width:250px;filter:drop-shadow(0 16px 30px rgba(0,0,0,.45))}
+.ready h2{font-size:22px;margin-top:10px}
+.ready p{color:#a3b4cb;font-size:12px;margin:8px 0 20px}
+.ready .btn.primary{height:42px;font-size:13px;padding:0 34px}
+
+/* image splash 2 */
+.isplash{width:760px;max-width:100%;height:330px;border-radius:12px;position:relative;overflow:hidden;background:radial-gradient(110% 120% at 20% 10%,#1b2b45,#0b1220 70%);display:grid;place-items:center;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px #ffffff12}
+.isplash .glow{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.32),transparent 65%);filter:blur(10px)}
+.isplash .inner{position:relative;text-align:center}
+.isplash img{width:210px;filter:drop-shadow(0 16px 26px rgba(0,0,0,.5))}
+.isplash .bar{width:280px;height:6px;border-radius:9px;background:#ffffff1c;margin:18px auto 8px;overflow:hidden}
+.isplash .bar i{display:block;height:100%;width:64%;border-radius:9px;background:linear-gradient(90deg,#f97316,#fbbf24)}
+.isplash small{color:#9fb0c7;font-size:11px}
+
+/* ---------- app: dashboard + login ---------- */
+.app{width:1060px;max-width:100%;border-radius:12px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px #ffffff12;margin-bottom:26px;background:#eef3fa}
+.appbar{height:46px;background:#152033;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.appbar .r{display:flex;align-items:center;gap:8px}
+.appbar .btn-s{height:28px;padding:0 10px;border-radius:7px;background:#ffffff12;color:#dbe6f5;font-size:10.5px;display:flex;align-items:center;gap:6px;border:1px solid #ffffff14}
+.appbar img{height:26px}
+.appbar .icon{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:#9fb3d1;background:#ffffff0d}
+.dash{padding:12px 14px 16px}
+.hero{height:96px;border-radius:12px;background:linear-gradient(120deg,#0f172a,#1b2a41 55%,#3b2415);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.hero:after{content:'';position:absolute;inset:0;background:radial-gradient(60% 130% at 15% 20%,rgba(249,115,22,.35),transparent 60%)}
+.hero img{height:66px;position:relative;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.hero .hc{position:relative;text-align:right}
+.hero .hc strong{font-size:17px;color:#fff}
+.hero .hc span{display:block;font-size:10px;color:#f8c39b;margin-top:4px}
+.panel{margin-top:12px;background:#fff;border-radius:14px;padding:12px 14px 16px;box-shadow:0 16px 40px rgba(15,23,42,.08)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.panel-head h4{font-size:13px;color:#1e293b}
+.panel-head .lbl{font-size:9px;color:#ea580c;font-weight:800;letter-spacing:.4px}
+.chips{display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.chips b{font-size:9.5px;padding:4px 9px;border-radius:14px;background:#eef2f8;color:#64748b;font-weight:600}
+.chips b.on{background:#ea580c;color:#fff}
+.grid9{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}
+.card{position:relative;border-radius:11px;padding:10px 6px 8px;text-align:center;color:#fff;background:var(--c);box-shadow:0 8px 16px rgba(15,23,42,.14)}
+.card .ic{width:30px;height:30px;border-radius:9px;margin:0 auto 6px;display:grid;place-items:center;background:#ffffff26;border:1px solid #ffffff33;font-size:13px}
+.card strong{font-size:8.6px;line-height:1.35;display:block;font-weight:700}
+.card.light{background:#fff;color:#1e293b;border:1px solid #e2e8f0;box-shadow:0 8px 16px rgba(15,23,42,.06)}
+.card.light .ic{background:#fff3e8;border-color:#ffd7b8;color:#ea580c}
+.showall{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:11px;font-size:10.5px;color:#ea580c;font-weight:700}
+.magic{position:fixed;left:14px;bottom:14px;width:30px;height:30px;border-radius:50%;background:linear-gradient(140deg,#f97316,#c2410c);display:grid;place-items:center;color:#fff;font-size:14px;box-shadow:0 10px 22px rgba(234,88,12,.45)}
+.note{display:inline-block;margin-top:8px;font-size:10px;color:#7b8ba3}
+
+/* login + register */
+.auth{width:1060px;max-width:100%;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:1.05fr 1fr;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px #ffffff12;margin-bottom:26px;background:#fff}
+.auth .left{background:radial-gradient(120% 130% at 20% 10%,#1d2c44,#0d1522 70%);padding:30px 26px;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.auth .left:after{content:'';position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.35),transparent 65%);left:-60px;bottom:-120px}
+.auth .left img{width:190px;position:relative}
+.auth .left h3{font-size:19px;margin-top:18px}
+.auth .left p{font-size:11px;color:#a9bcd6;margin-top:8px;line-height:2}
+.auth .left ul{margin:14px 0 0;padding:0 16px 0 0;font-size:10.5px;color:#c3d2e6;line-height:2.1}
+.auth .right{padding:26px 28px}
+.tabs{display:flex;gap:6px;background:#f1f5f9;padding:4px;border-radius:10px;margin-bottom:18px}
+.tabs b{flex:1;text-align:center;font-size:11px;padding:8px 0;border-radius:8px;color:#64748b}
+.tabs b.on{background:#fff;color:#c2410c;box-shadow:0 4px 12px rgba(15,23,42,.09)}
+.fld{margin-bottom:11px}
+.fld label{display:block;font-size:10px;color:#64748b;margin-bottom:5px}
+.fld input{width:100%;height:36px;border-radius:8px;border:1px solid #dbe3ec;padding:0 11px;font:inherit;font-size:11px;background:#fff}
+.fld.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.auth .btn.primary{width:100%;height:38px;justify-content:center;margin-top:4px;background:#ea580c;border-color:#ea580c}
+
+/* font samples */
+.samples{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:1060px;max-width:100%}
+.sample{background:#141d2b;border:1px solid #ffffff10;border-radius:10px;padding:14px 16px}
+.sample b{font-size:10px;color:#8fa1bb;display:block;margin-bottom:6px;font-weight:600}
+.sample .l1{font-size:19px;color:#fff}
+.sample .l2{font-size:12px;color:#b9c8db;margin-top:4px}
+.w300{font-weight:300}.w400{font-weight:400}.w600{font-weight:600}.w800{font-weight:800}
+</style>
+</head>
+<body>
+
+<h1 class="page">Cash-Me — معاينة التصاميم المقترحة (نسخة 3.0)</h1>
+<p class="page">كل الشاشات التالية مقترح أولي — قابلة للتعديل بالكامل قبل التنفيذ. الخطوط: Cairo / Noto Sans Arabic / Tajawal / Readex.</p>
+
+<div class="title">1 — شاشة الترحيب أثناء التثبيت (Splash صغيرة)</div>
+<div class="inst">
+  <div class="inst-bar"><div class="t"><img src="/public/app-logo.png">Cash-Me Setup</div><div class="winbtns"><i>—</i><i>▢</i><i class="x">✕</i></div></div>
+  <div class="inst-body">
+    <div class="splash">
+      <img class="logo" src="/public/logo-orange.png" alt="Cash-Me">
+      <h2>مرحباً بك في تثبيت Cash-Me</h2>
+      <div class="sub">الإصدار 3.0.0 — نظام المبيعات ونقاط البيع</div>
+      <div class="spin"></div>
+      <div class="muted">جاري تجهيز الملفات…</div>
+    </div>
+  </div>
+  <div class="inst-foot">
+    <div class="brand"><img src="/public/app-logo.png"><div><div class="b1">Cash-Me 3.0.0</div><div class="b2">نظام إدارة المبيعات ونقاط البيع</div></div></div>
+    <div class="dev">تنفيذ م/ وائل الجمال<br>01222355769</div>
+  </div>
+</div>
+
+<div class="title">2 — شاشة الترخيص (فيها بانر باللوجو الكبير)</div>
+<div class="inst">
+  <div class="inst-bar"><div class="t"><img src="/public/app-logo.png">Cash-Me Setup</div><div class="winbtns"><i>—</i><i>▢</i><i class="x">✕</i></div></div>
+  <div class="inst-body">
+    <div class="banner">
+      <img src="/public/logo-orange.png" alt="">
+      <div class="txt"><strong>اتفاقية الترخيص والاستخدام</strong><span>الإصدار 3.0.0</span><small>اقرأ الشروط ثم اضغط التالي</small></div>
+    </div>
+    <h3 class="step">قبل أن نبدأ</h3>
+    <p class="step">يرجى قراءة اتفاقية الترخيص أدناه والموافقة عليها للمتابعة.</p>
+    <div class="lic">١. يُمنح الترخيص لجهاز واحد فقط بعداد مرتبط بكود الجهاز.<br>٢. لا يجوز إعادة توزيع البرنامج أو بيع أكواد التفعيل.<br>٣. النسخة التجريبية محدودة بـ 20 عنصراً لكل نوع.<br>٤. النسخ الاحتياطي مسؤولية المستخدم ويُنصح بعمله يومياً.<br>٥. الدعم الفني وتحديثات الإصدار حسب الباقة المختارة.</div>
+    <div class="radio on"><i></i>أوافق على اتفاقية الترخيص وشروط الاستخدام</div>
+  </div>
+  <div class="inst-foot">
+    <div class="brand"><img src="/public/app-logo.png"><div><div class="b1">Cash-Me 3.0.0</div><div class="b2">نظام إدارة المبيعات ونقاط البيع</div></div></div>
+    <div class="btns"><button class="btn">إلغاء</button><button class="btn primary">التالي ›</button></div>
+  </div>
+</div>
+
+<div class="title">3 — شاشة مجلد التثبيت</div>
+<div class="inst">
+  <div class="inst-bar"><div class="t"><img src="/public/app-logo.png">Cash-Me Setup</div><div class="winbtns"><i>—</i><i>▢</i><i class="x">✕</i></div></div>
+  <div class="inst-body">
+    <div class="banner" style="height:120px"><img src="/public/logo-orange.png" style="height:86px"><div class="txt"><strong>مكان التثبيت</strong><span>اختر المجلد</span></div></div>
+    <h3 class="step">أين نثبت Cash-Me؟</h3>
+    <p class="step">الموقع الافتراضي مناسب لمعظم الأجهزة، ويمكنك اختيار مجلد آخر.</p>
+    <div class="path"><button>استعراض…</button><input value="C:\Users\Wael\AppData\Local\Programs\Cash-Me" readonly></div>
+    <div class="radio"><i></i>إنشاء اختصار على سطح المكتب</div>
+    <div class="radio on"><i></i>إنشاء اختصار في قائمة ابدأ</div>
+    <div class="radio on"><i></i>فتح البرنامج بعد انتهاء التثبيت</div>
+    <div class="note">المساحة المطلوبة: 96 ميجابايت</div>
+  </div>
+  <div class="inst-foot">
+    <div class="brand"><img src="/public/app-logo.png"><div><div class="b1">Cash-Me 3.0.0</div><div class="b2">نظام إدارة المبيعات ونقاط البيع</div></div></div>
+    <div class="btns"><button class="btn ghost">‹ السابق</button><button class="btn primary">التالي ›</button></div>
+  </div>
+</div>
+
+<div class="title">4 — شاشة التثبيت + الشريط + الكلام المتحرك (أهم شاشة)</div>
+<div class="inst">
+  <div class="inst-bar"><div class="t"><img src="/public/app-logo.png">Cash-Me Setup</div><div class="winbtns"><i>—</i><i>▢</i><i class="x">✕</i></div></div>
+  <div class="inst-body">
+    <div class="banner" style="height:104px"><img src="/public/logo-orange.png" style="height:74px"><div class="txt"><strong>جاري التثبيت…</strong><span>لا تغلق هذه النافذة</span></div></div>
+    <h3 class="step">يتم نسخ ملفات البرنامج وإعداد قاعدة البيانات</h3>
+    <p class="step">قد يستغرق التثبيت دقيقتين على الأجهزة القديمة.</p>
+    <div class="prog"><i></i></div>
+    <div class="pct"><span>46%</span><span>جاري فك ملفات قاعدة البيانات المدمجة…</span></div>
+    <div class="hint"><span>💡 تلميح: يمكنك تقسيم الأصناف إلى تصنيفات لتصل إلى أي صنف أسرع.<br>💡 تلميح: استخدم باركود على كل صنف لسرعة أكبر في البيع.<br>💡 تلميح: خُذ نسخة احتياطية كل يوم من صفحة قاعدة البيانات.<br>💡 تلميح: يمكنك تغيير شكل الكروت من الزر السحري في الرئيسية.</span></div>
+  </div>
+  <div class="inst-foot">
+    <div class="brand"><img src="/public/app-logo.png"><div><div class="b1">Cash-Me 3.0.0</div><div class="b2">نظام إدارة المبيعات ونقاط البيع</div></div></div>
+    <div class="btns"><button class="btn" disabled style="opacity:.45">التالي ›</button></div>
+  </div>
+</div>
+
+<div class="title">5 — شاشة النهاية Finish ثم شاشات التعريف</div>
+<div class="inst">
+  <div class="inst-bar"><div class="t"><img src="/public/app-logo.png">Cash-Me Setup</div><div class="winbtns"><i>—</i><i>▢</i><i class="x">✕</i></div></div>
+  <div class="inst-body">
+    <div class="splash">
+      <img class="logo" src="/public/logo-orange.png" style="width:190px">
+      <h2>تم تثبيت Cash-Me بنجاح</h2>
+      <div class="sub">اضغط «التالي» لجولة سريعة تعرّفك على البرنامج (٤ شاشات)</div>
+    </div>
+  </div>
+  <div class="inst-foot">
+    <div class="brand"><img src="/public/app-logo.png"><div><div class="b1">Cash-Me 3.0.0</div><div class="b2">نظام إدارة المبيعات ونقاط البيع</div></div></div>
+    <div class="btns"><button class="btn ghost">تخطي الكل</button><button class="btn primary">التالي ›</button></div>
+  </div>
+</div>
+
+<div class="tour">
+  <div class="tour-top"><span>جولة تعريفية — 1 من 4</span><div class="dots"><b class="on"></b><b></b><b></b><b></b></div></div>
+  <div class="tour-body">
+    <div>
+      <h3>بيع في 3 ثواني</h3>
+      <p>افتح فاتورة بيع سريع، اضغط على الصنف أو امسح الباركود، وسجّل الدفع. البرنامج يحسب الباقي والرصيد تلقائياً.</p>
+      <ul><li>باركود وطباعة إيصال حراري</li><li>شاشة زبون ثانية</li><li>اختصارات كيبورد لكل عملية</li></ul>
+    </div>
+    <div class="tour-art"><img src="/public/logo-glossy.png" alt=""></div>
+  </div>
+  <div class="tour-foot"><button class="btn ghost">تخطي الكل</button><button class="btn primary">التالي ›</button></div>
+</div>
+
+<div class="ready">
+  <img src="/public/logo-orange.png" alt="">
+  <h2>كل شيء جاهز للبدء</h2>
+  <p>تم إنشاء قاعدة البيانات المحلية على جهازك. اضغط «ابدأ» لفتح البرنامج وإعداد حساب المالك الأول.</p>
+  <button class="btn primary">ابدأ الآن</button>
+</div>
+
+<div class="title">6 — شاشة إقلاع البرنامج (Image Splash 2) قبل فتح الواجهة</div>
+<div class="isplash">
+  <div class="glow"></div>
+  <div class="inner">
+    <img src="/public/logo-orange.png" alt="">
+    <div class="bar"><i></i></div>
+    <small>جاري تحميل بيانات المتجر وقاعدة البيانات…</small>
+  </div>
+</div>
+
+<div class="title">7 — الواجهة الرئيسية: 9 كروت في المنتصف + زر «عرض الكل» + الزر السحري</div>
+<div class="app">
+  <div class="appbar">
+    <div class="r"><span class="btn-s">☰ القائمة</span><span class="btn-s">⌂ الرئيسية</span><img src="/public/logo-orange.png"><span class="btn-s">🔍 بحث</span></div>
+    <div class="r"><span class="icon">🔊</span><span class="icon">⛶</span></div>
+  </div>
+  <div class="dash">
+    <div class="hero">
+      <div class="hc"><strong>Cash-Me</strong><span>إدارة أسرع.. بيع أذكى.. أرباح أوضح</span></div>
+      <img src="/public/logo-orange.png" alt="">
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><div class="lbl">مساحة العمل</div><h4>ماذا تريد أن تنجز الآن؟</h4></div><span class="muted">9 من 30 وحدة</span></div>
+      <div class="chips"><b class="on">الكل</b><b>العمليات الرئيسية</b><b>المخزون</b><b>الحسابات</b><b>التقارير</b></div>
+      <div class="grid9">
+        <div class="card light" style="--c:#fff"><div class="ic">🧾</div><strong>فاتورة بيع سريع</strong></div>
+        <div class="card light" style="--c:#fff"><div class="ic">🧾</div><strong>فاتورة مبيعات</strong></div>
+        <div class="card light" style="--c:#fff"><div class="ic">🛒</div><strong>فاتورة مشتريات</strong></div>
+        <div class="card light" style="--c:#fff"><div class="ic">👥</div><strong>العملاء</strong></div>
+        <div class="card light" style="--c:#fff"><div class="ic">🚚</div><strong>الموردين</strong></div>
+        <div class="card light" style="--c:#fff"><div class="ic">🗂️</div><strong>سجل الفواتير</strong></div>
+        <div class="card light" style="--c:#fff"><div class="ic">💵</div><strong>الشراء النقدي</strong></div>
+        <div class="card light" style="--c:#fff"><div class="ic">📦</div><strong>المخازن والأصناف</strong></div>
+        <div class="card light" style="--c:#fff"><div class="ic">📊</div><strong>تقرير المبيعات</strong></div>
+      </div>
+      <div class="showall">عرض كل الوحدات (30) ↙</div>
+    </div>
+  </div>
+</div>
+
+<div class="title">8 — أول شاشة بعد الإقلاع: إنشاء مستخدم جديد + تسجيل الدخول في نفس الشاشة</div>
+<div class="auth">
+  <div class="left">
+    <div><img src="/public/logo-glossy.png" alt="">
+      <h3>أهلاً بك في Cash-Me</h3>
+      <p>أول مرة تفتح البرنامج؟ أنشئ حساب المالك من اليمين، ولو الحساب موجود سجّل الدخول.</p>
+      <ul><li>قاعدة بيانات محلية داخل الجهاز</li><li>يعمل بدون إنترنت</li><li>نسخ احتياطي واستعادة بضغطة</li></ul>
+    </div>
+    <div class="muted" style="color:#8fa1bb">تنفيذ م/ وائل الجمال — 01222355769</div>
+  </div>
+  <div class="right">
+    <div class="tabs"><b class="on">إنشاء مستخدم جديد</b><b>تسجيل الدخول</b></div>
+    <div class="fld"><label>اسم المالك</label><input placeholder="مثال: وائل الجمال"></div>
+    <div class="fld row"><div><label>اسم المستخدم</label><input placeholder="wael" dir="ltr"></div><div><label>كلمة المرور</label><input type="password" value="••••••" dir="ltr"></div></div>
+    <div class="fld"><label>تأكيد كلمة المرور</label><input type="password" value="••••••" dir="ltr"></div>
+    <button class="btn primary">إنشاء الحساب والدخول</button>
+    <div class="note">بعد الإنشاء يمكنك إضافة مستخدمين وصلاحياتهم من الإعدادات.</div>
+  </div>
+</div>
+
+<div class="title">9 — عينات الخطوط والأوزان (رفيع / عادي / عريض)</div>
+<div class="samples">
+  <div class="sample" style="font-family:'Cairo'"><b>Cairo — 200 / 400 / 700 / 900</b><div class="l1 w300">فاتورة بيع سريع</div><div class="l2 w400">الإجمالي 1,250.00 ج.م — الباقي 150</div><div class="l2 w800">الإجمالي 1,250.00 ج.م — الباقي 150</div></div>
+  <div class="sample" style="font-family:'Noto Arabic'"><b>Noto Sans Arabic — 100 / 400 / 900</b><div class="l1 w300">فاتورة بيع سريع</div><div class="l2 w400">الإجمالي 1,250.00 ج.م — الباقي 150</div><div class="l2 w800">الإجمالي 1,250.00 ج.م — الباقي 150</div></div>
+  <div class="sample" style="font-family:'Tajawal'"><b>Tajawal</b><div class="l1">فاتورة بيع سريع</div><div class="l2">الإجمالي 1,250.00 ج.م — الباقي 150</div></div>
+  <div class="sample" style="font-family:'Readex'"><b>Readex Pro</b><div class="l1">فاتورة بيع سريع</div><div class="l2">الإجمالي 1,250.00 ج.م — الباقي 150</div></div>
+</div>
+
+<div class="magic">✦</div>
+</body>
+</html>

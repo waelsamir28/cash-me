@@ -1,0 +1,379 @@
+; ============================================================================
+;  CASH ME — مثبّت كامل الواجهة (لا MUI إطلاقاً)
+;
+;  يُستخدم عبر electron-builder:   nsis.script = build/installer-custom.nsi
+;  electron-builder يمرّر: APP_64, BUILD_RESOURCES_DIR, APP_EXECUTABLE_FILENAME,
+;  PRODUCT_NAME, VERSION، و -X OutFile / -X Unicode على سطر الأوامر.
+;
+;  شاشة واحدة تدير أربع حالات: ترحيب → مكان التثبيت → التثبيت → النهاية
+; ============================================================================
+
+; ملاحظة: electron-builder يضمّن هذا الملف أكثر من مرة في نفس التصريف،
+; لذا نحمي التعريفات والأقسام بعلامة.
+!ifndef CASHME_CUSTOM_NSI
+!define CASHME_CUSTOM_NSI
+
+!include "LogicLib.nsh"
+!include "nsDialogs.nsh"
+!include "FileFunc.nsh"
+
+!define CASHME_W 860
+!define CASHME_H 600
+!define CASHME_ART 330
+!define CASHME_SIGN "تنفيذ م/ وائل الجمال | 01222355769"
+
+!define ID_NEXT 1201
+!define ID_BACK 1202
+!define ID_CANCEL 1203
+!define ID_BROWSE 1204
+!define ID_FINISH 1205
+
+Var Step            ; 0 ترحيب، 1 مجلد، 2 تثبيت، 3 نهاية
+Var ArtDir
+Var Hdr
+Var Panel
+Var LblTitle
+Var LblSub
+Var LblStatus
+Var LabStep
+Var BtnNext
+Var BtnBack
+Var BtnCancel
+Var BtnBrowse
+Var DirBox
+Var BarTrack
+Var BarFill
+Var FontSize
+Var FontWeight
+Var FontHandle
+
+; ---------------------------------------------------------------------------
+;  الخطوط والألوان
+; ---------------------------------------------------------------------------
+Function MakeFont
+  System::Call 'gdi32::CreateFont(i $FontSize, i 0, i 0, i 0, i $FontWeight, i 0, i 0, i 0, i 1, i 0, i 0, i 5, i 0, t "$0") p .$FontHandle'
+FunctionEnd
+
+; $0 = x, $1 = y, $2 = w, $3 = h, $4 = font size, $5 = weight, $6 = text, $7 = font name
+; → $8 = hwnd
+Function MakeLabel
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "$6", i 0x50000000, i $0, i $1, i $2, i $3, p $HWNDPARENT, p 0, p 0, p 0) p .$8'
+  StrCpy $FontSize $4
+  StrCpy $FontWeight $5
+  StrCpy $0 $7
+  Call MakeFont
+  System::Call 'user32::SendMessage(p $8, i ${WM_SETFONT}, p $FontHandle, i 1)'
+FunctionEnd
+
+Function SetLabelText
+  ; $9 = hwnd، $6 = text
+  System::Call 'user32::SetWindowText(p $9, t "$6")'
+FunctionEnd
+
+; ---------------------------------------------------------------------------
+;  إنشاء عناصر الشاشة (مرة واحدة)
+; ---------------------------------------------------------------------------
+Function CreateUi
+  InitPluginsDir
+  SetOutPath "$PLUGINSDIR"
+  StrCpy $ArtDir "$PLUGINSDIR"
+
+  File /oname=hdr.bmp       "${BUILD_RESOURCES_DIR}\art\hdr.bmp"
+  File /oname=panel-0.bmp   "${BUILD_RESOURCES_DIR}\art\panel-welcome.bmp"
+  File /oname=panel-1.bmp   "${BUILD_RESOURCES_DIR}\art\panel-directory.bmp"
+  File /oname=panel-2.bmp   "${BUILD_RESOURCES_DIR}\art\panel-install.bmp"
+  File /oname=panel-3.bmp   "${BUILD_RESOURCES_DIR}\art\panel-finish.bmp"
+  File /oname=bar-track.bmp "${BUILD_RESOURCES_DIR}\art\bar-track.bmp"
+  File /oname=bar-fill.bmp  "${BUILD_RESOURCES_DIR}\art\bar-fill.bmp"
+  File /oname=cairo-regular.ttf "${BUILD_RESOURCES_DIR}\fonts\cairo-regular.ttf"
+  File /oname=cairo-bold.ttf    "${BUILD_RESOURCES_DIR}\fonts\cairo-bold.ttf"
+  File /oname=7za.exe       "${BUILD_RESOURCES_DIR}\tools\7za.exe"
+  System::Call 'gdi32::AddFontResourceEx(t "$PLUGINSDIR\cairo-regular.ttf", i 0, i 0)'
+  System::Call 'gdi32::AddFontResourceEx(t "$PLUGINSDIR\cairo-bold.ttf", i 0, i 0)'
+
+  ; النافذة بحجم 860×600 وغير قابلة للتحجيم
+  System::Call 'user32::SetWindowPos(p $HWNDPARENT, p 0, i 0, i 0, i ${CASHME_W}, i ${CASHME_H}, i 0x0002|0x0004)'
+  System::Call 'user32::SetWindowLong(p $HWNDPARENT, i -16, i 0x10CF0000)'
+
+  ; الشريط العلوي
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x50000000, i 0, i 0, i ${CASHME_W}, i 56, p $HWNDPARENT, p 0, p 0, p 0) p .$Hdr'
+  System::Call 'user32::SendMessage(p $Hdr, i ${WM_SETTEXT}, i 0, t "$ArtDir\hdr.bmp")'
+
+  ; لوحة الصورة
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x50000000, i 0, i 56, i ${CASHME_ART}, i 544, p $HWNDPARENT, p 0, p 0, p 0) p .$Panel'
+
+  ; النصوص
+  StrCpy $0 372
+  StrCpy $1 108
+  StrCpy $2 440
+  StrCpy $3 46
+  StrCpy $4 26
+  StrCpy $5 700
+  StrCpy $6 "مرحباً بك في CASH ME"
+  StrCpy $7 "Cairo ME"
+  Call MakeLabel
+  StrCpy $LblTitle $8
+
+  StrCpy $0 372
+  StrCpy $1 168
+  StrCpy $2 440
+  StrCpy $3 120
+  StrCpy $4 13
+  StrCpy $5 400
+  StrCpy $6 ""
+  StrCpy $7 "Cairo ME"
+  Call MakeLabel
+  StrCpy $LblSub $8
+
+  ; شريط التقدّم
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x50000000, i 374, i 470, i 466, i 8, p $HWNDPARENT, p 0, p 0, p 0) p .$BarTrack'
+  System::Call 'user32::SendMessage(p $BarTrack, i ${WM_SETTEXT}, i 0, t "$ArtDir\bar-track.bmp")'
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x50000000, i 374, i 470, i 0, i 8, p $HWNDPARENT, p 0, p 0, p 0) p .$BarFill'
+
+  StrCpy $0 374
+  StrCpy $1 440
+  StrCpy $2 466
+  StrCpy $3 24
+  StrCpy $4 12
+  StrCpy $5 400
+  StrCpy $6 "جاري التحضير…"
+  StrCpy $7 "Cairo ME"
+  Call MakeLabel
+  StrCpy $LblStatus $8
+
+  StrCpy $0 374
+  StrCpy $1 520
+  StrCpy $2 466
+  StrCpy $3 22
+  StrCpy $4 10
+  StrCpy $5 400
+  StrCpy $6 "★ شاشة بيع بالباركود وأصناف غير محدودة"
+  StrCpy $7 "Cairo ME"
+  Call MakeLabel
+  StrCpy $LabStep $8
+
+  ; الأزرار
+  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "متابعة", i 0x50010001, i 690, i 528, i 150, i 44, p $HWNDPARENT, i ${ID_NEXT}, p 0, p 0) p .$BtnNext'
+  StrCpy $FontSize 15
+  StrCpy $FontWeight 700
+  StrCpy $0 "Cairo ME"
+  Call MakeFont
+  System::Call 'user32::SendMessage(p $BtnNext, i ${WM_SETFONT}, p $FontHandle, i 1)'
+
+  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "رجوع", i 0x50010001, i 590, i 528, i 90, i 44, p $HWNDPARENT, i ${ID_BACK}, p 0, p 0) p .$BtnBack'
+  System::Call 'user32::SendMessage(p $BtnBack, i ${WM_SETFONT}, p $FontHandle, i 1)'
+
+  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "إلغاء", i 0x50010001, i 480, i 528, i 100, i 44, p $HWNDPARENT, i ${ID_CANCEL}, p 0, p 0) p .$BtnCancel'
+  StrCpy $FontSize 13
+  StrCpy $FontWeight 400
+  Call MakeFont
+  System::Call 'user32::SendMessage(p $BtnCancel, i ${WM_SETFONT}, p $FontHandle, i 1)'
+
+  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "تغيير…", i 0x50010001, i 748, i 300, i 92, i 42, p $HWNDPARENT, i ${ID_BROWSE}, p 0, p 0) p .$BtnBrowse'
+  System::Call 'user32::SendMessage(p $BtnBrowse, i ${WM_SETFONT}, p $FontHandle, i 1)'
+
+  ; حقل مجلد التثبيت
+  System::Call 'user32::CreateWindowEx(i 0x200, t "EDIT", t "$INSTDIR", i 0x50800080, i 372, i 300, i 366, i 42, p $HWNDPARENT, p 0, p 0, p 0) p .$DirBox'
+  StrCpy $FontSize 13
+  System::Call 'user32::SendMessage(p $DirBox, i ${WM_SETFONT}, p $FontHandle, i 1)'
+
+  ; ربط الأزرار بالمعالجات
+  ${NSD_OnClick} $BtnNext   OnNext
+  ${NSD_OnClick} $BtnBack   OnBack
+  ${NSD_OnClick} $BtnCancel OnCancel
+  ${NSD_OnClick} $BtnBrowse OnBrowse
+FunctionEnd
+
+; ---------------------------------------------------------------------------
+;  رسم الحالة الحالية
+; ---------------------------------------------------------------------------
+Function PaintStep
+  System::Call 'user32::SendMessage(p $Panel, i ${WM_SETTEXT}, i 0, t "$ArtDir\panel-$Step.bmp")'
+  System::Call 'user32::SetWindowPos(p $Panel, p 0, i 0, i 56, i ${CASHME_ART}, i 544, i 0x0014)'
+  System::Call 'user32::SendMessage(p $Hdr, i ${WM_SETTEXT}, i 0, t "$ArtDir\hdr.bmp")'
+
+  ${If} $Step == 0
+    System::Call 'user32::ShowWindow(p $DirBox, i 0)'
+    System::Call 'user32::ShowWindow(p $BtnBrowse, i 0)'
+    System::Call 'user32::ShowWindow(p $BarTrack, i 0)'
+    System::Call 'user32::ShowWindow(p $BarFill, i 0)'
+    System::Call 'user32::ShowWindow(p $BtnBack, i 0)'
+    System::Call 'user32::ShowWindow(p $BtnCancel, i 0)'
+    System::Call 'user32::ShowWindow(p $BtnNext, i 1)'
+    System::Call 'user32::SetWindowText(p $BtnNext, t "متابعة")'
+    System::Call 'user32::SetWindowText(p $LblTitle, t "مرحباً بك في CASH ME")'
+    System::Call 'user32::SetWindowText(p $LblSub, t "نظام المبيعات ونقاط البيع الأسرع في مصر.$\r$\n$\r$\n• شاشة بيع بالباركود وتقارير أرباح لحظية$\r$\n• فواتير حرارية 80mm و A4 بتصميم باسم متجرك$\r$\n• نسخ احتياطي واستعادة بضغطة واحدة$\r$\n$\r$\nالتثبيت يستغرق أقل من دقيقة، والبرنامج يعمل بدون إنترنت.")'
+    System::Call 'user32::SetWindowText(p $LblStatus, t "الإصدار ${VERSION} — جاهز للتثبيت")'
+    System::Call 'user32::SetWindowText(p $LabStep, t "${CASHME_SIGN}")'
+  ${ElseIf} $Step == 1
+    System::Call 'user32::ShowWindow(p $DirBox, i 1)'
+    System::Call 'user32::ShowWindow(p $BtnBrowse, i 1)'
+    System::Call 'user32::ShowWindow(p $BarTrack, i 0)'
+    System::Call 'user32::ShowWindow(p $BarFill, i 0)'
+    System::Call 'user32::ShowWindow(p $BtnBack, i 1)'
+    System::Call 'user32::ShowWindow(p $BtnCancel, i 1)'
+    System::Call 'user32::SetWindowText(p $BtnNext, t "تثبيت الآن")'
+    System::Call 'user32::SetWindowText(p $LblTitle, t "اختر مكان التثبيت")'
+    System::Call 'user32::SetWindowText(p $LblSub, t "يمكنك ترك المجلد الافتراضي أو اختيار مجلد آخر.$\r$\n$\r$\nالمساحة المطلوبة حوالي 120 ميجابايت، ولا يحتاج البرنامج صلاحيات مدير.")'
+    System::Call 'user32::SetWindowText(p $LblStatus, t "مجلد التثبيت الحالي")'
+    System::Call 'user32::SetWindowText(p $LabStep, t "الخطوة 2 من 3")'
+  ${ElseIf} $Step == 2
+    System::Call 'user32::ShowWindow(p $DirBox, i 0)'
+    System::Call 'user32::ShowWindow(p $BtnBrowse, i 0)'
+    System::Call 'user32::ShowWindow(p $BarTrack, i 1)'
+    System::Call 'user32::ShowWindow(p $BarFill, i 1)'
+    System::Call 'user32::ShowWindow(p $BtnBack, i 0)'
+    System::Call 'user32::ShowWindow(p $BtnCancel, i 0)'
+    System::Call 'user32::ShowWindow(p $BtnNext, i 0)'
+    System::Call 'user32::SetWindowText(p $LblTitle, t "جاري التثبيت…")'
+    System::Call 'user32::SetWindowText(p $LblSub, t "لحظات قليلة ويصبح البرنامج جاهزاً على جهازك.$\r$\n$\r$\nلا تغلق النافذة حتى تنتهي العملية.")'
+    System::Call 'user32::SetWindowText(p $LblStatus, t "جاري نسخ ملفات البرنامج…")'
+    System::Call 'user32::SetWindowText(p $LabStep, t "الخطوة 3 من 3")'
+  ${Else}
+    System::Call 'user32::ShowWindow(p $DirBox, i 0)'
+    System::Call 'user32::ShowWindow(p $BtnBrowse, i 0)'
+    System::Call 'user32::ShowWindow(p $BarTrack, i 1)'
+    System::Call 'user32::ShowWindow(p $BarFill, i 1)'
+    System::Call 'user32::ShowWindow(p $BtnBack, i 0)'
+    System::Call 'user32::ShowWindow(p $BtnCancel, i 0)'
+    System::Call 'user32::ShowWindow(p $BtnNext, i 1)'
+    System::Call 'user32::SetWindowText(p $BtnNext, t "إنهاء")'
+    System::Call 'user32::SetWindowText(p $LblTitle, t "تم تثبيت CASH ME بنجاح")'
+    System::Call 'user32::SetWindowText(p $LblSub, t "البرنامج جاهز للعمل الآن.$\r$\n$\r$\nاضغط «إنهاء» لتظهر لك جولة سريعة بالصور تشرح أهم الشاشات، ثم يُفتح البرنامج تلقائياً على شاشة إنشاء حساب المالك.")'
+    System::Call 'user32::SetWindowText(p $LblStatus, t "البرنامج جاهز — اضغط إنهاء")'
+    System::Call 'user32::SetWindowText(p $LabStep, t "${CASHME_SIGN}")'
+  ${EndIf}
+FunctionEnd
+
+Function SetProgress
+  ; $R0 = percent
+  System::Call 'user32::SetWindowText(p $BarFill, i 0, t "$ArtDir\bar-fill.bmp")'
+  IntOp $R1 $R0 * 466
+  IntOp $R1 $R1 / 100
+  System::Call 'user32::SetWindowPos(p $BarFill, p 0, i 374, i 470, i $R1, i 8, i 0x0014)'
+  System::Call 'user32::UpdateWindow(p $HWNDPARENT)'
+FunctionEnd
+
+; ---------------------------------------------------------------------------
+;  الأزرار
+; ---------------------------------------------------------------------------
+Function OnBrowse
+  ${If} $Step == 1
+    nsDialogs::SelectFolderDialog "اختر مجلد التثبيت" "$LOCALAPPDATA\Programs"
+    Pop $R2
+    ${If} $R2 != "error"
+      StrCpy $INSTDIR "$R2\CASH ME"
+      System::Call 'user32::SetWindowText(p $DirBox, t "$INSTDIR")'
+    ${EndIf}
+  ${EndIf}
+FunctionEnd
+
+Function OnCancel
+  MessageBox MB_YESNO|MB_ICONQUESTION "هل تريد إلغاء التثبيت؟" IDNO done
+  Quit
+  done:
+FunctionEnd
+
+Function OnBack
+  ${If} $Step == 1
+    StrCpy $Step 0
+    Call PaintStep
+  ${EndIf}
+FunctionEnd
+
+Function OnNext
+  ${If} $Step == 0
+    StrCpy $Step 1
+    Call PaintStep
+  ${ElseIf} $Step == 1
+    StrCpy $Step 2
+    Call PaintStep
+    Call DoInstall
+  ${ElseIf} $Step == 3
+    HideWindow
+    Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
+    Quit
+  ${EndIf}
+FunctionEnd
+
+; ---------------------------------------------------------------------------
+;  التثبيت
+; ---------------------------------------------------------------------------
+Function DoInstall
+  System::Call 'user32::SetWindowText(p $LblStatus, i 0, t "جاري فك ضغط ملفات البرنامج…")'
+  StrCpy $0 8
+  Call SetProgress
+
+  CreateDirectory "$INSTDIR"
+  SetOutPath "$PLUGINSDIR"
+  File /oname=cashme-app.7z "${APP_64}"
+
+  HideWindow
+  ExecWait '"$PLUGINSDIR\7za.exe" x "$PLUGINSDIR\cashme-app.7z" -o"$INSTDIR" -y' $R3
+  BringToFront
+  Delete "$PLUGINSDIR\cashme-app.7z"
+  StrCpy $0 80
+  Call SetProgress
+
+  System::Call 'user32::SetWindowText(p $LblStatus, i 0, t "إنشاء الاختصارات…")'
+  CreateShortCut "$DESKTOP\CASH ME.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
+  CreateDirectory "$SMPROGRAMS\CASH ME"
+  CreateShortCut "$SMPROGRAMS\CASH ME\CASH ME.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
+  WriteUninstaller "$INSTDIR\Uninstall CASH ME.exe"
+  CreateShortCut "$SMPROGRAMS\CASH ME\إزالة CASH ME.lnk" "$INSTDIR\Uninstall CASH ME.exe"
+
+  System::Call 'user32::SetWindowText(p $LblStatus, i 0, t "تسجيل البرنامج في النظام…")'
+  WriteRegStr HKCU "Software\CASH ME" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "DisplayName" "${PRODUCT_NAME} ${VERSION}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "Publisher" "${CASHME_SIGN}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "DisplayIcon" "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "UninstallString" '"$INSTDIR\Uninstall CASH ME.exe"'
+  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "NoModify" 1
+  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "NoRepair" 1
+
+  StrCpy $0 100
+  Call SetProgress
+  Sleep 350
+  StrCpy $Step 3
+  Call PaintStep
+FunctionEnd
+
+; ---------------------------------------------------------------------------
+;  الصفحة الوحيدة
+; ---------------------------------------------------------------------------
+Function ShowMain
+  nsDialogs::Create 1018
+  Pop $0
+  ${If} $0 == error
+    Abort
+  ${EndIf}
+  System::Call 'user32::ShowWindow(p $0, i 0)'
+
+  StrCpy $Step 0
+  Call CreateUi
+  Call PaintStep
+FunctionEnd
+
+Function LeaveMain
+FunctionEnd
+
+Page custom ShowMain LeaveMain
+
+; ---------------------------------------------------------------------------
+;  الإزالة
+; ---------------------------------------------------------------------------
+Section "Install"
+  ; التثبيت يتم من الواجهة أعلاه
+SectionEnd
+
+Section "Uninstall"
+  Delete "$DESKTOP\CASH ME.lnk"
+  RMDir /r "$SMPROGRAMS\CASH ME"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME"
+  DeleteRegKey HKCU "Software\CASH ME"
+  RMDir /r "$INSTDIR"
+SectionEnd
+
+!endif ; CASHME_CUSTOM_NSI

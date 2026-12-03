@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, ensureSchema } from "@/db";
 import { invoices, parties, records } from "@/db/schema";
 
 export async function POST(request: Request) {
+  await ensureSchema();
   try {
     const body = await request.json() as { partyId: string; invoiceId?: number; amount: number; paymentMethod: string; userName: string };
     if (!body.partyId || !Number.isFinite(body.amount) || body.amount <= 0) return NextResponse.json({ error: "أدخل مبلغ تحصيل صحيحاً" }, { status: 400 });

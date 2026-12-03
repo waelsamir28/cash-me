@@ -40,12 +40,10 @@ export const modules: ModuleDefinition[] = [
   { id: "users", title: "المستخدمون والصلاحيات", icon: "shield", color: "#334155", target: "users", group: "إعدادات النظام" },
   { id: "screenNotes", title: "ملاحظات الشاشات", icon: "note", color: "#0f766e", target: "module:screenNotes", group: "إعدادات النظام" },
   { id: "backup", title: "النسخ الاحتياطي", icon: "backup", color: "#0f766e", target: "module:database", group: "إعدادات النظام" },
-  { id: "activation", title: "حالة الاشتراك والتفعيل", icon: "badge", color: "#3730a3", target: "module:activation", group: "إعدادات النظام" },
   { id: "database", title: "ربط قاعدة البيانات", icon: "database", color: "#0369a1", target: "module:database", group: "إعدادات النظام" },
   { id: "reports", title: "التقارير", icon: "chart", color: "#7c3aed", target: "reports", group: "التقارير والتحليلات" },
   { id: "parties", title: "العملاء والموردين", icon: "users", color: "#0891b2", target: "parties", group: "العمليات الرئيسية" },
   { id: "settingsHome", title: "الإعدادات", icon: "settings", color: "#475569", target: "settings", group: "إعدادات النظام" },
-  { id: "activateHome", title: "تفعيل البرنامج", icon: "badge", color: "#4338ca", target: "module:activation", group: "إعدادات النظام" },
 ];
 
 export const menuLabels: Record<string, { title: string; icon: string }> = {

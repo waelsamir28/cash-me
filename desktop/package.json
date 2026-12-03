@@ -1,53 +1,86 @@
 {
-  "name": "cashyou-desktop",
-  "version": "1.9.1",
-  "description": "CASH YOU — كاش يو | نظام المبيعات ونقاط البيع (Windows Desktop)",
+  "name": "cash-me-desktop",
+  "version": "3.2.2",
+  "description": "CASH ME — نظام المبيعات ونقاط البيع (Windows Desktop)",
   "main": "main.js",
-  "author": "م/وائل الجمال",
+  "author": "م/ وائل الجمال",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis portable"
+    "dist": "electron-builder --win nsis portable --publish never"
   },
   "devDependencies": {
     "electron": "^33.2.0",
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.cashyou.pos",
-    "productName": "CASH YOU",
+    "appId": "com.cashme.pos",
+    "productName": "CASH ME",
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "build"
     },
     "files": [
       "main.js",
-      "package.json",
-      "app/**/*"
+      "ui.js",
+      "preload.js",
+      "package.json"
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
-      "artifactName": "${productName}-${version}-${arch}.${ext}"
+      "artifactName": "CASH-ME-${version}-${arch}.${ext}",
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "CASH YOU"
+      "shortcutName": "CASH ME",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "differentialPackage": false,
+      "installerLanguages": [
+        "ar_SA"
+      ],
+      "uninstallDisplayName": "CASH ME ${version}",
+      "artifactName": "CASH-ME-${version}-Setup.${ext}",
+      "warningsAsErrors": false,
+      "include": "build/installer.nsh"
     },
     "portable": {
-      "artifactName": "${productName}-${version}-Portable.${ext}"
+      "artifactName": "CASH-ME-${version}-Portable.${ext}"
     },
-    "publish": [
+    "copyright": "CASH ME — م/ وائل الجمال | 01222355769",
+    "extraResources": [
       {
-        "provider": "github",
-        "owner": "waelalgamal",
-        "repo": "cashyou"
+        "from": "payload",
+        "to": "app/app"
+      },
+      {
+        "from": "tour",
+        "to": "tour"
       }
-    ]
+    ],
+    "asar": true,
+    "compression": "normal"
   }
 }

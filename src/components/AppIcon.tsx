@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Activity, AlertTriangle, ArrowLeftRight, BadgeCheck, Banknote, Barcode, Boxes, CalendarDays,
+  Activity, PanelRightClose, PanelRightOpen, AlertTriangle, ArrowLeftRight, BadgeCheck, Banknote, Barcode, Boxes, CalendarDays,
   ChartNoAxesCombined, Check, ChevronLeft, ChevronRight, CircleDollarSign, ClipboardCheck,
   Contact, Database, DatabaseBackup, Files, Home, Maximize2, Menu, Minimize2, Minus, Monitor,
   PackagePlus, Palette, Plus, Presentation, Printer, ReceiptText, RotateCcw, ScanBarcode,
@@ -20,7 +20,7 @@ const icons: Record<string, LucideIcon> = {
   scan: ScanBarcode, search: Search, settings: Settings2, shield: ShieldCheck,
   shopping: ShoppingCart, square: Square, note: StickyNote, store: Store, trending: TrendingUp,
   truck: Truck, return: Undo2, users: Users, volume: Volume2, mute: VolumeX,
-  wallet: WalletCards, close: X,
+  wallet: WalletCards, close: X, railHide: PanelRightClose, railShow: PanelRightOpen,
 };
 
 export function AppIcon({ name, size = 20, strokeWidth = 1.9 }: { name: string; size?: number; strokeWidth?: number }) {

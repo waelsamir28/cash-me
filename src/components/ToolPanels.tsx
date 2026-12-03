@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import JsBarcode from "jsbarcode";
 import { BadgeCheck, Check, Cloud, Copy, Database, Download, HardDrive, Link2, ShieldCheck, Upload, Wifi } from "lucide-react";
 import { usePos } from "./store";
 import { AppIcon } from "./AppIcon";
 import { Toggle } from "./ui";
-import { generateLicenseKey, licensePlans } from "@/lib/license";
+import { licensePlans, verifyLicenseKey } from "@/lib/license";
 import type { AppSettings, Product } from "@/lib/types";
 
 function ToolShell({ title, eyebrow, description, children }: { title: string; eyebrow: string; description: string; children: ReactNode }) {
@@ -31,21 +32,50 @@ function DesignedBarcodeLabel({ product, options }: { product: Product; options:
 
 export function ActivationTool() {
   const { settings, updateSettings, notify, products, invoices, parties, users } = usePos();
-  const [plan, setPlan] = useState(0);
-  const [key, setKey] = useState(settings.license.key);
+  const [key, setKey] = useState("");
   const [hardware, setHardware] = useState("");
   const [error, setError] = useState("");
-  useEffect(() => { let id = localStorage.getItem("cashyou-hardware"); if (!id) { id = `CY-${crypto.randomUUID().slice(0, 8).toUpperCase()}-${navigator.hardwareConcurrency ?? 4}C`; localStorage.setItem("cashyou-hardware", id); } setHardware(id); }, []);
+  const [celebrate, setCelebrate] = useState(false);
+  useEffect(() => {
+    let id = localStorage.getItem("cashyou-hardware");
+    if (!id) { id = `CY-${crypto.randomUUID().slice(0, 8).toUpperCase()}-${navigator.hardwareConcurrency ?? 4}C`; localStorage.setItem("cashyou-hardware", id); }
+    setHardware(id);
+  }, []);
   const activate = () => {
-    const selected = licensePlans[plan];
     const entered = key.trim().toUpperCase();
-    const valid = entered === generateLicenseKey(hardware, selected.code) || entered === selected.legacyKey || (selected.id === "مدى الحياة" && entered === "CASHYOU-LIFE-WAEL");
-    if (!valid) { setError("مفتاح الترخيص لا يطابق كود هذا الجهاز والباقة المختارة"); return; }
-    const expiry = selected.years ? new Date(Date.now() + selected.years * 365 * 86400000).toLocaleDateString("ar-EG") : "بدون انتهاء";
-    updateSettings({ license: { plan: selected.id, key: entered, expiry, status: "licensed" } }); setError(""); setKey(entered); notify(`تم تفعيل ${selected.title} وإلغاء حدود النسخة التجريبية`);
+    const plan = licensePlans.find((item) => verifyLicenseKey(hardware, item.code, entered));
+    if (!plan) { setError("الكود غير صحيح لهذا الجهاز. تواصل مع الدعم لتحصل على كودك."); return; }
+    const expiry = plan.years ? new Date(Date.now() + plan.years * 365 * 86400000).toLocaleDateString("ar-EG") : "بدون انتهاء";
+    updateSettings({ license: { plan: plan.id, key: entered, expiry, status: "licensed" } });
+    setError(""); setCelebrate(true);
+    window.setTimeout(() => setCelebrate(false), 6000);
+    notify(`تم تفعيل ${plan.title} وإلغاء حدود النسخة التجريبية`);
   };
   const usage = [{ label: "الأصناف", value: products.length }, { label: "الفواتير", value: invoices.length }, { label: "العملاء", value: parties.filter((party) => party.type === "customer" && party.id !== "c0").length }, { label: "المستخدمون", value: users.length }];
-  return <ToolShell eyebrow="ترخيص مرتبط بالجهاز" title="تفعيل برنامج CASH YOU" description="اختر الباقة وأدخل الكود الصادر لكود جهازك من مولّد التفعيل الخارجي."><section className="activation-page-hero"><div className="activation-brand"><span><BadgeCheck size={32} /></span><div><strong>{settings.license.status === "licensed" ? "النسخة الحالية مرخصة" : "النسخة التجريبية — حد 20 لكل نوع"}</strong><small>{settings.license.plan} — {settings.license.expiry}</small></div></div><label className="hardware-id"><span>كود الجهاز الذي ترسله للمسؤول</span><div><code dir="ltr">{hardware || "جاري إنشاء المعرّف..."}</code><button onClick={() => { void navigator.clipboard?.writeText(hardware); notify("تم نسخ كود الجهاز", "info"); }}><Copy size={16} /></button></div></label></section>{settings.license.status === "trial" && <div className="trial-usage-grid">{usage.map((item) => <div key={item.label}><span>{item.label}</span><strong>{item.value} / 20</strong><i><b style={{ width: `${Math.min(100, item.value / 20 * 100)}%` }} /></i></div>)}</div>}<div className="pricing-grid activation-page-plans">{licensePlans.map((item, index) => <button key={item.id} className={`pricing-card ${plan === index ? "selected" : ""}`} onClick={() => { setPlan(index); setError(""); }}><span className="plan-check">{plan === index && <Check size={14} />}</span><small>{item.text}</small><h3>{item.title}</h3><div className="plan-price"><strong>{item.price.toLocaleString("ar-EG")}</strong><span>ج.م</span></div><ul>{item.features.map((feature) => <li key={feature}><Check size={13} />{feature}</li>)}</ul></button>)}</div><section className="activation-page-key"><label><span>كود التفعيل الخاص بهذا الجهاز والباقة</span><input value={key} onChange={(event) => setKey(event.target.value)} dir="ltr" placeholder="CASHYOU-1Y-XXXXXXXX-XXXXXXXX" /></label><button className="primary-button" onClick={activate}><ShieldCheck size={18} />تفعيل البرنامج</button></section>{error && <div className="form-error">{error}</div>}<p className="activation-note">النسخة التجريبية تسمح بحد أقصى 20 صنفاً و20 فاتورة و20 عميلاً و20 مورداً و20 مستخدماً و20 تصنيفاً وسجلاً. التفعيل يزيل هذه الحدود فوراً.</p></ToolShell>;
+  const licensed = settings.license.status === "licensed";
+  return <ToolShell eyebrow="شاشة الدعم الفني — غير ظاهرة في القوائم" title="تفعيل برنامج CASH ME" description="فعّل نسختك بالتواصل مع الدعم الفني، ثم أدخل كود التفعيل الذي يصلك واضغط تفعيل.">
+    <section className="activation-page-hero"><div className="activation-brand"><span><BadgeCheck size={32} /></span><div><strong>{licensed ? "النسخة الحالية مرخصة" : "النسخة التجريبية — حد 20 لكل نوع"}</strong><small>{licensed ? `${settings.license.plan} — ${settings.license.expiry}` : "التفعيل يلغي كل الحدود فوراً"}</small></div></div><label className="hardware-id"><span>كود الجهاز (أرسله للدعم)</span><div><code dir="ltr">{hardware || "جاري إنشاء المعرّف..."}</code><button onClick={() => { void navigator.clipboard?.writeText(hardware); notify("تم نسخ كود الجهاز", "info"); }}><Copy size={16} /></button></div></label></section>
+    {!licensed && <div className="trial-usage-grid">{usage.map((item) => <div key={item.label}><span>{item.label}</span><strong>{item.value} / 20</strong><i><b style={{ width: `${Math.min(100, item.value / 20 * 100)}%` }} /></i></div>)}</div>}
+    <section className="support-activate-card">
+      <div className="support-activate-head">
+        <span className="support-activate-icon"><ShieldCheck size={26} /></span>
+        <div><h3>اطلب تفعيل نسختك من الدعم الفني</h3><p>أرسل كود الجهاز الظاهر بالأعلى عبر واتساب، وسيصلك كود التفعيل الخاص بجهازك بعد إتمام الاشتراك.</p></div>
+      </div>
+      <div className="support-activate-actions">
+        <a className="primary-button" href={`https://wa.me/201222355769?text=${encodeURIComponent(`أرغب في تفعيل برنامج CASH ME — كود الجهاز: ${hardware}`)}`} target="_blank" rel="noreferrer"><BadgeCheck size={18} />تواصل مع الدعم للتفعيل</a>
+        <a className="secondary-button" href="tel:01222355769"><Copy size={16} />01222355769</a>
+      </div>
+      <p className="support-activate-note">تنفيذ م/ وائل الجمال — التفعيل يتم من الدعم الفني فقط.</p>
+    </section>
+    <section className="activation-page-key"><label><span>كود التفعيل</span><input value={key} onChange={(event) => setKey(event.target.value)} dir="ltr" placeholder="CASHYOU-XXXX-XXXXXXXX-XXXXXXXX" /></label><button className="primary-button" onClick={activate}><ShieldCheck size={18} />تفعيل البرنامج</button></section>
+    {error && <div className="form-error">{error}</div>}
+    <p className="activation-note">النسخة التجريبية تسمح بحد أقصى 20 صنفاً و20 فاتورة و20 عميلاً و20 مورداً و20 مستخدماً و20 تصنيفاً وسجلاً. التفعيل يزيل هذه الحدود فوراً.</p>
+    <AnimatePresence>{celebrate && <motion.div className="license-celebration" initial={{ opacity: 0, y: 24, scale: .92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: .95 }}>
+      <img src="/app-logo.png" alt="" />
+      <div><strong>ألف مبروك! تم تفعيل CASH ME</strong><span>{settings.license.plan} — {settings.license.expiry}</span><small>كل حدود النسخة التجريبية أُلغيت الآن. شكراً لثقتك بنا.</small></div>
+      <button onClick={() => setCelebrate(false)}>تم</button>
+    </motion.div>}</AnimatePresence>
+  </ToolShell>;
 }
 
 export function DatabaseTool() {
@@ -66,5 +96,5 @@ export function DatabaseTool() {
     try { const content = JSON.parse(await file.text()) as unknown; const response = await fetch("/api/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(content) }); const result = await response.json() as { message?: string; error?: string }; if (!response.ok) throw new Error(result.error); await refresh(); notify(result.message ?? "تمت الاستعادة"); }
     catch (error) { notify(error instanceof Error ? error.message : "ملف غير صالح", "error"); }
   };
-  return <ToolShell eyebrow="محلي أو سحابي" title="ربط قاعدة البيانات والنسخ الاحتياطي" description="إدارة الاتصال واختباره وتنزيل نسخة كاملة أو استعادتها من صفحة واحدة."><div className="connection-modes database-page-modes"><button className={connection.mode === "local" ? "active" : ""} onClick={() => setConnection({ mode: "local" })}><HardDrive size={27} /><strong>ربط قاعدة البيانات المحلية</strong><span>ملف بيانات على هذا الجهاز مع نسخ واستعادة</span></button><button className={connection.mode === "cloud" ? "active" : ""} onClick={() => setConnection({ mode: "cloud" })}><Cloud size={27} /><strong>ربط قاعدة البيانات السحابية</strong><span>رابط اتصال مباشر واختبار مزامنة عن بُعد</span></button></div>{connection.mode === "local" ? <div className="connection-form database-page-form"><label><span>مسار ملف قاعدة البيانات المحلية</span><div className="path-input"><input value={connection.localPath} onChange={(event) => setConnection({ localPath: event.target.value })} dir="ltr" /><label className="file-picker">اختيار<input type="file" accept=".db,.sqlite,.sqlite3" onChange={(event) => { const file = event.target.files?.[0]; if (file) setConnection({ localPath: file.name }); }} /></label></div></label><div className="backup-actions"><a className="secondary-button" href="/api/backup" download><Download size={16} />تنزيل نسخة احتياطية</a><button className="secondary-button" onClick={() => restoreRef.current?.click()}><Upload size={16} />استعادة نسخة</button><input ref={restoreRef} hidden type="file" accept=".json" onChange={(event) => void restore(event.target.files?.[0])} /></div></div> : <div className="connection-form database-page-form"><label><span>URL / Connection String</span><div className="path-input"><Link2 size={17} /><input type="password" value={connection.cloudUrl} onChange={(event) => setConnection({ cloudUrl: event.target.value })} placeholder="postgresql://user:password@host:5432/database" dir="ltr" /></div></label></div>}<div className="connection-status database-page-status"><span><Wifi size={16} />حالة الاتصال والمزامنة</span><strong>{status}</strong></div><button className="primary-button database-test-button" disabled={testing} onClick={() => void test()}><Database size={17} />{testing ? "جاري الاختبار..." : "اختبار الاتصال وحفظ"}</button></ToolShell>;
+  return <ToolShell eyebrow="محلي أو سحابي" title="ربط قاعدة البيانات والنسخ الاحتياطي" description="إدارة الاتصال واختباره وتنزيل نسخة كاملة أو استعادتها من صفحة واحدة."><div className="connection-modes database-page-modes"><button className={connection.mode === "local" ? "active" : ""} onClick={() => setConnection({ mode: "local" })}><HardDrive size={27} /><strong>ربط قاعدة البيانات المحلية</strong><span>ملف بيانات على هذا الجهاز مع نسخ واستعادة</span></button><button className={connection.mode === "cloud" ? "active" : ""} onClick={() => setConnection({ mode: "cloud" })}><Cloud size={27} /><strong>ربط قاعدة البيانات السحابية</strong><span>رابط اتصال مباشر واختبار مزامنة عن بُعد</span></button></div>{connection.mode === "local" ? <div className="connection-form database-page-form"><label><span>مسار ملف قاعدة البيانات المحلية</span><div className="path-input"><input value={connection.localPath} onChange={(event) => setConnection({ localPath: event.target.value })} dir="ltr" /><label className="file-picker">اختيار<input type="file" accept=".db,.sqlite,.sqlite3" onChange={(event) => { const file = event.target.files?.[0]; if (file) setConnection({ localPath: file.name }); }} /></label></div></label><div className="backup-actions"><a className="secondary-button" href="/api/backup" download onClick={(event) => { if (!window.confirm("تحتوي النسخة الاحتياطية على بيانات متجر حساسة وغير مشفّرة. احفظها في مكان آمن. هل تريد تنزيلها؟")) event.preventDefault(); }}><Download size={16} />تنزيل نسخة احتياطية</a><button className="secondary-button" onClick={() => restoreRef.current?.click()}><Upload size={16} />استعادة نسخة</button><input ref={restoreRef} hidden type="file" accept=".json" onChange={(event) => void restore(event.target.files?.[0])} /></div></div> : <div className="connection-form database-page-form"><label><span>URL / Connection String</span><div className="path-input"><Link2 size={17} /><input type="password" value={connection.cloudUrl} onChange={(event) => setConnection({ cloudUrl: event.target.value })} placeholder="postgresql://user:password@host:5432/database" dir="ltr" /></div></label></div>}<div className="connection-status database-page-status"><span><Wifi size={16} />حالة الاتصال والمزامنة</span><strong>{status}</strong></div><button className="primary-button database-test-button" disabled={testing} onClick={() => void test()}><Database size={17} />{testing ? "جاري الاختبار..." : "اختبار الاتصال وحفظ"}</button></ToolShell>;
 }

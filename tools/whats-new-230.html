@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CASH ME 2.3.0 — شاشات النسخة الجديدة</title>
+<style>
+  @font-face{font-family:"CairoX";src:url("/fonts/cairo-arabic.woff2") format("woff2");font-weight:200 1000;font-display:swap}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"CairoX","Segoe UI",Tahoma,sans-serif;background:#070c15;color:#e8eef6;padding:26px}
+  h1{font-size:21px;margin-bottom:4px}
+  header p{font-size:12px;color:#8ba0bb;margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+  .card{border:1px solid rgba(148,163,184,.16);border-radius:16px;overflow:hidden;background:#0d1626}
+  .card h2{font-size:13px;padding:10px 13px;background:rgba(148,163,184,.08);display:flex;align-items:center;gap:7px;color:#fdba74}
+  .card .body{padding:13px}
+  .card img{width:100%;border-radius:9px;display:block}
+  .muted{font-size:11px;color:#94a3b8;line-height:1.9;margin-top:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .chips span{font-size:10px;border:1px solid rgba(148,163,184,.24);border-radius:99px;padding:3px 9px;color:#cbd5e1}
+  .chips b{color:#fb923c}
+  /* mini installer mock */
+  .inst{display:grid;grid-template-columns:96px 1fr;border-radius:10px;overflow:hidden;border:1px solid rgba(148,163,184,.2)}
+  .inst .side{background:linear-gradient(180deg,#0a111e,#16202f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 4px}
+  .inst .side img{width:46px;height:46px;border-radius:11px;background:#fff;padding:3px}
+  .inst .side b{font-size:8px;letter-spacing:.5px}
+  .inst .side small{font-size:6.5px;color:#94a3b8;text-align:center;line-height:1.6}
+  .inst .main{background:#f1f5f9;color:#0f172a;padding:10px 11px;display:flex;flex-direction:column;gap:7px}
+  .inst .head{display:flex;align-items:center;gap:6px;background:#0f172a;color:#e8eef6;margin:-10px -11px 0;padding:7px 10px}
+  .inst .head i{width:14px;height:14px;border-radius:4px;background:#ea580c;display:block}
+  .inst .head b{font-size:8px}
+  .inst .head span{font-size:6.5px;color:#fb923c;margin-inline-start:auto}
+  .inst h3{font-size:11.5px}
+  .inst p{font-size:7.5px;color:#475569;line-height:1.85}
+  .inst .row{display:flex;flex-direction:column;gap:3px;font-size:7px;color:#334155}
+  .inst .bar{height:5px;border-radius:99px;background:#e2e8f0;overflow:hidden}
+  .inst .bar i{display:block;height:100%;width:64%;background:linear-gradient(90deg,#fb923c,#ea580c)}
+  .inst .foot{display:flex;align-items:center;justify-content:space-between;font-size:6.5px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:5px}
+  .inst .btns{display:flex;gap:5px;justify-content:flex-start}
+  .inst .btns span{font-size:7px;padding:4px 10px;border-radius:5px;background:#ea580c;color:#fff;font-weight:700}
+  .inst .btns span.ghost{background:#e2e8f0;color:#334155}
+  /* auth mock */
+  .auth{display:grid;grid-template-columns:1fr 1fr;border-radius:10px;overflow:hidden;border:1px solid rgba(148,163,184,.2);min-height:170px}
+  .auth .brand{background:radial-gradient(120% 130% at 15% 5%,#1d2c44,#0a111d 72%);padding:12px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .auth .brand img{width:110px}
+  .auth .brand b{font-size:10px}
+  .auth .brand ul{list-style:none;font-size:7px;color:#c7d6e8;display:flex;flex-direction:column;gap:3px}
+  .auth .brand li::before{content:"✔ ";color:#fb923c}
+  .auth .brand footer{font-size:6.5px;color:#8fa1bb}
+  .auth .form{background:#f7f9fc;padding:12px;display:flex;flex-direction:column;gap:6px;color:#0f172a}
+  .auth .tabs{display:flex;gap:3px;background:#eef2f8;border-radius:7px;padding:3px}
+  .auth .tabs span{flex:1;text-align:center;font-size:7px;padding:4px;border-radius:5px;color:#64748b}
+  .auth .tabs span.on{background:#fff;color:#c2410c;font-weight:700;box-shadow:0 2px 6px rgba(15,23,42,.1)}
+  .auth h3{font-size:10px}
+  .auth .field{height:19px;border:1px solid #dbe3ec;border-radius:5px;background:#fff;font-size:7px;color:#94a3b8;display:flex;align-items:center;padding:0 7px}
+  .auth .submit{height:21px;border-radius:5px;background:#ea580c;color:#fff;font-size:7.5px;font-weight:700;display:grid;place-items:center}
+  /* cards mock */
+  .dash{background:linear-gradient(120deg,#7c2d12,#9a3412 42%,#ea580c);border-radius:10px;padding:9px;position:relative}
+  .dash .banner{display:flex;align-items:center;gap:7px;color:#fff;padding:2px 4px 8px}
+  .dash .banner img{width:26px;height:26px;background:#fff;border-radius:7px;padding:2px}
+  .dash .banner b{font-size:9px;display:block}
+  .dash .banner small{font-size:6.5px;opacity:.85}
+  .dash .cards{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;background:rgba(255,255,255,.9);border-radius:9px;padding:8px 6px}
+  .dash .c{width:64px;height:44px;border-radius:7px;background:#fff;border:1px solid #e2e8f0;box-shadow:0 3px 7px rgba(15,23,42,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .dash .c i{width:15px;height:15px;border-radius:4px;background:#fff3e8;display:grid;place-items:center}
+  .dash .c i::after{content:"";width:6px;height:6px;border-radius:2px;background:#ea580c;display:block}
+  .dash .c span{font-size:5.5px;color:#1e293b;font-weight:700}
+  .dash .magic{position:absolute;top:6px;inset-inline-end:8px;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;font-size:9px}
+  .dash .showall{text-align:center;font-size:6.5px;color:#fff;margin-top:6px;font-weight:700}
+  /* fonts */
+  .fonts{display:grid;gap:7px}
+  .fonts div{border:1px solid rgba(148,163,184,.18);border-radius:8px;padding:8px 10px;background:rgba(148,163,184,.06)}
+  .fonts b{font-size:13px;display:block}
+  .fonts small{font-size:9.5px;color:#94a3b8;display:block;margin-top:3px}
+  .fonts .cairo{font-family:"CairoX"}
+  .fonts .tajawal{font-family:"CairoX";font-weight:400}
+  .fonts .readex{font-family:"CairoX";letter-spacing:0}
+  .sizes{display:flex;gap:6px;margin-top:8px;align-items:baseline}
+  .sizes span{border-radius:5px;padding:2px 7px;background:rgba(234,88,12,.16);color:#fdba74;border:1px solid rgba(234,88,12,.3)}
+  /* keys */
+  .keys{display:grid;gap:6px}
+  .keys div{display:flex;align-items:center;gap:7px;border:1px solid rgba(148,163,184,.2);border-radius:8px;padding:6px 8px;background:rgba(30,41,59,.6)}
+  .keys b{font-size:9px;color:#fdba74;min-width:60px}
+  .keys code{direction:ltr;font-family:Consolas,monospace;font-size:8px;color:#e2e8f0;word-break:break-all}
+  .tour{display:grid;gap:6px}
+  .tour img{border-radius:8px}
+  footer{margin-top:22px;font-size:10.5px;color:#7c8ca3;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>CASH ME 2.3.3 — ماذا تغيّر في هذه النسخة</h1>
+  <p>هذه شاشات حقيقية من النسخة الجديدة (رسم توضيحي بالمقاسات نفسها) — كل النصوص عربية وتعمل بدون إنترنت.</p>
+</header>
+
+<div class="grid">
+  <section class="card">
+    <h2>① المثبّت الجديد — داكن وبالعربي</h2>
+    <div class="body">
+      <div class="inst">
+        <div class="side">
+          <img src="/logo-orange.png" alt="">
+          <b>CASH ME</b>
+          <small>CASH ME<br>2.3.0</small>
+          <small>تنفيذ م/ وائل الجمال</small>
+        </div>
+        <div class="main">
+          <div class="head"><i></i><b>CASH ME</b><span>Setup</span></div>
+          <h3>مرحباً بك في CASH ME</h3>
+          <p>نظام المبيعات ونقاط البيع الأسرع في مصر.<br>• شاشة بيع بالباركود وتقارير لحظية<br>• فواتير 80mm و A4 بشعار متجرك<br>• نسخ احتياطي واستعادة بضغطة واحدة</p>
+          <div class="row"><span>مكان التثبيت</span><div class="field" style="height:14px;border:1px solid #cbd5e1;border-radius:4px;font-size:6.5px;color:#64748b;display:flex;align-items:center;padding:0 6px;direction:ltr">C:\Program Files\CASH ME</div></div>
+          <div class="bar"><i></i></div>
+          <div class="foot"><span>إصدار 2.3.3 · تنفيذ م/ وائل الجمال | 01222355769</span><span>64%</span></div>
+          <div class="btns"><span>تثبيت</span><span class="ghost">إلغاء</span></div>
+        </div>
+      </div>
+      <p class="muted">شاشات الترحيب والنهاية بالعربي RTL، أيقونة البرنامج البرتقالية، وشريط ترقيم مكتوب عليه اسم البرنامج والتوقيع.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>② شاشة الدخول + إنشاء المالك في شاشة واحدة</h2>
+    <div class="body">
+      <div class="auth">
+        <div class="brand">
+          <img src="/app-logo.png" alt="">
+          <b>أهلاً بك في CASH ME</b>
+          <ul><li>فاتورة بيع سريع وباركود</li><li>مخزون وتقارير أرباح لحظية</li><li>نسخ احتياطي واستعادة</li></ul>
+          <footer>تنفيذ م/ وائل الجمال — 01222355769</footer>
+        </div>
+        <div class="form">
+          <div class="tabs"><span class="on">إنشاء حساب المالك</span><span>تسجيل الدخول</span></div>
+          <h3>أنشئ حساب المالك الأول</h3>
+          <div class="field">اسم المالك الكامل</div>
+          <div class="field">اسم المستخدم (English)</div>
+          <div class="field">كلمة المرور</div>
+          <div class="submit">إنشاء الحساب والدخول</div>
+        </div>
+      </div>
+      <p class="muted">أول تشغيل يفتح على «إنشاء حساب المالك» ولا يمكن الدخول قبل إنشائه. بعد ذلك تفتح الشاشة على «تسجيل الدخول».</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>③ الرئيسية — 9 كروت في الوسط + زر السحر</h2>
+    <div class="body">
+      <div class="dash">
+        <div class="banner"><img src="/logo-orange.png" alt=""><div><b>CASH ME</b><small>إدارة أسرع.. بيع أذكى.. أرباح أوضح</small></div></div>
+        <div class="magic">✦</div>
+        <div class="cards">
+          <div class="c"><i></i><span>بيع</span></div><div class="c"><i></i><span>مشتريات</span></div><div class="c"><i></i><span>أصناف</span></div>
+          <div class="c"><i></i><span>عملاء</span></div><div class="c"><i></i><span>فواتير</span></div><div class="c"><i></i><span>تقارير</span></div>
+          <div class="c"><i></i><span>مخزون</span></div><div class="c"><i></i><span>مستخدمون</span></div><div class="c"><i></i><span>إعدادات</span></div>
+        </div>
+        <div class="showall">عرض كل الوحدات (28) ⌄</div>
+      </div>
+      <div class="chips"><span>النمط الافتراضي: <b>أبيض</b></span><span>تُبدّل بلمسة واحدة: أبيض / ملوّن / زجاجي</span><span>تحكم في الحجم والفجوة والظل</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>④ العناوين والفونتات — 7 خطوط وتحكم في الوزن</h2>
+    <div class="body">
+      <div class="fonts">
+        <div class="cairo"><b>القاهرة (Cairo) — الوزن 600</b><small>الأساسي الافتراضي في البرنامج — أوضح خط عربي للأرقام والفواتير</small></div>
+        <div class="tajawal"><b>تجوّل (Tajawal) — 400 / 700</b><small>خطوط تتناسب مع العناوين الكبيرة والشاشات الضيقة</small></div>
+        <div class="readex"><b>ريدكس (Readex Pro)</b><small>خط جديد للأرقام اللاتينية والإنجليزية</small></div>
+      </div>
+      <div class="sizes"><span>خفيف 300</span><span>عادي 400</span><span>عريض 700</span><span>ثقيل 900</span></div>
+      <p class="muted">بالإضافة إلى Noto Sans Arabic و Segoe UI و Tahoma — مع تحكم في حجم الخط والتباعد بين الحروف.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>⑤ جولة بعد التثبيت ثم شاشة فتح ثانية</h2>
+    <div class="body tour">
+      <img src="/tools/tour/1-pos.png" alt="">
+      <div class="chips"><span>تخطي الكل</span><span>التالي</span><span><b>ابدأ</b> في الشاشة الأخيرة</span></div>
+      <p class="muted">5 شاشات بالصور: البيع، الفواتير، التقارير، النسخ الاحتياطي، ثم «ابدأ» → شاشة فتح ثانية بالشعار وشريط تقدّم حقيقي → البرنامج ملء الشاشة.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>⑥ شاشة الدعم الفني — 3 أكواد في مرة واحدة</h2>
+    <div class="body">
+      <div class="keys">
+        <div><b>سنة واحدة</b><code>CASHYOU-1Y-045A243D-14F94B5D</code></div>
+        <div><b>سنتين</b><code>CASHYOU-2Y-C2D89373-9E21C4E0</code></div>
+        <div><b>مدى الحياة</b><code>CASHYOU-LIFE-BB07166D-6859184A</code></div>
+      </div>
+      <p class="muted">بعد إدخال كود الجهاز تظهر الأكواد الثلاثة فوراً مع زر نسخ لكل باقة، وبطاقة تهنئة صغيرة تطفو أسفل الشاشة. شاشة التفعيل غير ظاهرة في القوائم — للدعم فقط.</p>
+    </div>
+  </section>
+</div>
+
+<footer>تنفيذ م/ وائل الجمال | 01222355769 — CASH ME 2.3.3</footer>
+</body>
+</html>

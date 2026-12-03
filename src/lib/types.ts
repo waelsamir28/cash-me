@@ -49,7 +49,7 @@ export interface PosUser {
   name: string;
   username: string;
   password: string;
-  role: "مدير النظام" | "كاشير" | "محاسب" | "مخزن";
+  role: "owner" | "مدير النظام" | "كاشير" | "محاسب" | "مخزن";
   active: boolean;
 }
 
@@ -120,6 +120,13 @@ export interface AppSettings {
       title: string;
       subtitle: string;
       height: number;
+      /** عرض البانر كنسبة من مساحة المحتوى (60–100%) */
+      width: number;
+      /** زوايا البانر px */
+      radius: number;
+      /** شريط عروض/إعلان أسفل البانر */
+      offer: boolean;
+      offerText: string;
       background: string;
       image: string;
     };
@@ -128,11 +135,62 @@ export interface AppSettings {
     theme: string;
     fontFamily: string;
     fontScale: number;
+    /** 300 = رفيع … 900 = عريض (يُطبَّق على العناوين والأزرار) */
+    fontWeight: number;
+    /** تباعد الحروف، بالسالب أو الموجب */
+    letterSpacing: number;
     buttonStyle: string;
     primaryColor: string;
     hoverColor: string;
     pressedColor: string;
     textColor: string;
+    /** تدرّج شريط العنوان (لونان) */
+    barFrom: string;
+    barTo: string;
+    barGradient: boolean;
+    barTextColor: string;
+    barButtonColor: string;
+    barButtonTextColor: string;
+    railTextColor: string;
+    footerFrom: string;
+    footerTo: string;
+    footerTextColor: string;
+    homeBackground: string;
+    loginBackground: string;
+    tourImages: string[];
+    /** خلفية شاشة التصغير */
+    minimizeFrom: string;
+    minimizeTo: string;
+    /** شريط التنقّل الجانبي */
+    railEnabled: boolean;
+    railFrom: string;
+    railTo: string;
+    railWidth: number;
+    /** خلفية منطقة الكروت في الشاشة الرئيسية */
+    panelColor: string;
+    panelTitleColor: string;
+    /** عناصر الشريط الجانبي وترتيبها */
+    railItems: Array<{ id: string; visible: boolean }>;
+    railShowSearch: boolean;
+    railShowSettings: boolean;
+  };
+  /** مظهر كروت الشاشة الرئيسية — الألوان والمقاسات */
+  cards: {
+    style: "light" | "colored" | "glass";
+    background: string;
+    textColor: string;
+    accentColor: string;
+    iconBackground: string;
+    radius: number;
+    gap: number;
+    /** عرض الكارت بالبكسل (أقل = كروت أصغر) */
+    width: number;
+    /** ارتفاع الكارت بالبكسل */
+    height: number;
+    titleSize: number;
+    iconSize: number;
+    shadow: boolean;
+    border: boolean;
   };
   menu: {
     backgroundColor: string;
@@ -156,12 +214,21 @@ export interface AppSettings {
     showCode: boolean;
   };
   invoice: {
-    template: "thermal" | "a4" | "compact";
+    template: "thermal" | "a4" | "a5" | "compact";
     header: string;
     footer: string;
     showLogo: boolean;
     showTax: boolean;
     showBarcode: boolean;
+    /** نوع خط الفاتورة المطبوعة */
+    fontFamily: string;
+    /** موضع اللوجو داخل الفاتورة */
+    logoPosition: "right" | "center" | "left";
+    /** موضع بيانات المحل */
+    storeNamePosition: "right" | "center" | "left";
+    accent: string;
+    inkColor: string;
+    paperTint: string;
   };
   visibility: Record<string, boolean>;
   login: {

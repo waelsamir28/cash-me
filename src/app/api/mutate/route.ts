@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, ensureSchema } from "@/db";
 import { categories, parties, products, records, users } from "@/db/schema";
 import { assertCanCreate } from "@/db/limits";
 
@@ -8,6 +8,7 @@ type Mutation = { action: string; payload: Record<string, unknown> };
 const id = () => crypto.randomUUID();
 
 export async function POST(request: Request) {
+  await ensureSchema();
   try {
     const { action, payload } = await request.json() as Mutation;
     let item: unknown = null;
@@ -37,9 +38,25 @@ export async function POST(request: Request) {
       [item] = await db.insert(users).values(values).returning();
     } else if (action === "updateUser") {
       const userId = String(payload.id);
-      [item] = await db.update(users).set(payload).where(eq(users.id, userId)).returning();
+      item = await db.transaction(async (tx) => {
+        const allUsers = await tx.select().from(users).orderBy(users.id).for("update");
+        const target = allUsers.find((user) => user.id === userId);
+        if (target?.role === "owner" && target.active && (payload.active === false || (payload.role && payload.role !== "owner")) && !allUsers.some((user) => user.id !== userId && user.role === "owner" && user.active)) {
+          throw new Error("لا يمكن إيقاف آخر حساب مالك نشط أو تغيير دوره — أضف مالكاً نشطاً آخر أولاً");
+        }
+        const [updated] = await tx.update(users).set(payload).where(eq(users.id, userId)).returning();
+        return updated;
+      });
     } else if (action === "deleteUser") {
-      await db.delete(users).where(eq(users.id, String(payload.id)));
+      const userId = String(payload.id);
+      await db.transaction(async (tx) => {
+        const allUsers = await tx.select().from(users).orderBy(users.id).for("update");
+        const target = allUsers.find((user) => user.id === userId);
+        if (target?.role === "owner" && target.active && !allUsers.some((user) => user.id !== userId && user.role === "owner" && user.active)) {
+          throw new Error("لا يمكن حذف آخر حساب مالك نشط — أضف مالكاً نشطاً آخر أولاً");
+        }
+        await tx.delete(users).where(eq(users.id, userId));
+      });
     } else if (action === "addRecord") {
       await assertCanCreate("records");
       [item] = await db.insert(records).values(payload as typeof records.$inferInsert).returning();

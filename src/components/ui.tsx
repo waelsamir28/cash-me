@@ -34,9 +34,10 @@ export function Modal({ open, onClose, title, subtitle, children, width = 620, c
 }
 
 export function StoreLogo({ src, size = 52, light = false }: { src?: string; size?: number; light?: boolean }) {
-  if (src) return <img src={src} alt="شعار المحل" className="store-logo-image" style={{ width: size, height: size }} />;
+  const logoSrc = src || "/logo-glossy.png";
+  if (logoSrc) return <img src={logoSrc} alt="شعار CASH ME" className="store-logo-image" style={{ width: size, height: size }} />;
   return (
-    <span className={`store-logo ${light ? "light" : ""}`} style={{ width: size, height: size }} aria-label="شعار كاش يو">
+    <span className={`store-logo ${light ? "light" : ""}`} style={{ width: size, height: size }} aria-label="شعار CASH ME">
       <svg viewBox="0 0 64 64" width={size} height={size} fill="none" aria-hidden="true">
         <path d="M16 15h32a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V21a6 6 0 0 1 6-6Z" fill="currentColor" opacity=".16" />
         <path d="M19 10h26v29H19z" fill="currentColor" opacity=".92" />
@@ -53,7 +54,11 @@ export function EmptyState({ title = "لا توجد بيانات للعرض", te
 }
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
-  return <span className="brand-mark"><Store size={compact ? 17 : 20} /><b>CASH YOU</b>{!compact && <small>كاش يو</small>}</span>;
+  return (
+    <span className="brand-mark">
+      <img src="/logo-glossy.png" alt="" className="brand-mark-logo" style={{ height: compact ? 20 : 30, width: "auto" }} />
+    </span>
+  );
 }
 
 export type ToastItem = { id: number; message: string; tone: "success" | "error" | "info" };

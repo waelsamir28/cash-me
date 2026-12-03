@@ -35,6 +35,28 @@ type PosContextValue = BootstrapData & {
 };
 
 const PosContext = createContext<PosContextValue | null>(null);
+/** المالك هو من أنشأ حسابه من شاشة «إنشاء حساب المالك» (أول تشغيل). */
+export function isOwner(users: { role: string }[]) {
+  return users.some((user) => user.role === "owner");
+}
+
+/** دمج الإعدادات المحفوظة مع الافتراضية حتى لا تضيع الحقول الجديدة بعد التحديث. */
+function mergeSettings(saved?: Partial<AppSettings> | null): AppSettings {
+  if (!saved) return defaultSettings;
+  return {
+    ...defaultSettings,
+    ...saved,
+    appearance: { ...defaultSettings.appearance, ...(saved.appearance ?? {}), railItems: saved.appearance?.railItems?.length ? saved.appearance.railItems : defaultSettings.appearance.railItems },
+    invoice: { ...defaultSettings.invoice, ...(saved.invoice ?? {}) },
+    cards: { ...defaultSettings.cards, ...(saved.cards ?? {}) },
+    store: { ...defaultSettings.store, ...(saved.store ?? {}), banner: { ...defaultSettings.store.banner, ...(saved.store?.banner ?? {}) } },
+    menu: { ...defaultSettings.menu, ...(saved.menu ?? {}) },
+    visibility: { ...defaultSettings.visibility, ...(saved.visibility ?? {}) },
+    login: { ...defaultSettings.login, ...(saved.login ?? {}) },
+    animations: { ...defaultSettings.animations, ...(saved.animations ?? {}) },
+  };
+}
+
 const initialData: BootstrapData = { products: seedProducts, categories: seedCategories, parties: seedParties, users: seedUsers, invoices: [], records: [], settings: defaultSettings };
 
 export function PosProvider({ children }: { children: ReactNode }) {
@@ -54,7 +76,6 @@ export function PosProvider({ children }: { children: ReactNode }) {
   const toastId = useRef(0);
   const settingsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadedRef = useRef(false);
-  const settingsTouchedRef = useRef(false);
 
   const notify = useCallback((message: string, tone: ToastItem["tone"] = "success") => {
     const id = ++toastId.current;
@@ -82,7 +103,7 @@ export function PosProvider({ children }: { children: ReactNode }) {
     const response = await fetch("/api/bootstrap", { cache: "no-store" });
     const result = await response.json() as BootstrapData & { error?: string };
     if (!response.ok) throw new Error(result.error ?? "تعذر تحميل البيانات");
-    setData(result);
+    setData({ ...result, settings: mergeSettings(result.settings) });
     loadedRef.current = true;
     setHydrated(true);
   }, []);
@@ -91,7 +112,7 @@ export function PosProvider({ children }: { children: ReactNode }) {
     refresh().catch((error: Error) => { notify(error.message, "error"); setHydrated(true); });
     const started = Date.now();
     const timer = setTimeout(() => {
-      setPhase((current) => current === "splash" ? (dataRef.current.settings.login.enabled ? "login" : "app") : current);
+      setPhase((current) => current === "splash" ? "login" : current);
     }, Math.max(0, 2000 - (Date.now() - started)));
     return () => clearTimeout(timer);
   }, [refresh, notify]);
@@ -106,21 +127,15 @@ export function PosProvider({ children }: { children: ReactNode }) {
     return () => { window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); };
   }, []);
 
-  useEffect(() => {
-    if (phase === "app" && loadedRef.current && data.settings.login.enabled && !settingsTouchedRef.current) setPhase("login");
-  }, [data.settings.login.enabled, phase]);
-
   const updateSettings = useCallback((patch: Partial<AppSettings> | ((current: AppSettings) => AppSettings)) => {
-    settingsTouchedRef.current = true;
     setData((current) => ({ ...current, settings: typeof patch === "function" ? patch(current.settings) : { ...current.settings, ...patch } }));
   }, []);
 
   useEffect(() => {
     if (!hydrated || !loadedRef.current) return;
-    localStorage.setItem("cashyou-settings", JSON.stringify(data.settings));
     if (settingsTimer.current) clearTimeout(settingsTimer.current);
     settingsTimer.current = setTimeout(() => {
-      fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data.settings) }).catch(() => notify("تعذر حفظ الإعدادات على الخادم", "error"));
+      fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data.settings) }).then((response) => { if (!response.ok) throw new Error("settings save failed"); }).catch(() => notify("تعذر حفظ الإعدادات على الخادم", "error"));
     }, 450);
     return () => { if (settingsTimer.current) clearTimeout(settingsTimer.current); };
   }, [data.settings, hydrated, notify]);
@@ -159,14 +174,32 @@ export function PosProvider({ children }: { children: ReactNode }) {
   }, [refresh, beep, notify]);
 
   const login = useCallback((username: string, password: string) => {
-    const user = data.users.find((item) => item.active && item.username === username.trim() && item.password === password);
-    const configured = data.settings.login.username === username.trim() && data.settings.login.password === password;
+    // تنظيف المدخلات: مسافات زائدة، حروف عربية/إنجليزية مختلطة، أو حالة أحرف مختلفة
+    // كانت سبباً في رفض بيانات صحيحة. المقارنة الآن غير حساسة لحالة الأحرف.
+    const clean = (value?: string) =>
+      String(value ?? "")
+        .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
+        .replace(/\u00a0/g, " ")
+        .trim();
+    const user0 = clean(username).toLowerCase();
+    const pass = clean(password);
+    const sameUser = (value?: string) => clean(value).toLowerCase() === user0;
+    const user = data.users.find((item) => item.active && sameUser(item.username) && clean(item.password) === pass);
+    const configured = sameUser(data.settings.login.username) && clean(data.settings.login.password) === pass;
     if (user) { setCurrentUser(user); setPhase("app"); setScreen("home"); beep(780); return true; }
-    if (configured) { setCurrentUser(data.users[0] ?? seedUsers[0]); setPhase("app"); setScreen("home"); beep(780); return true; }
+    if (configured) {
+      const matched = data.users.find((item) => item.active && sameUser(item.username)) ?? data.users[0] ?? seedUsers[0];
+      setCurrentUser(matched); setPhase("app"); setScreen("home"); beep(780); return true;
+    }
     return false;
   }, [data.users, data.settings.login, beep]);
 
-  const logout = useCallback(() => { setScreen("home"); setPhase(data.settings.login.enabled ? "login" : "app"); }, [data.settings.login.enabled]);
+  const logout = useCallback(() => {
+    setScreen("home");
+    setPhase("login");
+    notify("تم قفل الجلسة — سجّل الدخول مرة أخرى", "info");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notify]);
   const prepareSmartPurchase = useCallback((lines: InvoiceLine[], partyId: string) => { setSmartDraft({ lines, partyId }); setScreen("purchase"); setModal(null); }, []);
   const clearSmartDraft = useCallback(() => setSmartDraft(null), []);
   const value = useMemo<PosContextValue>(() => ({ ...data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, setSound, navigate, openModal, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft }), [data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, navigate, openModal, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft]);

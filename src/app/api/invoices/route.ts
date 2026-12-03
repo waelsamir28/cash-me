@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, ensureSchema } from "@/db";
 import { invoices, parties, products, records } from "@/db/schema";
 import type { Invoice, InvoiceType } from "@/lib/types";
 import { assertCanCreate } from "@/db/limits";
@@ -8,6 +8,7 @@ import { assertCanCreate } from "@/db/limits";
 const stockDirection: Record<InvoiceType, number> = { sale: -1, purchase: 1, saleReturn: 1, purchaseReturn: -1 };
 
 export async function POST(request: Request) {
+  await ensureSchema();
   try {
     const input = await request.json() as Invoice;
     const { id: _clientId, number: _clientNumber, createdAt: _clientDate, ...body } = input;

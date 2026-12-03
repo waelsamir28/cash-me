@@ -31,7 +31,17 @@ export async function ensureSeed() {
 
 function normalizeSettings(saved?: AppSettings): AppSettings {
   if (!saved) return defaultSettings;
-  return { ...defaultSettings, ...saved, store: { ...defaultSettings.store, ...saved.store, banner: { ...defaultSettings.store.banner, ...saved.store.banner, image: saved.store.banner?.image ?? "" } }, barcode: { ...defaultSettings.barcode, ...saved.barcode } };
+  return {
+    ...defaultSettings,
+    ...saved,
+    store: { ...defaultSettings.store, ...saved.store, banner: { ...defaultSettings.store.banner, ...saved.store.banner, image: saved.store.banner?.image ?? "" } },
+    barcode: { ...defaultSettings.barcode, ...saved.barcode },
+    appearance: { ...defaultSettings.appearance, ...saved.appearance },
+    cards: { ...defaultSettings.cards, ...saved.cards },
+    license: { ...defaultSettings.license, ...saved.license },
+    visibility: { ...defaultSettings.visibility, ...saved.visibility },
+    animations: { ...defaultSettings.animations, ...saved.animations },
+  };
 }
 
 export async function getBootstrapData(): Promise<BootstrapData> {
