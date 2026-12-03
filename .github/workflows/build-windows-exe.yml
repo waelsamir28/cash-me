@@ -166,5 +166,6 @@ jobs:
           files: |
             desktop/dist/*.exe
             desktop/dist/latest.yml
+            desktop/dist/*.blockmap
           generate_release_notes: true
           token: ${{ secrets.GITHUB_TOKEN }}

@@ -25,17 +25,28 @@ export function BackgroundSettings() {
 
   function upload(target: "homeBackground" | "loginBackground" | number, file?: File) {
     if (!file) return;
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 800_000) {
-      notify("اختر صورة PNG أو JPG أو WebP بحجم لا يزيد عن 800 كيلوبايت", "error");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      notify("اختر صورة PNG أو JPG أو WebP", "error");
       return;
     }
     const reader = new FileReader();
     reader.onerror = () => notify("تعذر قراءة الصورة", "error");
     reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setImage(target, reader.result);
+      if (typeof reader.result !== "string") return;
+      const image = new Image();
+      image.onload = () => {
+        const scale = Math.min(1, 1920 / Math.max(image.width, image.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) { notify("تعذرت معالجة الصورة على هذا الجهاز", "error"); return; }
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        setImage(target, canvas.toDataURL("image/jpeg", 0.85));
         notify("تم تحديث الصورة — جارٍ حفظ الإعدادات");
-      }
+      };
+      image.onerror = () => notify("صيغة الصورة غير مدعومة", "error");
+      image.src = reader.result;
     };
     reader.readAsDataURL(file);
   }
@@ -60,6 +71,11 @@ export function BackgroundSettings() {
       {imageControl("خلفية الرئيسية", "homeBackground", settings.appearance.homeBackground)}
       {imageControl("خلفية شاشة الدخول", "loginBackground", settings.appearance.loginBackground)}
       {tourLabels.map((label, index) => imageControl(`الجولة: ${label}`, index, images[index] ?? ""))}
+    </div>
+    <div className="background-dim-row">
+      <label htmlFor="home-bg-dim">تعتيم خلفية الرئيسية: {settings.appearance.homeBackgroundDim ?? 0}%</label>
+      <input id="home-bg-dim" type="range" min={0} max={85} value={settings.appearance.homeBackgroundDim ?? 0} onChange={(event) => { const value = Number(event.target.value); updateSettings((current) => ({ ...current, appearance: { ...current.appearance, homeBackgroundDim: value } })); }} />
+      <p className="settings-note">ارفع التعتيم لو الخلفية فاتحة والنصوص بقت صعبة القراءة.</p>
     </div>
   </div>;
 }

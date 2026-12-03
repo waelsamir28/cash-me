@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Barcode, Home, Monitor, Package, PackageOpen, Plus, Search, Trash2 } from "lucide-react";
+import type { CSSProperties } from "react";
+import { Barcode, Camera, Home, Monitor, Package, PackageOpen, Plus, Search, Trash2 } from "lucide-react";
 import { invoiceTitles, summaryLabels, type Invoice, type InvoiceLine, type InvoiceType, type Product, type SummaryKey } from "@/lib/types";
 import { usePos } from "./store";
 import { AppIcon } from "./AppIcon";
@@ -131,6 +132,15 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
     addProduct(product); setBarcode(""); setItemSearch("");
   };
 
+  /** كود قادم من ماسح الكاميرا — مطابقة صارمة للكود بدون الرجوع لأول صنف في القائمة. */
+  const applyScannedCode = (code: string) => {
+    const query = code.trim();
+    if (!query) return;
+    const product = products.find((item) => item.barcode === query || item.code === query);
+    if (!product) { notify(`لم يتم العثور على صنف بالباركود ${query}`, "error"); beep(210); return; }
+    addProduct(product);
+  };
+
   const reset = useCallback(() => {
     setLines([]); setPaid(0); setBarcode(""); setItemSearch(""); setCategory("all"); setPage(0); setOverMode(null); setOverOpen(false); setPreviewInvoice(null); setPreviewOpen(false); setSourceInvoiceId(null); setUnitProduct(null);
     const fallback = parties.find((item) => item.id === (saleSide ? "c0" : "s0"));
@@ -172,7 +182,8 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
   }, [paid, net, overMode]);
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      if (event.key === "F3") { event.preventDefault(); barcodeRef.current?.focus(); }
+      const barcodeKey = (settings.keys?.barcode ?? "F3").toUpperCase();
+      if (event.key.toUpperCase() === barcodeKey) { event.preventDefault(); barcodeRef.current?.focus(); }
       if (event.key === "F4") { event.preventDefault(); reset(); notify("تم تجهيز فاتورة جديدة", "info"); }
       if (event.key === "F5") { event.preventDefault(); void saveOnly(); }
       if (event.key === "F10") { event.preventDefault(); showPreview(); }
@@ -185,7 +196,9 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
   const visibleSummaryKeys = (Object.keys(summaryValues) as SummaryKey[]).filter((key) => key === "net" || key === "paid" || key === "remaining" || (key === "previous" ? settings.visibility.previousBalance : settings.visibility.afterBalance));
   const change = round(Math.max(0, paid - net));
 
-  return <section className="invoice-screen">
+  const saleTheme = settings.saleTheme;
+  const saleVars = { "--sale-bar-from": saleTheme.barFrom, "--sale-bar-to": saleTheme.barTo, "--sale-bar-text": saleTheme.barText, "--sale-strip-bg": saleTheme.stripBg, "--sale-input-bg": saleTheme.inputBg, "--sale-input-text": saleTheme.inputText, "--sale-input-border": saleTheme.inputBorder, "--sale-card-bg": saleTheme.cardBg, "--sale-card-text": saleTheme.cardText, "--sale-card-price": saleTheme.cardPrice, "--sale-table-head": saleTheme.tableHeadBg, "--sale-table-head-text": saleTheme.tableHeadText, "--sale-table-alt": saleTheme.tableAlt, "--sale-btn-new": saleTheme.btnNew, "--sale-btn-pay": saleTheme.btnPay, "--sale-btn-print": saleTheme.btnPrint, "--sale-btn-save": saleTheme.btnSave, "--sale-screen-bg": saleTheme.screenBg ?? "#e8eef5" } as CSSProperties;
+  return <section className="invoice-screen" style={saleVars}>
     <header className="invoice-title-banner">
       <div className="invoice-title-actions"><button className="invoice-home" onClick={() => navigate("home")}><Home size={16} /><span>الرئيسية</span></button><button className={`payment-toggle ${paymentType === "آجل" ? "credit" : ""}`} onClick={() => { const next = paymentType === "نقدي" ? "آجل" : "نقدي"; setPaymentType(next); if (next === "آجل") setPaid(0); }}><i />{paymentType}<small>/ {paymentType === "نقدي" ? "آجل" : "نقدي"}</small></button>{settings.visibility.customerScreen && <button className="customer-screen-button" onClick={() => openModal("customerScreen", buildInvoice())}><Monitor size={15} />شاشة الزبون</button>}</div>
       <h1>{invoiceTitles[type]}</h1>{settings.visibility.invoiceNumber && <div className="invoice-number"><small>فاتورة رقم</small><strong>{nextNumber}</strong></div>}
@@ -194,7 +207,7 @@ export function InvoiceWorkspace({ type }: { type: InvoiceType }) {
     <div className="invoice-input-strip">
       {returnMode && <label className="compact-field source-invoice-field"><span>الفاتورة الأصلية</span><div><select value={sourceInvoiceId ?? ""} onChange={(event) => chooseSourceInvoice(Number(event.target.value))}><option value="" disabled>اختر الفاتورة</option>{sourceInvoices.map((invoice) => <option key={invoice.id} value={invoice.id}>#{invoice.number} — {invoice.partyName} — {invoice.net.toFixed(2)} ج.م</option>)}</select></div></label>}
       <label className="compact-field party-field"><span>{saleSide ? "العميل" : "المورد"}</span><div><select disabled={returnMode && Boolean(sourceInvoice)} value={partyId} onChange={(event) => setPartyId(event.target.value)}>{parties.filter((item) => item.type === (saleSide ? "customer" : "supplier")).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><button className="strip-add" onClick={() => openModal("addParty", { type: saleSide ? "customer" : "supplier" })} title="إضافة سريعة"><Plus size={16} /></button></div></label>
-      <label className="compact-field barcode-field"><span>الكود / الباركود <kbd>F3</kbd></span><div><Barcode size={18} /><input ref={barcodeRef} value={barcode} onChange={(event) => setBarcode(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") submitBarcode(); }} placeholder="امسح أو اكتب الكود" /></div></label>
+      <label className="compact-field barcode-field"><span>الكود / الباركود <kbd>{settings.keys?.barcode ?? "F3"}</kbd></span><div><Barcode size={18} /><input ref={barcodeRef} value={barcode} onChange={(event) => setBarcode(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") submitBarcode(); }} placeholder="امسح أو اكتب الكود" /></div><button type="button" className="strip-add camera-add" title="مسح بالكاميرا" onClick={() => openModal("cameraScan", { onScan: applyScannedCode })}><Camera size={16} /></button></label>
       <label className="compact-field search-field"><span>بحث الصنف</span><div><Search size={16} /><input value={itemSearch} onChange={(event) => setItemSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && filteredProducts[0]) addProduct(filteredProducts[0]); }} placeholder="اسم الصنف أو كوده" /></div><button className="strip-add item-add" onClick={() => openModal("addProduct", { categoryId: category === "all" ? undefined : category })} title="إضافة صنف"><Plus size={16} /></button></label>
       {settings.visibility.category && <label className="compact-field category-field"><span>التصنيفات</span><div><select value={category} onChange={(event) => setCategory(event.target.value)}><option value="all">كل التصنيفات</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><button className="strip-add neutral" onClick={() => openModal("addCategory")} title="إضافة تصنيف"><Plus size={15} /></button></div></label>}
       {settings.visibility.paymentMethod && <label className="compact-field payment-field"><span>طريقة الدفع</span><div><select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}>{settings.paymentMethods.map((method) => <option key={method}>{method}</option>)}</select><button className="strip-add" onClick={() => openModal("payments")} title="طرق الدفع"><Plus size={15} /></button></div></label>}

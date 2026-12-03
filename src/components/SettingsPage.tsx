@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { Check, ChevronDown, ChevronUp, ImagePlus, Sparkles, Trash2 } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Download, ImagePlus, Sparkles, Trash2, Upload } from "lucide-react";
 import { menuLabels, modules } from "@/lib/modules";
-import { summaryLabels, type AppSettings, type SummaryAlign, type SummaryKey } from "@/lib/types";
-import { usePos } from "./store";
+import { summaryLabels, type AppSettings, type Invoice, type SummaryAlign, type SummaryKey } from "@/lib/types";
+import { Receipt } from "./Receipt";
+import { defaultSettings } from "@/lib/seed";
+import { mergeSettings, usePos } from "./store";
 import { AppIcon } from "./AppIcon";
 import { StoreLogo, Toggle } from "./ui";
 import { fonts, fontWeights } from "@/lib/fonts";
@@ -17,6 +19,48 @@ function replayTour(images: string[]) {
   return bridge?.replayTour?.(images);
 }
 
+/** فاتورة تجريبية للمعاينة الحية في محرر الفاتورة — لا تُحفظ ولا تُطبع. */
+const demoInvoice: Invoice = {
+  id: 0, number: 1001, type: "sale", partyId: "c0", partyName: "عميل تجريبي", paymentMethod: "نقدي", paymentType: "نقدي",
+  items: [
+    { productId: "p1", code: "1001", name: "صنف تجريبي ١", unit: "قطعة", qty: 2, price: 25, total: 50, factor: 1, saleUnit: "piece" },
+    { productId: "p2", code: "1002", name: "صنف تجريبي ٢", unit: "قطعة", qty: 1, price: 120, total: 120, factor: 1, saleUnit: "piece" },
+  ],
+  net: 170, paid: 200, previousBalance: 0, balanceAfter: -30, overpaymentMode: "change", createdAt: new Date().toISOString(), userName: "م/ وائل الجمال", sourceInvoiceId: null,
+};
+
+/** ثيمات جاهزة لشاشة البيع — ضغطة واحدة تنقل كل الألوان الـ18. */
+const salePresets: { id: string; name: string; theme: AppSettings["saleTheme"] }[] = [
+  { id: "light", name: "فاتح كلاسيك", theme: defaultSettings.saleTheme },
+  { id: "dark", name: "داكن", theme: { barFrom: "#0b1220", barTo: "#182236", barText: "#f1f5f9", stripBg: "#0f172a", inputBg: "#1e293b", inputText: "#e2e8f0", inputBorder: "#334155", cardBg: "#1e293b", cardText: "#e2e8f0", cardPrice: "#7dd3fc", tableHeadBg: "#0f172a", tableHeadText: "#cbd5e1", tableAlt: "#151f33", btnNew: "#334155", btnPay: "#f97316", btnPrint: "#16a34a", btnSave: "#22c55e", screenBg: "#0b1220" } },
+  { id: "midnight", name: "أزرق ليلي", theme: { barFrom: "#0a1b34", barTo: "#123a6b", barText: "#ffffff", stripBg: "#0a1b34", inputBg: "#0f2547", inputText: "#dbeafe", inputBorder: "#1e3a6e", cardBg: "#0f2547", cardText: "#e0ecff", cardPrice: "#60a5fa", tableHeadBg: "#0a1b34", tableHeadText: "#93c5fd", tableAlt: "#0d2140", btnNew: "#1e3a6e", btnPay: "#fb923c", btnPrint: "#22c55e", btnSave: "#4ade80", screenBg: "#081428" } },
+  { id: "forest", name: "أخضر داكن", theme: { barFrom: "#052e16", barTo: "#14532d", barText: "#f0fdf4", stripBg: "#052e16", inputBg: "#143d24", inputText: "#dcfce7", inputBorder: "#166534", cardBg: "#143d24", cardText: "#dcfce7", cardPrice: "#4ade80", tableHeadBg: "#052e16", tableHeadText: "#86efac", tableAlt: "#0e3a20", btnNew: "#166534", btnPay: "#f59e0b", btnPrint: "#22c55e", btnSave: "#86efac", screenBg: "#04210f" } },
+];
+
+/** خانة التقاط اختصار — اضغط الزر ثم اضغط مفتاح الاختصار المطلوب في الكيبورد. */
+function KeyCapture({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const [listening, setListening] = useState(false);
+  useEffect(() => {
+    if (!listening) return;
+    const handler = (event: KeyboardEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === "Escape") { setListening(false); return; }
+      if (["Control", "Meta", "Shift", "Alt"].includes(event.key)) return;
+      const parts: string[] = [];
+      if (event.ctrlKey || event.metaKey) parts.push("Ctrl");
+      if (event.altKey) parts.push("Alt");
+      if (event.shiftKey) parts.push("Shift");
+      parts.push(event.key.length === 1 ? event.key.toUpperCase() : event.key);
+      onChange(parts.join("+"));
+      setListening(false);
+    };
+    window.addEventListener("keydown", handler, true);
+    return () => window.removeEventListener("keydown", handler, true);
+  }, [listening, onChange]);
+  return <button type="button" className={`key-capture${listening ? " listening" : ""}`} onClick={() => setListening(true)}>{listening ? "اضغط الاختصار الآن… (Esc للإلغاء)" : value}</button>;
+}
+
 const sections = [
   { id: "store", label: "بيانات المحل واللوجو", icon: "store" },
   { id: "appearance", label: "الثيمات والألوان والخطوط", icon: "palette" },
@@ -25,6 +69,8 @@ const sections = [
   { id: "menu", label: "القائمة وخانات المبالغ", icon: "menu" },
   { id: "animations", label: "الحركات والأنيميشن", icon: "moves" },
   { id: "invoice", label: "الفاتورة وإخفاء العناصر", icon: "receipt" },
+  { id: "sale", label: "تنسيق شاشة البيع", icon: "palette" },
+  { id: "system", label: "النسخ والاختصارات", icon: "backup" },
 ];
 const themes = [
   { id: "sky", name: "سماء ويندوز", colors: ["#eff6ff", "#2563eb", "#1d4ed8", "#1e40af"], primary: "#2563eb", hover: "#1d4ed8", pressed: "#1e40af" },
@@ -76,6 +122,35 @@ export function SettingsPage() {
   const updateAppearance = (patch: Partial<AppSettings["appearance"]>) => updateSettings({ appearance: { ...settings.appearance, ...patch } });
   const updateMenu = (patch: Partial<AppSettings["menu"]>) => updateSettings({ menu: { ...settings.menu, ...patch } });
   const updateCards = (patch: Partial<AppSettings["cards"]>) => updateSettings({ cards: { ...settings.cards, ...patch } });
+  const updateSale = (patch: Partial<AppSettings["saleTheme"]>) => updateSettings({ saleTheme: { ...settings.saleTheme, ...patch } });
+  const [backingUp, setBackingUp] = useState(false);
+  const backupNow = async () => {
+    setBackingUp(true);
+    try {
+      const response = await fetch("/api/backup/auto", { method: "POST" });
+      const result = await response.json() as { message?: string };
+      notify(result.message ?? "تمت النسخة الاحتياطية", response.ok ? "success" : "error");
+    } catch { notify("تعذرت النسخة الاحتياطية", "error"); } finally { setBackingUp(false); }
+  };
+  const exportSettingsFile = () => {
+    const blob = new Blob([JSON.stringify({ application: "CASH ME", kind: "cashme-settings", exportedAt: new Date().toISOString(), settings }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `cashme-settings-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    notify("تم تصدير ملف الإعدادات — انقله للجهاز الآخر واستورده من هناك");
+  };
+  const importSettingsFile = async (file?: File) => {
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text()) as { kind?: string; settings?: Partial<AppSettings> };
+      if (parsed.kind !== "cashme-settings" || !parsed.settings || typeof parsed.settings !== "object") throw new Error("الملف ليس ملف إعدادات صادر من CASH ME");
+      updateSettings(mergeSettings(parsed.settings));
+      notify("تم استيراد الإعدادات وتطبيقها على الجهاز");
+    } catch (error) { notify(error instanceof Error ? error.message : "تعذر قراءة الملف", "error"); }
+  };
   const updateInvoice = (patch: Partial<AppSettings["invoice"]>) => updateSettings({ invoice: { ...settings.invoice, ...patch } });
   const uploadBanner = (file?: File) => {
     if (!file) return;
@@ -129,7 +204,6 @@ export function SettingsPage() {
           <div className="toggle-grid two"><Toggle checked={settings.cards.shadow} onChange={(shadow) => updateCards({ shadow })} label="ظل الكارت" /><Toggle checked={settings.cards.border} onChange={(border) => updateCards({ border })} label="إطار خفيف" /></div>
         </div>
         <div className="settings-card"><h3>المقاسات</h3>
-          <RangeField label="عرض الكارت" value={settings.cards.width} min={110} max={230} suffix="px" onChange={(width) => updateCards({ width })} />
           <RangeField label="ارتفاع الكارت" value={settings.cards.height} min={70} max={150} suffix="px" onChange={(height) => updateCards({ height })} />
           <RangeField label="المسافة بين الكروت" value={settings.cards.gap} min={4} max={22} suffix="px" onChange={(gap) => updateCards({ gap })} />
           <RangeField label="استدارة الزوايا" value={settings.cards.radius} min={0} max={26} suffix="px" onChange={(radius) => updateCards({ radius })} />
@@ -137,6 +211,7 @@ export function SettingsPage() {
           <RangeField label="حجم أيقونة الكارت" value={settings.cards.iconSize} min={14} max={36} suffix="px" onChange={(iconSize) => updateCards({ iconSize })} />
         </div>
       </div>
+      <div className="settings-card cards-order-card"><h3>ترتيب الكروت في الرئيسية</h3><p className="settings-note">اسهم لأعلى ولأسفل لتغيير ترتيب الظهور — يُطبق فورًا في الشاشة الرئيسية.</p><div className="cards-order-list">{(settings.cards.order?.length ? settings.cards.order : modules.map((module) => module.id)).map((id, index) => { const module = modules.find((entry) => entry.id === id); if (!module) return null; const list = settings.cards.order?.length ? [...settings.cards.order] : modules.map((entry) => entry.id); return <div key={id}><span>{index + 1}</span><AppIcon name={module.icon} size={15} /><strong>{module.title}</strong><button type="button" disabled={index === 0} title="أعلى" onClick={() => { const target = index - 1; [list[index], list[target]] = [list[target], list[index]]; updateCards({ order: list }); }}><ChevronUp size={14} /></button><button type="button" disabled={index === list.length - 1} title="أسفل" onClick={() => { const target = index + 1; [list[index], list[target]] = [list[target], list[index]]; updateCards({ order: list }); }}><ChevronDown size={14} /></button></div>; })}</div><button type="button" className="secondary-button small" onClick={() => updateCards({ order: [] })}>الترتيب الافتراضي</button></div>
       <div className="settings-card cards-live-preview"><div className="card-title-line"><h3>معاينة مباشرة</h3><span className="muted">9 كروت في المنتصف + زر عرض الكل</span></div>
         <div className={`dashboard-grid cards-style-${settings.cards.style}`} style={{ "--card-bg": settings.cards.style === "colored" ? "transparent" : settings.cards.background, "--card-text": settings.cards.textColor, "--card-accent": settings.cards.accentColor, "--card-icon-bg": settings.cards.iconBackground, "--card-radius": settings.cards.radius, "--card-gap": settings.cards.gap, "--card-width": settings.cards.width, "--card-height": settings.cards.height, "--card-title-size": settings.cards.titleSize, "--card-icon-size": settings.cards.iconSize, "--card-shadow": settings.cards.shadow ? "0 8px 18px rgba(15,23,42,.09)" : "none", "--card-border": settings.cards.border ? "rgba(226,232,240,.95)" : "transparent" } as CSSProperties}>
           {modules.slice(0, 9).map((module) => <div key={module.id} className="dashboard-card" style={settings.cards.style === "colored" ? { "--card-bg": `linear-gradient(145deg,${module.color},color-mix(in srgb,${module.color} 72%,#000))` } as CSSProperties : undefined}><span className="dashboard-card-icon"><AppIcon name={module.icon} size={settings.cards.iconSize} /></span><strong>{module.title}</strong><i><AppIcon name="next" size={13} /></i></div>)}
@@ -230,10 +305,52 @@ export function SettingsPage() {
       </div>
       <BackgroundSettings />
     </section>}
+    {section === "sale" && <section className="settings-section">
+      <div className="settings-section-heading"><span>07</span><div><h2>تنسيق شاشة البيع بالكامل</h2><p>تحكم في كل جزء من شاشة البيع: البار العلوي وشريط الخانات وكروت الأصناف والجدول والأزرار.</p></div></div>
+      <div className="settings-card"><h3>ثيمات جاهزة لشاشة البيع</h3><p className="settings-note">اضغط ثيمًا جاهزًا ثم عدّل أي لون على ذوقك من الخانات بالأسفل.</p><div className="sale-presets-grid">{salePresets.map((preset) => <button key={preset.id} type="button" className="sale-preset" onClick={() => updateSettings({ saleTheme: preset.theme })}><span className="sale-preset-dots"><i style={{ background: `linear-gradient(135deg,${preset.theme.barFrom},${preset.theme.barTo})` }} /><i style={{ background: preset.theme.cardBg, borderColor: preset.theme.cardPrice }} /><i style={{ background: preset.theme.btnPrint }} /></span><strong>{preset.name}</strong></button>)}</div></div>
+      <div className="settings-card"><h3>ألوان شاشة البيع</h3><div className="color-control-grid three">
+        <ColorField label="البار العلوي — بداية" value={settings.saleTheme.barFrom} onChange={(barFrom) => updateSale({ barFrom })} />
+        <ColorField label="البار العلوي — نهاية" value={settings.saleTheme.barTo} onChange={(barTo) => updateSale({ barTo })} />
+        <ColorField label="لون نص البار وأزراره" value={settings.saleTheme.barText} onChange={(barText) => updateSale({ barText })} />
+        <ColorField label="خلفية شريط الخانات" value={settings.saleTheme.stripBg} onChange={(stripBg) => updateSale({ stripBg })} />
+        <ColorField label="خلفية الخانات" value={settings.saleTheme.inputBg} onChange={(inputBg) => updateSale({ inputBg })} />
+        <ColorField label="لون نص الخانات" value={settings.saleTheme.inputText} onChange={(inputText) => updateSale({ inputText })} />
+        <ColorField label="حدود الخانات" value={settings.saleTheme.inputBorder} onChange={(inputBorder) => updateSale({ inputBorder })} />
+        <ColorField label="خلفية كروت الأصناف" value={settings.saleTheme.cardBg} onChange={(cardBg) => updateSale({ cardBg })} />
+        <ColorField label="لون نص الكروت" value={settings.saleTheme.cardText} onChange={(cardText) => updateSale({ cardText })} />
+        <ColorField label="لون سعر الصنف" value={settings.saleTheme.cardPrice} onChange={(cardPrice) => updateSale({ cardPrice })} />
+        <ColorField label="رأس الجدول وقائمة الأصناف" value={settings.saleTheme.tableHeadBg} onChange={(tableHeadBg) => updateSale({ tableHeadBg })} />
+        <ColorField label="نص رأس الجدول" value={settings.saleTheme.tableHeadText} onChange={(tableHeadText) => updateSale({ tableHeadText })} />
+        <ColorField label="الصفوف المتناوبة بالجدول" value={settings.saleTheme.tableAlt} onChange={(tableAlt) => updateSale({ tableAlt })} />
+        <ColorField label="زر فاتورة جديدة" value={settings.saleTheme.btnNew} onChange={(btnNew) => updateSale({ btnNew })} />
+        <ColorField label="زر دفع كامل" value={settings.saleTheme.btnPay} onChange={(btnPay) => updateSale({ btnPay })} />
+        <ColorField label="زر حفظ وطباعة" value={settings.saleTheme.btnPrint} onChange={(btnPrint) => updateSale({ btnPrint })} />
+        <ColorField label="زر الحفظ" value={settings.saleTheme.btnSave} onChange={(btnSave) => updateSale({ btnSave })} />
+        <ColorField label="خلفية الشاشة" value={settings.saleTheme.screenBg ?? "#e8eef5"} onChange={(screenBg) => updateSale({ screenBg })} />
+      </div><button type="button" className="secondary-button small" style={{ marginTop: 12 }} onClick={() => updateSettings({ saleTheme: defaultSettings.saleTheme })}>استعادة الألوان الافتراضية</button></div>
+    </section>}
+    {section === "system" && <section className="settings-section">
+      <div className="settings-section-heading"><span>08</span><div><h2>النسخ الاحتياطي والاختصارات</h2><p>نسخ احتياطي تلقائي على قرص USB أو مجلد شبكة، ونقل الإعدادات بين الأجهزة، واختصارات كيبورد قابلة للتبديل.</p></div></div>
+      <div className="settings-card"><div className="card-title-line"><h3>النسخ الاحتياطي التلقائي</h3><Toggle checked={settings.autoBackup.enabled} onChange={(enabled) => updateSettings({ autoBackup: { ...settings.autoBackup, enabled } })} label="تفعيل النسخ التلقائي" /></div>
+        <div className="form-grid two">
+          <SettingsInput label="مجلد النسخ — قرص USB أو مجلد شبكة" value={settings.autoBackup.folder} onChange={(folder) => updateSettings({ autoBackup: { ...settings.autoBackup, folder } })} ltr />
+          <label className="settings-field"><span>كل كم ساعة تُؤخذ نسخة</span><select value={settings.autoBackup.hours} onChange={(event) => updateSettings({ autoBackup: { ...settings.autoBackup, hours: Number(event.target.value) } })}>{[6, 12, 24, 48, 72].map((hours) => <option key={hours} value={hours}>{hours} ساعة</option>)}</select></label>
+          <RangeField label="عدد النسخ المحفوظة (يحذف الأقدم)" value={settings.autoBackup.keep} min={1} max={50} suffix=" نسخة" onChange={(keep) => updateSettings({ autoBackup: { ...settings.autoBackup, keep } })} />
+        </div>
+        <div className="backup-now-row"><button type="button" className="primary-button" disabled={backingUp} onClick={() => void backupNow()}>{backingUp ? "جارٍ النسخ…" : "نسخة احتياطية الآن"}</button><p className="settings-note">تأخذ نسخة JSON كاملة (المنتجات والعملاء والفواتير والإعدادات) أثناء تشغيل البرنامج. لتنزيل نسخة على جهازك أو استعادة نسخة من ملف استخدم صفحة قاعدة البيانات.</p></div>
+      </div>
+      <div className="settings-card"><h3>نقل الإعدادات بين الأجهزة</h3><p className="settings-note">ملف صغير فيه كل التخصيصات فقط (الألوان والقوالب والكروت والشاشات...) — بدون بيانات المنتجات أو الفواتير. صدّره من الجهاز الأول واستورده في الثاني.</p><div className="transfer-actions"><button type="button" className="secondary-button" onClick={exportSettingsFile}><Download size={15} />تصدير الإعدادات</button><label className="secondary-button upload-label"><Upload size={15} />استيراد إعدادات<input type="file" hidden accept=".json" onChange={(event) => { void importSettingsFile(event.target.files?.[0]); event.target.value = ""; }} /></label></div></div>
+      <div className="settings-card"><h3>اختصارات لوحة المفاتيح</h3><p className="settings-note">اضغط على الاختصار ثم اضغط المفتاح المطلوب في الكيبورد — Esc للإلغاء.</p><div className="key-shortcut-grid">
+        <div className="key-shortcut-row"><span>تركيز خانة الباركود (شاشة البيع)</span><KeyCapture value={settings.keys.barcode} onChange={(barcode) => updateSettings({ keys: { ...settings.keys, barcode } })} /></div>
+        <div className="key-shortcut-row"><span>البحث العام</span><KeyCapture value={settings.keys.search} onChange={(search) => updateSettings({ keys: { ...settings.keys, search } })} /></div>
+      </div>
+        <div className="fixed-shortcuts"><h4>اختصارات ثابتة في شاشة البيع</h4><ul><li><kbd>F4</kbd> تجهيز فاتورة جديدة</li><li><kbd>F5</kbd> حفظ الفاتورة</li><li><kbd>F10</kbd> معاينة وطباعة</li><li><kbd>F12</kbd> دفع كامل نقدي</li><li><kbd>Esc</kbd> إغلاق النافذة أو المنبثق</li></ul></div>
+      </div>
+    </section>}
 
     {section === "invoice" && <section className="settings-section">
       <div className="settings-section-heading"><span>05</span><div><h2>قوالب الفاتورة وإخفاء العناصر</h2><p>اختر شكل الطباعة وتحكم في ظهور أدوات البرنامج وشاشة الدخول.</p></div></div>
-      <div className="settings-card"><h3>قوالب طباعة الفاتورة</h3><div className="invoice-template-grid">{[["thermal", "Thermal 80mm", "إيصال حراري سريع وواضح"], ["a4", "A4 Modern", "فاتورة كاملة للشركات والحسابات"], ["a5", "A5 Half", "نصف ورقة A5 — أنيق وموفر"], ["compact", "Compact Receipt", "إيصال مختصر موفر للورق"]].map(([id, title, text]) => <button key={id} className={settings.invoice.template === id ? "selected" : ""} onClick={() => updateInvoice({ template: id as AppSettings["invoice"]["template"] })}><div className={`invoice-paper-mini ${id}`}><i className="paper-logo" /><i /><i /><div><i /><i /><i /></div><b /></div><strong>{title}</strong><span>{text}</span>{settings.invoice.template === id && <em><Check size={13} />محدد</em>}</button>)}</div><div className="form-grid two invoice-text-settings"><SettingsInput label="عبارة أعلى الفاتورة" value={settings.invoice.header} onChange={(header) => updateInvoice({ header })} /><SettingsInput label="عبارة أسفل الفاتورة" value={settings.invoice.footer} onChange={(footer) => updateInvoice({ footer })} /></div><div className="toggle-grid three"><Toggle checked={settings.invoice.showLogo} onChange={(showLogo) => updateInvoice({ showLogo })} label="إظهار اللوجو في الفاتورة" /><Toggle checked={settings.invoice.showTax} onChange={(showTax) => updateInvoice({ showTax })} label="إظهار البيانات الضريبية" /><Toggle checked={settings.invoice.showBarcode} onChange={(showBarcode) => updateInvoice({ showBarcode })} label="إظهار باركود الفاتورة" /></div>
+      <div className="settings-card"><h3>قوالب طباعة الفاتورة</h3><div className="invoice-template-grid">{[["thermal", "Thermal 80mm", "إيصال حراري سريع وواضح"], ["a4", "A4 Modern", "فاتورة كاملة للشركات والحسابات"], ["a5", "A5 Half", "نصف ورقة A5 — أنيق وموفر"], ["compact", "Compact Receipt", "إيصال مختصر موفر للورق"]].map(([id, title, text]) => <button key={id} className={settings.invoice.template === id ? "selected" : ""} onClick={() => updateInvoice({ template: id as AppSettings["invoice"]["template"] })}><div className={`invoice-paper-mini ${id}`}><i className="paper-logo" /><i /><i /><div><i /><i /><i /></div><b /></div><strong>{title}</strong><span>{text}</span>{settings.invoice.template === id && <em><Check size={13} />محدد</em>}</button>)}</div><div className="form-grid two invoice-text-settings"><SettingsInput label="عبارة أعلى الفاتورة" value={settings.invoice.header} onChange={(header) => updateInvoice({ header })} /><SettingsInput label="عبارة أسفل الفاتورة" value={settings.invoice.footer} onChange={(footer) => updateInvoice({ footer })} /></div><div className="toggle-grid three"><Toggle checked={settings.invoice.showLogo} onChange={(showLogo) => updateInvoice({ showLogo })} label="إظهار اللوجو في الفاتورة" /><Toggle checked={settings.invoice.showTax} onChange={(showTax) => updateInvoice({ showTax })} label="إظهار البيانات الضريبية" /><Toggle checked={settings.invoice.showBarcode} onChange={(showBarcode) => updateInvoice({ showBarcode })} label="إظهار باركود الفاتورة" /><Toggle checked={settings.invoice.showQr ?? false} onChange={(showQr) => updateInvoice({ showQr })} label="إظهار باركود QR (بيانات المحل والفاتورة)" /></div>
         <div className="print-design-block">
           <h3>شكل الفاتورة المطبوعة — الخط واللوجو والألوان</h3>
           <div className="print-font-grid">{fonts.map((font) => <button key={font.id} className={settings.invoice.fontFamily === font.id ? "selected" : ""} style={{ fontFamily: font.family }} onClick={() => updateInvoice({ fontFamily: font.id })}><strong>فاتورة ٤٥٦</strong><span>{font.label}</span></button>)}</div>
@@ -246,11 +363,15 @@ export function SettingsPage() {
             <ColorField label="لون النص" value={settings.invoice.inkColor} onChange={(inkColor) => updateInvoice({ inkColor })} />
             <ColorField label="لون الورق" value={settings.invoice.paperTint} onChange={(paperTint) => updateInvoice({ paperTint })} />
           </div>
+          <div className="form-grid two" style={{ marginTop: 12 }}>
+            <RangeField label="حجم اللوجو في الفاتورة" value={settings.invoice.logoSize ?? 56} min={32} max={120} suffix="px" onChange={(logoSize) => updateInvoice({ logoSize })} />
+          </div>
           <div className="print-mini-proof" style={{ fontFamily: fonts.find((f) => f.id === settings.invoice.fontFamily)?.family, color: settings.invoice.inkColor, background: settings.invoice.paperTint }}>
             <div style={{ textAlign: settings.invoice.storeNamePosition, borderBottom: `2px solid ${settings.invoice.accent}` }}><strong style={{ color: settings.invoice.accent }}>{settings.store.name}</strong><small>{settings.store.englishName}</small></div>
             <div style={{ textAlign: settings.invoice.storeNamePosition }}><b style={{ color: settings.invoice.accent }}>فاتورة بيع</b> — رقم 1001</div>
             <div className="print-mini-row"><span>إجمالي</span><b style={{ color: settings.invoice.accent }}>1250.00 ج.م</b></div>
           </div>
+          <div className="invoice-live-preview"><h3>معاينة الفاتورة الحية</h3><p className="settings-note">كل تغيير في القالب ينعكس فورًا هنا وعلى الفاتورة المطبوعة.</p><div className="invoice-live-frame"><Receipt invoice={demoInvoice} /></div></div>
         </div></div>
       <div className="settings-layout-two"><div className="settings-card"><h3>إظهار وإخفاء عناصر البرنامج</h3><div className="visibility-list">{Object.entries(visibilityLabels).map(([key, label]) => <Toggle key={key} checked={settings.visibility[key] !== false} onChange={(checked) => updateSettings({ visibility: { ...settings.visibility, [key]: checked } })} label={label} />)}</div></div>
         <div className="settings-card login-settings"><h3>شاشة الدخول والجولة التعريفية</h3>

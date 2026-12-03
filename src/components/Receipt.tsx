@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import JsBarcode from "jsbarcode";
+import QRCode from "qrcode";
 import { invoiceTitles, type Invoice } from "@/lib/types";
 import { usePos } from "./store";
 import { fontFamilyOf } from "@/lib/fonts";
@@ -24,7 +25,7 @@ export function Receipt({ invoice }: { invoice: Invoice }) {
   } as CSSProperties;
   return <article className={`print-receipt template-${settings.invoice.template} logo-${logoPos} name-${namePos}`} dir="rtl" style={printStyle}>
     <header className="receipt-header" style={{ flexDirection: order, justifyContent: logoPos === "center" ? "center" : "flex-start", textAlign: namePos }}>
-      {settings.invoice.showLogo && <StoreLogo src={settings.store.logo} size={big ? 64 : 48} />}
+      {settings.invoice.showLogo && <StoreLogo src={settings.store.logo} size={settings.invoice.logoSize ?? (big ? 64 : 48)} />}
       <div style={{ textAlign: namePos }}><h2>{settings.store.name}</h2><h3>{settings.store.englishName}</h3><p>{settings.store.address}</p><p>هاتف: <bdi>{settings.store.phone}</bdi></p></div>
     </header>
     <div className="receipt-title"><strong>{invoiceTitles[invoice.type]}</strong><span>رقم الفاتورة: {invoice.number || "مسودة"}</span></div>
@@ -34,7 +35,22 @@ export function Receipt({ invoice }: { invoice: Invoice }) {
     <div className="receipt-totals"><div><span>المبلغ الصافي</span><strong>{invoice.net.toFixed(2)} ج.م</strong></div><div><span>المدفوع</span><strong>{invoice.paid.toFixed(2)} ج.م</strong></div><div><span>المتبقي</span><strong>{remaining.toFixed(2)} ج.م</strong></div>{invoice.paid > invoice.net && <div><span>الباقي / الرصيد</span><strong>{(invoice.paid - invoice.net).toFixed(2)} ج.م</strong></div>}<div><span>الرصيد بعد الفاتورة</span><strong>{invoice.balanceAfter.toFixed(2)} ج.م</strong></div></div>
     <div className="receipt-thanks"><strong>{settings.invoice.header}</strong><p>{settings.invoice.footer}</p></div>
     {settings.invoice.showBarcode && <div className="receipt-barcode" aria-label={`باركود الفاتورة ${invoice.number}`}><InvoiceBarcode value={`CY${invoice.number || 0}`} /><span>{String(invoice.number || 0).padStart(8, "0")} Cash-Me</span></div>}
+    {settings.invoice.showQr && <InvoiceQr text={[settings.store.name, settings.store.taxNumber ? `الرقم الضريبي: ${settings.store.taxNumber}` : "", `${invoice.type === "sale" ? "فاتورة بيع" : invoice.type === "purchase" ? "فاتورة شراء" : "مرتجع"} رقم: ${invoice.number}`, `الإجمالي: ${invoice.net.toFixed(2)} ج.م`, new Date(invoice.createdAt).toLocaleDateString("ar-EG")].filter(Boolean).join("\n")} />}
   </article>;
+}
+
+/** باركود QR للفاتورة — بيانات المحل ورقم الفاتورة والإجمالي والتاريخ. */
+function InvoiceQr({ text }: { text: string }) {
+  const [svg, setSvg] = useState("");
+  useEffect(() => {
+    let active = true;
+    QRCode.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M", width: 150, color: { dark: "#111827", light: "#ffffff" } })
+      .then((result) => { if (active) setSvg(result); })
+      .catch(() => { if (active) setSvg(""); });
+    return () => { active = false; };
+  }, [text]);
+  if (!svg) return null;
+  return <div className="receipt-qr" aria-label="باركود QR للفاتورة" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 function InvoiceBarcode({ value }: { value: string }) {

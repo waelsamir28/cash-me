@@ -157,6 +157,10 @@ export interface AppSettings {
     footerTextColor: string;
     homeBackground: string;
     loginBackground: string;
+    /** صورة خلفية شاشة التصغير */
+    minimizeImage: string;
+    /** تعتيم خلفية الرئيسية بنسبة 0-85 */
+    homeBackgroundDim: number;
     tourImages: string[];
     /** خلفية شاشة التصغير */
     minimizeFrom: string;
@@ -191,6 +195,8 @@ export interface AppSettings {
     iconSize: number;
     shadow: boolean;
     border: boolean;
+    /** ترتيب مخصص للكروت (معرّفات) — فارغ = الترتيب الطبيعي */
+    order: string[];
   };
   menu: {
     backgroundColor: string;
@@ -220,6 +226,8 @@ export interface AppSettings {
     showLogo: boolean;
     showTax: boolean;
     showBarcode: boolean;
+    /** باركود QR داخل الفاتورة (بيانات المحل والفاتورة) */
+    showQr: boolean;
     /** نوع خط الفاتورة المطبوعة */
     fontFamily: string;
     /** موضع اللوجو داخل الفاتورة */
@@ -229,6 +237,46 @@ export interface AppSettings {
     accent: string;
     inkColor: string;
     paperTint: string;
+    /** حجم اللوجو داخل الفاتورة بالبكسل */
+    logoSize: number;
+  };
+  /** ألوان شاشة البيع — تحكم كامل في كل جزء */
+  saleTheme: {
+    barFrom: string;
+    barTo: string;
+    barText: string;
+    stripBg: string;
+    inputBg: string;
+    inputText: string;
+    inputBorder: string;
+    cardBg: string;
+    cardText: string;
+    cardPrice: string;
+    tableHeadBg: string;
+    tableHeadText: string;
+    tableAlt: string;
+    btnNew: string;
+    btnPay: string;
+    btnPrint: string;
+    btnSave: string;
+    /** خلفية شاشة البيع نفسها — أساسي للثيمات الداكنة */
+    screenBg: string;
+  };
+  /** نسخ احتياطي تلقائي لمجلد محدد (قرص USB أو مجلد شبكة) */
+  autoBackup: {
+    enabled: boolean;
+    folder: string;
+    /** كل كم ساعة تُؤخذ نسخة */
+    hours: number;
+    /** كم نسخة نحتفظ بها — الأقدم يُحذف تلقائيًا */
+    keep: number;
+  };
+  /** اختصارات لوحة المفاتيح القابلة للتخصيص */
+  keys: {
+    /** تركيز خانة الباركود في شاشة البيع */
+    barcode: string;
+    /** فتح البحث العام */
+    search: string;
   };
   visibility: Record<string, boolean>;
   login: {

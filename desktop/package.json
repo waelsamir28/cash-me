@@ -14,6 +14,9 @@
     "electron": "^33.2.0",
     "electron-builder": "^25.1.8"
   },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
   "build": {
     "appId": "com.cashme.pos",
     "productName": "CASH ME",
@@ -81,6 +84,11 @@
       }
     ],
     "asar": true,
-    "compression": "normal"
+    "compression": "normal",
+    "publish": {
+      "provider": "github",
+      "owner": "waelsamir28",
+      "repo": "cash-me"
+    }
   }
 }

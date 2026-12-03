@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { PosProvider, usePos } from "./store";
 import { Dashboard, NavRail, Footer, Header, LoginScreen, MinimizedWindow, ScreenMotion, SplashScreen } from "./Shell";
+import { UpdateNotice } from "./UpdateNotice";
 import { InvoiceWorkspace } from "./InvoiceWorkspace";
 import { SettingsPage } from "./SettingsPage";
 import { GlobalModals } from "./GlobalModals";
@@ -37,11 +38,17 @@ function Desktop() {
   const [minimized, setMinimized] = useState(false);
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); if (settings.visibility.globalSearch) openModal("search"); }
+      const parts = (settings.keys?.search ?? "Ctrl+K").split("+").map((part) => part.trim().toLowerCase());
+      const targetKey = parts[parts.length - 1] ?? "k";
+      const needCtrl = parts.includes("ctrl");
+      const needAlt = parts.includes("alt");
+      const needShift = parts.includes("shift");
+      const ctrlPressed = event.ctrlKey || event.metaKey;
+      if (event.key.toLowerCase() === targetKey && needCtrl === ctrlPressed && needAlt === event.altKey && needShift === event.shiftKey) { event.preventDefault(); if (settings.visibility.globalSearch) openModal("search"); }
       if (event.key === "Escape") closeModal();
     };
     window.addEventListener("keydown", keys); return () => window.removeEventListener("keydown", keys);
-  }, [openModal, closeModal, settings.visibility.globalSearch]);
+  }, [openModal, closeModal, settings.visibility.globalSearch, settings.keys?.search]);
   if (phase === "splash") return <SplashScreen />;
   if (phase === "login") return <><LoginScreen /><Toasts items={toasts} /></>;
   if (minimized) return <MinimizedWindow onRestore={() => setMinimized(false)} />;
@@ -76,6 +83,7 @@ function Desktop() {
     <Header onMinimize={() => setMinimized(true)} />
     <div className="workspace"><AnimatePresence mode="wait" initial={false}><ScreenMotion screen={screen}><ActiveScreen /></ScreenMotion></AnimatePresence></div>
     <Footer />
+    <UpdateNotice />
     <GlobalModals />
     <Toasts items={toasts} />
   </main>;
