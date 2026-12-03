@@ -6,7 +6,7 @@
 !define VERSION "9.9.9"
 !define PRODUCT_NAME "CASH ME"
 !define APP_EXECUTABLE_FILENAME "CASH ME.exe"
-!define APP_64 "${BUILD_RESOURCES_DIR}\art\page-welcome.bmp"
+!define APP_64 "${BUILD_RESOURCES_DIR}\art\content.bmp"
 !define INSTALLER_OUT_FILE "${BUILD_RESOURCES_DIR}\nsis-check-uninstaller.exe"
 !define UNINSTALLER_OUT_FILE "${BUILD_RESOURCES_DIR}\nsis-check-uninstaller.exe"
 

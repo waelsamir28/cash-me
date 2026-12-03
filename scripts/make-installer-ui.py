@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """
-يولّد صور واجهة المثبّت الجديدة (860×600):
+يولّد صور واجهة المثبّت المخصصة (installer-custom.nsi) — نافذة 1000×700:
 
-  art/panel-<page>.bmp   لوحة الصورة اليسرى 330×600 لكل صفحة
-  art/page-<page>.bmp    خلفية كاملة 860×600 (شريط عنوان + محتوى ثابت)
-  art/btn-*.bmp          أزرار (برتقالي / ثانوي / إغلاق)
-  art/bar-track.bmp      خلفية شريط التقدم
-  art/bar-fill.bmp       تعبئة الشريط (تُمدَّد)
+  art/panel-<page>.bmp   لوحة اليسار 380×636 لكل حالة (ترحيب/مجلد/تثبيت/نهاية)
+  art/hdr.bmp            الشريط العلوي 1000×64
+  art/content.bmp        خلفية منطقة المحتوى 620×636
+  art/bar-track.bmp      مسار شريط التقدم 528×10
+  art/bar-fill.bmp       تعبئة الشريط 528×10 (تُقصّ حسب النسبة)
+  art/btn-*.bmp          أزرار ملونة (احتياطية)
+
+النسخة تُقرأ من desktop/package.json فلا تختلف عن رقم البرنامج.
+
+    python3 scripts/make-installer-ui.py
 """
 import json
 import pathlib
@@ -25,14 +30,28 @@ BOLD = str(ROOT / "desktop" / "build" / "fonts" / "cairo-bold.ttf")
 REG = str(ROOT / "desktop" / "build" / "fonts" / "cairo-regular.ttf")
 LOGO = Image.open(ROOT / "public" / "logo-orange.png").convert("RGBA")
 
-W, H = 860, 600
-ART_W = 330
-ORANGE = (234, 88, 12)
-ORANGE_DARK = (194, 65, 12)
-NAVY = (15, 23, 42)
-MUTED = (100, 116, 139)
-LIGHT = (247, 249, 252)
+# ---- أبعاد الواجهة (مطابقة لتعريفات installer-custom.nsi) ----
+W, H = 1000, 700
+HDR_H = 64
+ART_W = 380
+PANEL_H = H - HDR_H          # 636
+CONTENT_W = W - ART_W        # 620
+BAR_W, BAR_H = 528, 10
+
+# ---- لوحة الألوان الجديدة: كحلي ملكي + ذهبي (ألوان اللوجو والبانر) ----
+NAVY_TOP = (8, 20, 42)
+NAVY_BOT = (18, 58, 107)
+GOLD = (251, 191, 36)
+GOLD_DEEP = (217, 160, 12)
+SKY = (59, 130, 246)
+SOFT = (191, 219, 254)
+BODY = (178, 196, 220)
+FOOT = (125, 145, 170)
+INK = (15, 23, 42)
 WHITE = (255, 255, 255)
+LIGHT_TOP = (248, 250, 252)
+LIGHT_BOT = (235, 240, 247)
+MUTED = (100, 116, 139)
 
 PAGES = {
     "welcome": ("مرحباً بك في CASH ME", "نظام المبيعات ونقاط البيع الأسرع في مصر —\nيعمل بالكامل بدون إنترنت.", "الخطوة ١ من ٣"),
@@ -51,6 +70,15 @@ def vertical(width, height, top, bottom):
     return img.convert("RGBA")
 
 
+def horizontal(width, height, left, right):
+    img = Image.new("RGB", (width, height), left)
+    d = ImageDraw.Draw(img)
+    for x in range(width):
+        t = x / max(1, width - 1)
+        d.line([(x, 0), (x, height)], fill=tuple(int(left[i] + (right[i] - left[i]) * t) for i in range(3)))
+    return img.convert("RGBA")
+
+
 def glow(img, center, radius, color, alpha):
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
@@ -62,120 +90,91 @@ def glow(img, center, radius, color, alpha):
 
 
 def art_panel(title, subtitle, badge):
-    panel = vertical(ART_W, H, (10, 17, 30), (22, 36, 58))
-    panel = glow(panel, (110, 120), 240, ORANGE, 130)
-    panel = glow(panel, (40, H - 40), 220, (56, 189, 248), 60)
+    panel = vertical(ART_W, PANEL_H, NAVY_TOP, NAVY_BOT)
+    panel = glow(panel, (ART_W // 2, 140), 260, SKY, 80)
+    panel = glow(panel, (ART_W - 30, PANEL_H - 70), 240, GOLD, 60)
 
     # بطاقة الشعار
-    size = 120
+    size = 132
     plate = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    ImageDraw.Draw(plate).rounded_rectangle([0, 0, size - 1, size - 1], radius=30, fill=(255, 255, 255, 255))
+    ImageDraw.Draw(plate).rounded_rectangle([0, 0, size - 1, size - 1], radius=32, fill=(255, 255, 255, 255))
     logo = LOGO.copy()
-    logo.thumbnail((96, 96), Image.LANCZOS)
+    logo.thumbnail((104, 104), Image.LANCZOS)
     plate.alpha_composite(logo, ((size - logo.width) // 2, (size - logo.height) // 2))
     shadow = Image.new("RGBA", (size + 70, size + 70), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle([35, 40, 35 + size, 40 + size], radius=32, fill=(0, 0, 0, 170))
-    panel.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(18)), ((ART_W - size) // 2 - 35, 96 - 40))
-    panel.alpha_composite(plate, ((ART_W - size) // 2, 96))
+    ImageDraw.Draw(shadow).rounded_rectangle([35, 40, 35 + size, 40 + size], radius=34, fill=(0, 0, 0, 170))
+    panel.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(18)), ((ART_W - size) // 2 - 35, 100 - 40))
+    panel.alpha_composite(plate, ((ART_W - size) // 2, 100))
 
     d = ImageDraw.Draw(panel)
-    draw_arabic(d, (ART_W // 2, 250), "CASH ME", BOLD, 28, WHITE, "ma")
-    draw_arabic(d, (ART_W // 2, 292), title, REG, 13, (255, 214, 184), "ma")
-    d.line([(60, 330), (ART_W - 60, 330)], fill=ORANGE, width=2)
+    draw_arabic(d, (ART_W // 2, 268), "CASH ME", BOLD, 30, WHITE, "ma")
+    draw_arabic(d, (ART_W // 2, 314), title, REG, 15, SOFT, "ma")
+    d.line([(70, 356), (ART_W - 70, 356)], fill=GOLD, width=2)
 
-    y = 352
+    y = 380
     for line in subtitle.split("\n"):
-        draw_arabic(d, (ART_W // 2, y), line, REG, 11, (168, 186, 208), "ma")
-        y += 22
+        draw_arabic(d, (ART_W // 2, y), line, REG, 12, BODY, "ma")
+        y += 26
 
-    d.rounded_rectangle([ART_W // 2 - 64, y + 26, ART_W // 2 + 64, y + 62], radius=18, fill=ORANGE)
-    draw_arabic(d, (ART_W // 2, y + 36), badge, BOLD, 11, WHITE, "ma")
+    d.rounded_rectangle([ART_W // 2 - 72, y + 24, ART_W // 2 + 72, y + 62], radius=19, fill=GOLD)
+    draw_arabic(d, (ART_W // 2, y + 34), badge, BOLD, 12, INK, "ma")
 
-    draw_arabic(d, (ART_W // 2, H - 52), f"إصدار {VERSION}", REG, 9, (120, 138, 160), "ma")
-    draw_arabic(d, (ART_W // 2, H - 32), "تنفيذ م/ وائل الجمال | 01222355769", REG, 9, (251, 146, 60), "ma")
+    draw_arabic(d, (ART_W // 2, PANEL_H - 58), f"إصدار {VERSION}", REG, 10, FOOT, "ma")
+    draw_arabic(d, (ART_W // 2, PANEL_H - 36), "تنفيذ م/ وائل الجمال | 01222355769", REG, 10, GOLD, "ma")
     return panel
 
 
-def page_background(panel, title, subtitle, show_tips=False):
-    page = Image.new("RGB", (W, H), LIGHT)
-    page.paste(panel.convert("RGB"), (0, 0))
-    d = ImageDraw.Draw(page)
-
-    # شريط العنوان المخصص (56px) فوق المحتوى — يمتد على العرض كله
-    bar = Image.new("RGBA", (W, 56), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(bar)
-    bd.rectangle([0, 0, W, 56], fill=(255, 255, 255, 255))
-    bar.paste(panel.convert("RGBA").crop((0, 0, ART_W, 56)), (0, 0))
-    page.paste(bar.convert("RGB"), (0, 0))
-    d.line([(0, 55), (W, 55)], fill=(226, 232, 240), width=1)
-
-    # أيقونة + عنوان التطبيق في الشريط (على يمين المنطقة الفاتحة)
-    icon = LOGO.copy()
-    icon.thumbnail((26, 26), Image.LANCZOS)
-    page.paste(icon, (W - 46, 15), icon)
-    draw_arabic(d, (W - 58, 17), f"CASH ME — Setup {VERSION}", REG, 12, (71, 85, 105), "ra")
-
-    # دائرة الإغلاق (يسار الشريط)
-    d.ellipse([16, 18, 36, 38], fill=(254, 226, 226))
-    d.line([(21, 23), (31, 33)], fill=(185, 28, 28), width=2)
-    d.line([(31, 23), (21, 33)], fill=(185, 28, 28), width=2)
-
-    # المحتوى الثابت
-    x = ART_W + 44
-    draw_arabic(d, (W - 44, 92), title, BOLD, 26, NAVY, "ra")
-    y = 140
-    for line in subtitle.split("\n"):
-        draw_arabic(d, (W - 44, y), line, REG, 14, MUTED, "ra")
-        y += 26
-    return page, y
-
-
 def header_strip():
-    """شريط العنوان المخصص 860×56 (يُستخدم كصورة واحدة في المثبّت)."""
-    bar = Image.new("RGB", (W, 56), (255, 255, 255))
+    """الشريط العلوي 1000×64 — تدرّج كحلي مع خط ذهبي."""
+    bar = horizontal(W, HDR_H, NAVY_TOP, NAVY_BOT)
     d = ImageDraw.Draw(bar)
-    d.rectangle([0, 0, 6, 56], fill=(234, 88, 12))
-    d.line([(0, 55), (W, 55)], fill=(226, 232, 240), width=1)
+    d.rectangle([0, HDR_H - 3, W, HDR_H], fill=GOLD)
     icon = LOGO.copy()
-    icon.thumbnail((26, 26), Image.LANCZOS)
-    bar.paste(icon, (W - 46, 15), icon)
-    draw_arabic(d, (W - 58, 17), f"CASH ME — Setup {VERSION}", REG, 12, (71, 85, 105), "ra")
-    d.ellipse([16, 18, 36, 38], fill=(254, 226, 226))
-    d.line([(21, 23), (31, 33)], fill=(185, 28, 28), width=2)
-    d.line([(31, 23), (21, 33)], fill=(185, 28, 28), width=2)
+    icon.thumbnail((36, 36), Image.LANCZOS)
+    bar.alpha_composite(icon, (W - 56, (HDR_H - icon.height) // 2))
+    draw_arabic(d, (W - 68, 20), f"CASH ME — Setup {VERSION}", BOLD, 16, WHITE, "ra")
+    draw_arabic(d, (20, 24), "تنفيذ م/ وائل الجمال", REG, 11, SOFT, "la")
+    d.ellipse([W - 30, 8, W - 26, 12], fill=GOLD)
     return bar
 
 
-def button(text, width=140, height=42, primary=True, hover=False):
+def content_background():
+    """خلفية منطقة المحتوى الفاتحة 620×636 مع توهج خفيف."""
+    bg = vertical(CONTENT_W, PANEL_H, LIGHT_TOP, LIGHT_BOT)
+    bg = glow(bg, (CONTENT_W - 70, PANEL_H - 80), 220, SKY, 22)
+    bg = glow(bg, (70, 70), 170, GOLD, 18)
+    return bg
+
+
+def button(text, width=150, height=48, primary=True):
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    fill = ORANGE_DARK if hover and primary else ORANGE if primary else (255, 255, 255)
-    d.rounded_rectangle([0, 0, width - 1, height - 1], radius=10, fill=fill,
-                        outline=None if primary else (203, 213, 225), width=0 if primary else 1)
-    draw_arabic(d, (width // 2, height // 2 - 10), text, BOLD, 14,
-                WHITE if primary else (51, 65, 85), "ma")
+    if primary:
+        d.rounded_rectangle([0, 0, width - 1, height - 1], radius=12, fill=GOLD)
+        draw_arabic(d, (width // 2, height // 2 - 11), text, BOLD, 16, INK, "ma")
+    else:
+        d.rounded_rectangle([0, 0, width - 1, height - 1], radius=12, fill=(255, 255, 255), outline=(203, 213, 225))
+        draw_arabic(d, (width // 2, height // 2 - 11), text, BOLD, 15, (51, 65, 85), "ma")
     return img.convert("RGB")
 
 
 def main():
     for page, (title, subtitle, badge) in PAGES.items():
-        panel = art_panel(title, subtitle, badge)
-        panel.convert("RGB").save(OUT / f"panel-{page}.bmp", "BMP")
-        background, _ = page_background(panel, title, subtitle)
-        background.save(OUT / f"page-{page}.bmp", "BMP")
+        art_panel(title, subtitle, badge).convert("RGB").save(OUT / f"panel-{page}.bmp", "BMP")
+    header_strip().convert("RGB").save(OUT / "hdr.bmp", "BMP")
+    content_background().convert("RGB").save(OUT / "content.bmp", "BMP")
 
-    header_strip().save(OUT / "hdr.bmp", "BMP")
-    button("تثبيت الآن").save(OUT / "btn-primary.bmp", "BMP")
-    button("التالي", primary=True).save(OUT / "btn-next.bmp", "BMP")
-    button("إنهاء", primary=True).save(OUT / "btn-finish.bmp", "BMP")
-    button("إلغاء", primary=False).save(OUT / "btn-secondary.bmp", "BMP")
-    button("رجوع", primary=False, width=110).save(OUT / "btn-back.bmp", "BMP")
-
-    track = Image.new("RGB", (32, 10), (226, 232, 240))
+    track = Image.new("RGB", (BAR_W, BAR_H), (226, 232, 240))
     track.save(OUT / "bar-track.bmp", "BMP")
-    fill = Image.new("RGB", (8, 10), ORANGE)
-    fill.save(OUT / "bar-fill.bmp", "BMP")
-    print("[installer-ui] generated", len(list(OUT.glob('*.bmp'))), "bitmaps")
+    fill = horizontal(BAR_W, BAR_H, GOLD, GOLD_DEEP)
+    fill.convert("RGB").save(OUT / "bar-fill.bmp", "BMP")
+
+    button("تثبيت الآن").save(OUT / "btn-primary.bmp", "BMP")
+    button("متابعة").save(OUT / "btn-next.bmp", "BMP")
+    button("إنهاء").save(OUT / "btn-finish.bmp", "BMP")
+    button("إلغاء", width=100, primary=False).save(OUT / "btn-secondary.bmp", "BMP")
+    button("رجوع", width=90, primary=False).save(OUT / "btn-back.bmp", "BMP")
+    print(f"[installer-ui] {VERSION} -> panels {ART_W}x{PANEL_H}, hdr {W}x{HDR_H}, content {CONTENT_W}x{PANEL_H}")
 
 
 if __name__ == "__main__":

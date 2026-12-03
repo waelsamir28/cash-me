@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - 'desktop/build/installer-ui.nsh'
+      - 'desktop/build/installer-custom.nsi'
+      - 'desktop/build/art/**'
       - 'desktop/build/nsis-check.nsi'
       - '.github/workflows/nsis-check.yml'
 
