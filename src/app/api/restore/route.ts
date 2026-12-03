@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import { db, ensureSchema } from "@/db";
 import { categories, invoices, parties, products, records, settings, users } from "@/db/schema";
 import type { BootstrapData } from "@/lib/types";
+import { BackupValidationError, readBackup, validateBackup } from "@/lib/backup-validation";
 
 export async function POST(request: Request) {
-  await ensureSchema();
   try {
-    const backup = await request.json() as { application?: string; data?: BootstrapData };
-    if (!["CASH ME", "Cash-Me", "CASH YOU"].includes(String(backup.application)) || !backup.data || !Array.isArray(backup.data.products) || !Array.isArray(backup.data.users)) return NextResponse.json({ error: "ملف النسخة الاحتياطية غير صالح أو غير مخصص لبرنامج Cash-Me" }, { status: 400 });
-    const data = backup.data;
+    const backup = await readBackup(request);
+    validateBackup(backup);
+    const data = (backup as { data: BootstrapData }).data;
+    await ensureSchema();
     await db.transaction(async (tx) => {
       await tx.delete(invoices); await tx.delete(records); await tx.delete(products); await tx.delete(parties); await tx.delete(categories); await tx.delete(users);
       if (data.categories.length) await tx.insert(categories).values(data.categories);
@@ -21,6 +22,7 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ ok: true, message: "تمت استعادة النسخة الاحتياطية بنجاح" });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "فشلت الاستعادة" }, { status: 400 });
+    if (error instanceof BackupValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
+    return NextResponse.json({ error: "فشلت الاستعادة. تحقق من النسخة الاحتياطية وحاول مرة أخرى." }, { status: 400 });
   }
 }

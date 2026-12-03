@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const result = await client.query("select current_database() as name");
     await client.end();
     return NextResponse.json({ ok: true, message: `الاتصال السحابي ناجح — قاعدة ${result.rows[0]?.name ?? "البيانات"}` });
-  } catch (error) {
-    return NextResponse.json({ error: `فشل الاتصال: ${error instanceof Error ? error.message : "تحقق من البيانات"}` }, { status: 400 });
+  } catch {
+    return NextResponse.json({ error: "فشل الاتصال. تحقق من إعدادات الاتصال وحاول مرة أخرى." }, { status: 400 });
   }
 }
