@@ -129,7 +129,6 @@ export function SettingsPage() {
           <div className="toggle-grid two"><Toggle checked={settings.cards.shadow} onChange={(shadow) => updateCards({ shadow })} label="ظل الكارت" /><Toggle checked={settings.cards.border} onChange={(border) => updateCards({ border })} label="إطار خفيف" /></div>
         </div>
         <div className="settings-card"><h3>المقاسات</h3>
-          <RangeField label="عرض الكارت" value={settings.cards.width} min={110} max={230} suffix="px" onChange={(width) => updateCards({ width })} />
           <RangeField label="ارتفاع الكارت" value={settings.cards.height} min={70} max={150} suffix="px" onChange={(height) => updateCards({ height })} />
           <RangeField label="المسافة بين الكروت" value={settings.cards.gap} min={4} max={22} suffix="px" onChange={(gap) => updateCards({ gap })} />
           <RangeField label="استدارة الزوايا" value={settings.cards.radius} min={0} max={26} suffix="px" onChange={(radius) => updateCards({ radius })} />

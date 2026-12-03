@@ -168,6 +168,8 @@ export function Header({ onMinimize }: { onMinimize: () => void }) {
   return (
     <header className="top-header">
       <div className="header-right">
+        <button className={`header-home-button icon-only ${screen === "home" ? "active" : ""}`} onClick={() => navigate("home")} title="الرئيسية" aria-label="الرئيسية"><AppIcon name="home" size={19} /></button>
+        {settings.visibility.globalSearch && <button className="header-icon-button search-button icon-only" onClick={() => openModal("search")} title="البحث الشامل" aria-label="البحث"><Search size={20} /></button>}
         <div className="menu-anchor" ref={menuRef}>
           <button type="button" className={`header-menu-button icon-only ${menuOpen ? "active" : ""}`} onClick={() => setMenuOpen((value) => !value)} title="القائمة" aria-label="القائمة"><AppIcon name="menu" size={19} /></button>
           <AnimatePresence>
@@ -190,9 +192,7 @@ export function Header({ onMinimize }: { onMinimize: () => void }) {
             </>}
           </AnimatePresence>
         </div>
-        <button className={`header-home-button icon-only ${screen === "home" ? "active" : ""}`} onClick={() => navigate("home")} title="الرئيسية" aria-label="الرئيسية"><AppIcon name="home" size={19} /></button>
         <button className={`header-icon-button icon-only rail-toggle ${settings.appearance.railEnabled === false ? "off" : ""}`} onClick={() => updateSettings({ appearance: { ...settings.appearance, railEnabled: settings.appearance.railEnabled === false } })} title={settings.appearance.railEnabled === false ? "إظهار الشريط الجانبي" : "إخفاء الشريط الجانبي"} aria-label="الشريط الجانبي"><AppIcon name={settings.appearance.railEnabled === false ? "railShow" : "railHide"} size={19} /></button>
-        {settings.visibility.globalSearch && <button className="header-icon-button search-button icon-only" onClick={() => openModal("search")} title="البحث الشامل" aria-label="البحث"><Search size={20} /></button>}
       </div>
       <button type="button" className="header-center" onClick={() => navigate("home")} title="الرئيسية" aria-label="الرئيسية - CASH ME">
         <BrandMark />
@@ -320,7 +320,23 @@ export function Dashboard() {
     else if (module.modal === "lastPrint") { if (invoices[0]) openModal("print", invoices[0]); else notify("لا توجد فاتورة محفوظة للطباعة", "info"); }
     else if (module.modal) openModal(module.modal);
   };
-  return <div className="dashboard-screen" ref={dashboardRef} style={{ ...cardVars, ...(settings.appearance.homeBackground ? { backgroundImage: `url("${settings.appearance.homeBackground}")`, backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "local" } : {}) }}>
+  const uploadHomeBackground = async (file?: File) => {
+    if (!file) return;
+    try {
+      const source = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("تعذرت قراءة الصورة")); reader.readAsDataURL(file); });
+      const image = await new Promise<HTMLImageElement>((resolve, reject) => { const element = new Image(); element.onload = () => resolve(element); element.onerror = () => reject(new Error("صيغة الصورة غير مدعومة")); element.src = source; });
+      const scale = Math.min(1, 1920 / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("تعذرت معالجة الصورة على هذا الجهاز");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      updateSettings({ appearance: { ...settings.appearance, homeBackground: canvas.toDataURL("image/jpeg", 0.85) } });
+      notify("تم تحديث خلفية الرئيسية", "success");
+    } catch (error) { notify(error instanceof Error ? error.message : "تعذر رفع الخلفية", "error"); }
+  };
+  return <div className={`dashboard-screen${settings.appearance.homeBackground ? " has-home-bg" : ""}`} ref={dashboardRef} style={{ ...cardVars, ...(settings.appearance.homeBackground ? { backgroundImage: `url("${settings.appearance.homeBackground}")`, backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "local" } : {}) }}>
     <motion.i className="dashboard-scroll-progress" style={{ scaleX: scrollYProgress }} />
     <AnimatePresence>{settings.store.banner.enabled && settings.visibility.banner && <motion.section className="dashboard-banner" style={{ height: settings.store.banner.height, width: `${settings.store.banner.width}%`, marginInline: "auto", background: settings.store.banner.background, backgroundImage: settings.store.banner.image ? `linear-gradient(90deg,rgba(3,32,74,.78),rgba(3,32,74,.3)),url(${settings.store.banner.image})` : undefined, backgroundSize: "cover", backgroundPosition: "center", y: reduceMotion ? 0 : bannerY, scale: reduceMotion ? 1 : bannerScale, borderRadius: settings.store.banner.radius ?? (reduceMotion ? 15 : bannerRadius) }} initial={{ opacity: 0, clipPath: "inset(0 50% 0 50%)" }} animate={{ opacity: 1, clipPath: "inset(0 0% 0 0%)" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: .65, ease: [0.22, 1, 0.36, 1] }}>
       <div className="banner-lines" /><div className="banner-quick-actions"><label title="رفع صورة للبانر"><ImagePlus size={15} /><input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadBanner(event.target.files?.[0])} /></label><button title="تخصيص البانر" onClick={() => navigate("settings")}><Palette size={15} /></button>{settings.store.banner.image && <button title="حذف صورة البانر" onClick={() => updateSettings({ store: { ...settings.store, banner: { ...settings.store.banner, image: "" } } })}><Trash2 size={14} /></button>}</div><div className="banner-copy"><small>نظام نقاط البيع الأكثر سهولة</small><h1>{settings.store.banner.title}</h1><p>{settings.store.banner.subtitle}</p></div>
@@ -329,7 +345,7 @@ export function Dashboard() {
       {settings.store.banner.offer && <div className="banner-offer"><Sparkles size={13} /><span>{settings.store.banner.offerText}</span></div>}
     </motion.section>}</AnimatePresence>
     <section className="dashboard-panel">
-      <div className="dashboard-heading"><div><span className="eyebrow">مساحة العمل الرئيسية</span><h2>ماذا تريد أن تنجز الآن؟</h2></div><span className="module-count">{visible.length} من {filtered.length} وحدة</span></div>
+      <div className="dashboard-heading"><div><span className="eyebrow">مساحة العمل الرئيسية</span><h2>ماذا تريد أن تنجز الآن؟</h2></div><div className="dashboard-heading-actions"><label className="heading-icon-button" title="رفع خلفية للرئيسية"><ImagePlus size={15} /><input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(event) => { void uploadHomeBackground(event.target.files?.[0]); event.target.value = ""; }} /></label>{settings.appearance.homeBackground && <button type="button" className="heading-icon-button" title="إزالة خلفية الرئيسية" onClick={() => { updateSettings({ appearance: { ...settings.appearance, homeBackground: "" } }); notify("تمت إزالة خلفية الرئيسية", "info"); }}><Trash2 size={14} /></button>}<span className="module-count">{visible.length} من {filtered.length} وحدة</span></div></div>
       <div className="dashboard-filters">{["الكل", ...groups].map((item) => <button key={item} className={group === item ? "active" : ""} onClick={() => { setGroup(item); setExpanded(false); }}>{item}<span>{item === "الكل" ? modules.length : modules.filter((module) => module.group === item).length}</span></button>)}</div>
       <motion.div className={`dashboard-grid cards-style-${cards.style}`} layout>{visible.map((module, index) => <motion.button
         key={module.id} className="dashboard-card" data-motion={settings.animations.buttons} onClick={() => launch(module)}
