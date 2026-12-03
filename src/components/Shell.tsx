@@ -259,13 +259,13 @@ function TourButton() {
 }
 
 export function Footer() {
-  const { currentUser, settings, online } = usePos();
+  const { currentUser, settings, online, openModal } = usePos();
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => { setNow(new Date()); const timer = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(timer); }, []);
   return <footer className="status-footer">
     <div className="footer-user"><span>المستخدم:</span><strong>{currentUser.name}</strong></div>
     <div className="footer-center"><time dir="ltr">{now ? `${now.toLocaleDateString("ar-EG")}  ${now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "—"}</time><b>تصميم وتنفيذ م/وائل الجمال <i /> <bdi>01222355769</bdi></b></div>
-    <div className="footer-status"><TourButton /><span className={online ? "connected" : "disconnected"}>● النظام {online ? "متصل" : "غير متصل"}</span><span className={`license-pill ${settings.license.status}`}><BadgeCheck size={13} />{settings.license.status === "licensed" ? "تفعيل / نسخة مرخصة" : "نسخة تجريبية"}</span></div>
+    <div className="footer-status"><TourButton /><span className={online ? "connected" : "disconnected"}>● النظام {online ? "متصل" : "غير متصل"}</span><button type="button" className={`license-pill ${settings.license.status}`} title="عرض الباقات الثلاث وكود الجهاز والتفعيل" onClick={() => openModal("activation")}><BadgeCheck size={13} />{settings.license.status === "licensed" ? "تفعيل / نسخة مرخصة" : "نسخة تجريبية"}</button></div>
   </footer>;
 }
 

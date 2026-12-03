@@ -113,7 +113,7 @@ export const defaultSettings: AppSettings = {
   cards: { style: "light", background: "#ffffff", textColor: "#1e293b", accentColor: "#ea580c", iconBackground: "#fff3e8", radius: 12, gap: 10, width: 150, height: 96, titleSize: 11, iconSize: 24, shadow: true, border: true },
   menu: {
     backgroundColor: "#ffffff", textColor: "#1e293b", buttonColor: "#eff6ff", opacity: 98,
-    items: ["home", "sale", "purchase", "saleReturn", "purchaseReturn", "products", "parties", "invoices", "reports", "users", "settings", "database"].map((id) => ({ id, visible: true })),
+    items: ["home", "sale", "purchase", "saleReturn", "purchaseReturn", "products", "parties", "invoices", "reports", "users", "settings", "database", "activation"].map((id) => ({ id, visible: true })),
   },
   summary: { net: summary("#1e293b", "#ffffff"), paid: summary("#fef08a", "#166534"), remaining: summary("#fef9c3", "#15803d"), previous: summary("#e2e8f0", "#334155"), after: summary("#dbeafe", "#1d4ed8") },
   animations: { screen: "fade", menu: "dropdown", buttons: "lift" },
