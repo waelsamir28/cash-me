@@ -17,9 +17,11 @@
 !include "nsDialogs.nsh"
 !include "FileFunc.nsh"
 
-!define CASHME_W 860
-!define CASHME_H 600
-!define CASHME_ART 330
+!define CASHME_W 1000
+!define CASHME_H 700
+!define CASHME_ART 380
+!define CASHME_HDR 64
+!define CASHME_BARW 528
 !define CASHME_SIGN "تنفيذ م/ وائل الجمال | 01222355769"
 
 !define ID_NEXT 1201
@@ -30,6 +32,7 @@
 
 Var Step            ; 0 ترحيب، 1 مجلد، 2 تثبيت، 3 نهاية
 Var ArtDir
+Var Bg
 Var Hdr
 Var Panel
 Var LblTitle
@@ -83,6 +86,7 @@ Function CreateUi
   File /oname=panel-1.bmp   "${BUILD_RESOURCES_DIR}\art\panel-directory.bmp"
   File /oname=panel-2.bmp   "${BUILD_RESOURCES_DIR}\art\panel-install.bmp"
   File /oname=panel-3.bmp   "${BUILD_RESOURCES_DIR}\art\panel-finish.bmp"
+  File /oname=content.bmp   "${BUILD_RESOURCES_DIR}\art\content.bmp"
   File /oname=bar-track.bmp "${BUILD_RESOURCES_DIR}\art\bar-track.bmp"
   File /oname=bar-fill.bmp  "${BUILD_RESOURCES_DIR}\art\bar-fill.bmp"
   File /oname=cairo-regular.ttf "${BUILD_RESOURCES_DIR}\fonts\cairo-regular.ttf"
@@ -91,34 +95,38 @@ Function CreateUi
   System::Call 'gdi32::AddFontResourceEx(t "$PLUGINSDIR\cairo-regular.ttf", i 0, i 0)'
   System::Call 'gdi32::AddFontResourceEx(t "$PLUGINSDIR\cairo-bold.ttf", i 0, i 0)'
 
-  ; النافذة بحجم 860×600 وغير قابلة للتحجيم
+  ; النافذة بحجم 1000×700 وغير قابلة للتحجيم
   System::Call 'user32::SetWindowPos(p $HWNDPARENT, p 0, i 0, i 0, i ${CASHME_W}, i ${CASHME_H}, i 0x0002|0x0004)'
   System::Call 'user32::SetWindowLong(p $HWNDPARENT, i -16, i 0x10CF0000)'
 
+  ; خلفية منطقة المحتوى (أول عنصر ليظهر خلف الباقي)
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i ${CASHME_ART}, i ${CASHME_HDR}, i 620, i 636, p $HWNDPARENT, p 0, p 0, p 0) p .$Bg'
+  System::Call 'user32::SendMessage(p $Bg, i ${WM_SETTEXT}, i 0, t "$ArtDir\content.bmp")'
+
   ; الشريط العلوي
-  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x50000000, i 0, i 0, i ${CASHME_W}, i 56, p $HWNDPARENT, p 0, p 0, p 0) p .$Hdr'
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 0, i 0, i ${CASHME_W}, i ${CASHME_HDR}, p $HWNDPARENT, p 0, p 0, p 0) p .$Hdr'
   System::Call 'user32::SendMessage(p $Hdr, i ${WM_SETTEXT}, i 0, t "$ArtDir\hdr.bmp")'
 
   ; لوحة الصورة
-  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x50000000, i 0, i 56, i ${CASHME_ART}, i 544, p $HWNDPARENT, p 0, p 0, p 0) p .$Panel'
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 0, i ${CASHME_HDR}, i ${CASHME_ART}, i 636, p $HWNDPARENT, p 0, p 0, p 0) p .$Panel'
 
   ; النصوص
-  StrCpy $0 372
-  StrCpy $1 108
-  StrCpy $2 440
-  StrCpy $3 46
-  StrCpy $4 26
+  StrCpy $0 422
+  StrCpy $1 120
+  StrCpy $2 540
+  StrCpy $3 52
+  StrCpy $4 30
   StrCpy $5 700
   StrCpy $6 "مرحباً بك في CASH ME"
   StrCpy $7 "Cairo ME"
   Call MakeLabel
   StrCpy $LblTitle $8
 
-  StrCpy $0 372
-  StrCpy $1 168
-  StrCpy $2 440
-  StrCpy $3 120
-  StrCpy $4 13
+  StrCpy $0 422
+  StrCpy $1 182
+  StrCpy $2 540
+  StrCpy $3 130
+  StrCpy $4 15
   StrCpy $5 400
   StrCpy $6 ""
   StrCpy $7 "Cairo ME"
@@ -126,26 +134,26 @@ Function CreateUi
   StrCpy $LblSub $8
 
   ; شريط التقدّم
-  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x50000000, i 374, i 470, i 466, i 8, p $HWNDPARENT, p 0, p 0, p 0) p .$BarTrack'
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 422, i 544, i ${CASHME_BARW}, i 10, p $HWNDPARENT, p 0, p 0, p 0) p .$BarTrack'
   System::Call 'user32::SendMessage(p $BarTrack, i ${WM_SETTEXT}, i 0, t "$ArtDir\bar-track.bmp")'
-  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x50000000, i 374, i 470, i 0, i 8, p $HWNDPARENT, p 0, p 0, p 0) p .$BarFill'
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 422, i 544, i 0, i 10, p $HWNDPARENT, p 0, p 0, p 0) p .$BarFill'
 
-  StrCpy $0 374
-  StrCpy $1 440
-  StrCpy $2 466
-  StrCpy $3 24
-  StrCpy $4 12
+  StrCpy $0 422
+  StrCpy $1 506
+  StrCpy $2 540
+  StrCpy $3 26
+  StrCpy $4 13
   StrCpy $5 400
   StrCpy $6 "جاري التحضير…"
   StrCpy $7 "Cairo ME"
   Call MakeLabel
   StrCpy $LblStatus $8
 
-  StrCpy $0 374
-  StrCpy $1 520
-  StrCpy $2 466
-  StrCpy $3 22
-  StrCpy $4 10
+  StrCpy $0 422
+  StrCpy $1 598
+  StrCpy $2 540
+  StrCpy $3 24
+  StrCpy $4 12
   StrCpy $5 400
   StrCpy $6 "★ شاشة بيع بالباركود وأصناف غير محدودة"
   StrCpy $7 "Cairo ME"
@@ -153,28 +161,28 @@ Function CreateUi
   StrCpy $LabStep $8
 
   ; الأزرار
-  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "متابعة", i 0x50010001, i 690, i 528, i 150, i 44, p $HWNDPARENT, i ${ID_NEXT}, p 0, p 0) p .$BtnNext'
-  StrCpy $FontSize 15
+  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "متابعة", i 0x50010001, i 806, i 630, i 150, i 48, p $HWNDPARENT, i ${ID_NEXT}, p 0, p 0) p .$BtnNext'
+  StrCpy $FontSize 16
   StrCpy $FontWeight 700
   StrCpy $0 "Cairo ME"
   Call MakeFont
   System::Call 'user32::SendMessage(p $BtnNext, i ${WM_SETFONT}, p $FontHandle, i 1)'
 
-  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "رجوع", i 0x50010001, i 590, i 528, i 90, i 44, p $HWNDPARENT, i ${ID_BACK}, p 0, p 0) p .$BtnBack'
+  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "رجوع", i 0x50010001, i 706, i 630, i 90, i 48, p $HWNDPARENT, i ${ID_BACK}, p 0, p 0) p .$BtnBack'
   System::Call 'user32::SendMessage(p $BtnBack, i ${WM_SETFONT}, p $FontHandle, i 1)'
 
-  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "إلغاء", i 0x50010001, i 480, i 528, i 100, i 44, p $HWNDPARENT, i ${ID_CANCEL}, p 0, p 0) p .$BtnCancel'
-  StrCpy $FontSize 13
+  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "إلغاء", i 0x50010001, i 596, i 630, i 100, i 48, p $HWNDPARENT, i ${ID_CANCEL}, p 0, p 0) p .$BtnCancel'
+  StrCpy $FontSize 14
   StrCpy $FontWeight 400
   Call MakeFont
   System::Call 'user32::SendMessage(p $BtnCancel, i ${WM_SETFONT}, p $FontHandle, i 1)'
 
-  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "تغيير…", i 0x50010001, i 748, i 300, i 92, i 42, p $HWNDPARENT, i ${ID_BROWSE}, p 0, p 0) p .$BtnBrowse'
+  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "تغيير…", i 0x50010001, i 858, i 352, i 94, i 44, p $HWNDPARENT, i ${ID_BROWSE}, p 0, p 0) p .$BtnBrowse'
   System::Call 'user32::SendMessage(p $BtnBrowse, i ${WM_SETFONT}, p $FontHandle, i 1)'
 
   ; حقل مجلد التثبيت
-  System::Call 'user32::CreateWindowEx(i 0x200, t "EDIT", t "$INSTDIR", i 0x50800080, i 372, i 300, i 366, i 42, p $HWNDPARENT, p 0, p 0, p 0) p .$DirBox'
-  StrCpy $FontSize 13
+  System::Call 'user32::CreateWindowEx(i 0x200, t "EDIT", t "$INSTDIR", i 0x50800080, i 422, i 352, i 424, i 46, p $HWNDPARENT, p 0, p 0, p 0) p .$DirBox'
+  StrCpy $FontSize 14
   System::Call 'user32::SendMessage(p $DirBox, i ${WM_SETFONT}, p $FontHandle, i 1)'
 
   ; ربط الأزرار بالمعالجات
@@ -189,7 +197,7 @@ FunctionEnd
 ; ---------------------------------------------------------------------------
 Function PaintStep
   System::Call 'user32::SendMessage(p $Panel, i ${WM_SETTEXT}, i 0, t "$ArtDir\panel-$Step.bmp")'
-  System::Call 'user32::SetWindowPos(p $Panel, p 0, i 0, i 56, i ${CASHME_ART}, i 544, i 0x0014)'
+  System::Call 'user32::SetWindowPos(p $Panel, p 0, i 0, i ${CASHME_HDR}, i ${CASHME_ART}, i 636, i 0x0014)'
   System::Call 'user32::SendMessage(p $Hdr, i ${WM_SETTEXT}, i 0, t "$ArtDir\hdr.bmp")'
 
   ${If} $Step == 0
@@ -248,9 +256,9 @@ FunctionEnd
 Function SetProgress
   ; $R0 = percent
   System::Call 'user32::SetWindowText(p $BarFill, i 0, t "$ArtDir\bar-fill.bmp")'
-  IntOp $R1 $R0 * 466
+  IntOp $R1 $R0 * ${CASHME_BARW}
   IntOp $R1 $R1 / 100
-  System::Call 'user32::SetWindowPos(p $BarFill, p 0, i 374, i 470, i $R1, i 8, i 0x0014)'
+  System::Call 'user32::SetWindowPos(p $BarFill, p 0, i 422, i 544, i $R1, i 10, i 0x0014)'
   System::Call 'user32::UpdateWindow(p $HWNDPARENT)'
 FunctionEnd
 
@@ -291,7 +299,7 @@ Function OnNext
     Call DoInstall
   ${ElseIf} $Step == 3
     HideWindow
-    Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
+    Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --tour'
     Quit
   ${EndIf}
 FunctionEnd
