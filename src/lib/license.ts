@@ -28,3 +28,21 @@ export function verifyLicenseKey(hardwareId: string, planCode: string, entered: 
   if (!plan) return false;
   return value === generateLicenseKey(hardwareId, planCode) || value === plan.legacyKey || (plan.id === "مدى الحياة" && value === "CASHYOU-LIFE-WAEL");
 }
+
+/** مدة النسخة التجريبية بالأيام — بعدها يتوقف البرنامج حتى التفعيل. */
+export const TRIAL_DAYS = 15;
+
+type LicenseInfo = { status: "licensed" | "trial"; trialStartedAt?: string };
+
+/** عدد الأيام المتبقية من التجربة (0 عند الانتهاء). */
+export function trialDaysLeft(license: LicenseInfo): number {
+  if (license.status !== "trial") return TRIAL_DAYS;
+  const start = Date.parse(license.trialStartedAt ?? "");
+  if (Number.isNaN(start)) return TRIAL_DAYS;
+  return Math.max(0, TRIAL_DAYS - Math.floor((Date.now() - start) / 86400000));
+}
+
+/** هل انتهت مدة التجربة فعلياً؟ */
+export function trialExpired(license: LicenseInfo): boolean {
+  return license.status === "trial" && Boolean(license.trialStartedAt) && trialDaysLeft(license) <= 0;
+}

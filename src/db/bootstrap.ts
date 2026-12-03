@@ -1,4 +1,4 @@
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categories, invoices, parties, products, records, settings, users } from "./schema";
 import { defaultSettings, seedCategories, seedInvoices, seedParties, seedProducts, seedUsers } from "@/lib/seed";
@@ -55,12 +55,22 @@ export async function getBootstrapData(): Promise<BootstrapData> {
     db.select().from(records).orderBy(desc(records.createdAt)),
     db.select().from(settings).limit(1),
   ]);
+  // ختم بداية النسخة التجريبية (15 يوماً) وحفظه — مرة واحدة فقط لكل تثبيت.
+  const normalized = normalizeSettings(settingRows[0]?.data);
+  let stampedSettings = normalized;
+  if (normalized.license?.status === "trial" && !normalized.license.trialStartedAt) {
+    stampedSettings = { ...normalized, license: { ...normalized.license, trialStartedAt: new Date().toISOString() } };
+    if (settingRows[0]) {
+      try { await db.update(settings).set({ data: stampedSettings, updatedAt: new Date() }).where(eq(settings.id, settingRows[0].id)); }
+      catch { /* الحفظ عبر الواجهة سيكفل استمرارية الختم */ }
+    }
+  }
   return {
     products: productRows.map((product) => ({ ...product, unitsPerBox: product.unitsPerBox || 12, boxPrice: product.boxPrice || product.price * (product.unitsPerBox || 12) })),
     categories: categoryRows,
     parties: partyRows as BootstrapData["parties"],
     users: userRows as BootstrapData["users"],
-    settings: normalizeSettings(settingRows[0]?.data),
+    settings: stampedSettings,
     invoices: invoiceRows.map((row): Invoice => ({ ...row, type: row.type as Invoice["type"], paymentType: row.paymentType as Invoice["paymentType"], overpaymentMode: row.overpaymentMode as Invoice["overpaymentMode"], createdAt: row.createdAt.toISOString() })),
     records: recordRows.map((row): PosRecord => ({ ...row, kind: row.kind as PosRecord["kind"], createdAt: row.createdAt.toISOString() })),
   };
