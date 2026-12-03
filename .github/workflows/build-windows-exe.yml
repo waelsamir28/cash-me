@@ -134,6 +134,19 @@ jobs:
             Write-Host "build log posted"
           } catch { Write-Host "::warning::could not post log: $($_.Exception.Message)" }
 
+      # حماية التحديث التلقائي: بدون latest.yml لن يجد البرنامج أي إصدار جديد
+      - name: Verify update feed (latest.yml)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path desktop/dist/latest.yml)) {
+            Write-Host "::error::latest.yml مفقود من desktop/dist — ملف تحديث البرنامج لن يعمل"
+            exit 1
+          }
+          if (-not (Get-ChildItem desktop/dist -Filter *.blockmap -ErrorAction SilentlyContinue)) {
+            Write-Host "::warning::لا يوجد blockmap — التحديثات ستنزيل المثبت كاملاً (differentialPackage=false)"
+          }
+          Get-ChildItem desktop/dist | Select-Object Name, Length | Format-Table
+
       - name: Upload electron-builder log
         if: always()
         uses: actions/upload-artifact@v4
