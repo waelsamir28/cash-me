@@ -27,10 +27,6 @@ UninstallIcon "${BUILD_RESOURCES_DIR}\icon.ico"
 !define CASHME_BARW 528
 !define CASHME_SIGN "تنفيذ م/ وائل الجمال | 01222355769"
 
-; أيقونة ملف التثبيت وملف إزالة التثبيت — بدونها ينزل الملف بأيقونة ويندوز الافتراضية
-Icon "${BUILD_RESOURCES_DIR}\icon.ico"
-UninstallIcon "${BUILD_RESOURCES_DIR}\icon.ico"
-
 !define ID_NEXT 1201
 !define ID_BACK 1202
 !define ID_CANCEL 1203
