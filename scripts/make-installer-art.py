@@ -76,34 +76,40 @@ def shadow(size, radius, blur=12, alpha=150, offset=5):
 def main():
     logo = Image.open(ROOT / "public" / "logo-orange.png").convert("RGBA")
 
-    # ---------- الشريط الجانبي 164x314 ----------
+    # ---------- الشريط الجانبي 164x314 (Windows 11 Dark) ----------
     W, H = 164, 314
-    side = vertical(W, H, (9, 15, 27), (20, 33, 54))
-    side = glow(side, (82, 92), 150, ORANGE, 120)
-    side = glow(side, (60, 310), 130, (56, 189, 248), 45)
+    side = vertical(W, H, (22, 24, 30), (30, 34, 44))
+    side = glow(side, (82, 92), 140, (0, 120, 212), 85)
+    side = glow(side, (82, 92), 85, ORANGE, 45)
+    side = glow(side, (60, 310), 120, (96, 205, 255), 35)
     size = 104
     x, y = (W - size) // 2, 46
-    side.alpha_composite(shadow(size, 24, 12, 150, 5), (x - 5, y - 5))
-    side.alpha_composite(plate(logo, size, 24, 80), (x, y))
+    side.alpha_composite(shadow(size, 24, 12, 170, 5), (x - 5, y - 5))
+    card = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    ImageDraw.Draw(card).rounded_rectangle([0, 0, size - 1, size - 1], radius=24, fill=(43, 43, 43, 245), outline=(58, 58, 58, 255))
+    art_logo = logo.copy()
+    art_logo.thumbnail((80, 80), Image.LANCZOS)
+    card.alpha_composite(art_logo, ((size - art_logo.width) // 2, (size - art_logo.height) // 2))
+    side.alpha_composite(card, (x, y))
     draw = ImageDraw.Draw(side)
-    draw_arabic(draw, (W // 2, 172), "CASH ME", BOLD, 21, (255, 255, 255), "ma")
-    draw_arabic(draw, (W // 2, 204), "نظام المبيعات ونقاط البيع", REG, 9, (148, 163, 184), "ma")
-    draw.line([(30, 232), (W - 30, 232)], fill=ORANGE, width=2)
-    draw_arabic(draw, (W // 2, 246), f"إصدار {VERSION}", REG, 9, (203, 213, 225), "ma")
-    draw_arabic(draw, (W // 2, 274), SIGN, REG, 9, (251, 146, 60), "ma")
+    draw_arabic(draw, (W // 2, 172), "CASH ME", BOLD, 21, (243, 243, 243), "ma")
+    draw_arabic(draw, (W // 2, 204), "نظام المبيعات ونقاط البيع", REG, 9, (180, 215, 245), "ma")
+    draw.line([(30, 232), (W - 30, 232)], fill=(58, 58, 58), width=1)
+    draw_arabic(draw, (W // 2, 246), f"إصدار {VERSION}", REG, 9, (200, 204, 212), "ma")
+    draw_arabic(draw, (W // 2, 274), SIGN, REG, 9, (96, 205, 255), "ma")
     side.convert("RGB").save(BUILD / "installerSidebar.bmp", "BMP")
 
-    # ---------- ترويسة الصفحات 150x57 ----------
+    # ---------- ترويسة الصفحات 150x57 (Windows 11 Dark) ----------
     HW, HH = 150, 57
-    head = vertical(HW, HH, (15, 23, 42), (32, 45, 66))
-    head = glow(head, (128, 6), 95, ORANGE, 100)
+    head = vertical(HW, HH, (25, 25, 25), (32, 32, 32))
+    head = glow(head, (128, 6), 90, (0, 120, 212), 65)
     draw = ImageDraw.Draw(head)
     art = logo.copy()
     art.thumbnail((34, 34), Image.LANCZOS)
     head.alpha_composite(art, (9, (HH - art.height) // 2))
-    draw_arabic(draw, (48, 10), "CASH ME", BOLD, 14, (255, 255, 255), "la")
-    draw_arabic(draw, (48, 32), f"إصدار {VERSION}", REG, 8, (251, 146, 60), "la")
-    draw.line([(0, HH - 3), (HW, HH - 3)], fill=ORANGE, width=3)
+    draw_arabic(draw, (48, 10), "CASH ME", BOLD, 14, (243, 243, 243), "la")
+    draw_arabic(draw, (48, 32), f"إصدار {VERSION}", REG, 8, (96, 205, 255), "la")
+    draw.line([(0, HH - 1), (HW, HH - 1)], fill=(58, 58, 58), width=1)
     head.convert("RGB").save(BUILD / "installerHeader.bmp", "BMP")
 
     print(f"[installer-art] {VERSION} -> installerSidebar.bmp (164x314), installerHeader.bmp (150x57)")

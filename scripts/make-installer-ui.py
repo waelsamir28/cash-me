@@ -38,20 +38,23 @@ PANEL_H = H - HDR_H          # 636
 CONTENT_W = W - ART_W        # 620
 BAR_W, BAR_H = 528, 10
 
-# ---- لوحة الألوان الجديدة: كحلي ملكي + ذهبي (ألوان اللوجو والبانر) ----
-NAVY_TOP = (8, 20, 42)
-NAVY_BOT = (18, 58, 107)
-GOLD = (251, 191, 36)
-GOLD_DEEP = (217, 160, 12)
-SKY = (59, 130, 246)
-SOFT = (191, 219, 254)
-BODY = (178, 196, 220)
-FOOT = (125, 145, 170)
-INK = (15, 23, 42)
-WHITE = (255, 255, 255)
-LIGHT_TOP = (248, 250, 252)
-LIGHT_BOT = (235, 240, 247)
-MUTED = (100, 116, 139)
+# ---- لوحة الألوان: Windows 11 Dark (Fluent Design System) ----
+WIN11_BG = (32, 32, 32)          # #202020 — Mica dark content surface
+WIN11_HDR = (25, 25, 25)         # #191919 — Dark title/header bar
+WIN11_PANEL_TOP = (22, 24, 30)   # #16181E — Deep Fluent dark panel
+WIN11_PANEL_BOT = (30, 34, 44)   # #1E222C
+WIN11_CARD = (43, 43, 43)        # #2B2B2B — Elevated card / input
+WIN11_BORDER = (58, 58, 58)      # #3A3A3A — 1px Fluent stroke
+WIN11_ACCENT = (0, 120, 212)     # #0078D4 — Windows 11 Accent Blue
+WIN11_ACCENT_LT = (96, 205, 255) # #60CDFF — Windows 11 Dark Accent Highlight
+ORANGE = (249, 115, 22)          # #F97316 — CASH ME brand accent
+WHITE = (243, 243, 243)          # #F3F3F3 — Win11 Primary Text
+SOFT = (180, 215, 245)
+BODY = (200, 204, 212)           # #C8CCD4 — Win11 Secondary Text
+FOOT = (140, 145, 155)           # #8C919B — Win11 Muted Text
+TRACK_BG = (52, 52, 52)          # #343434 — Win11 Progress track
+BTN_SEC_BG = (45, 45, 45)        # #2D2D2D — Win11 Secondary button
+BTN_SEC_BORDER = (66, 66, 66)    # #424242
 
 PAGES = {
     "welcome": ("مرحباً بك في CASH ME", "نظام المبيعات ونقاط البيع الأسرع في مصر —\nيعمل بالكامل بدون إنترنت.", "الخطوة ١ من ٣"),
@@ -90,71 +93,98 @@ def glow(img, center, radius, color, alpha):
 
 
 def art_panel(title, subtitle, badge):
-    panel = vertical(ART_W, PANEL_H, NAVY_TOP, NAVY_BOT)
-    panel = glow(panel, (ART_W // 2, 140), 260, SKY, 80)
-    panel = glow(panel, (ART_W - 30, PANEL_H - 70), 240, GOLD, 60)
+    panel = vertical(ART_W, PANEL_H, WIN11_PANEL_TOP, WIN11_PANEL_BOT)
+    panel = glow(panel, (ART_W // 2, 165), 250, WIN11_ACCENT, 65)
+    panel = glow(panel, (ART_W // 2, 165), 140, ORANGE, 38)
+    panel = glow(panel, (ART_W - 40, PANEL_H - 80), 210, WIN11_ACCENT_LT, 25)
 
-    # بطاقة الشعار
-    size = 132
+    # بطاقة الشعار الداكنة (Fluent Elevated Card)
+    size = 128
     plate = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    ImageDraw.Draw(plate).rounded_rectangle([0, 0, size - 1, size - 1], radius=32, fill=(255, 255, 255, 255))
+    ImageDraw.Draw(plate).rounded_rectangle(
+        [0, 0, size - 1, size - 1],
+        radius=26,
+        fill=WIN11_CARD + (245,),
+        outline=WIN11_BORDER + (255,),
+        width=1,
+    )
     logo = LOGO.copy()
-    logo.thumbnail((104, 104), Image.LANCZOS)
+    logo.thumbnail((96, 96), Image.LANCZOS)
     plate.alpha_composite(logo, ((size - logo.width) // 2, (size - logo.height) // 2))
     shadow = Image.new("RGBA", (size + 70, size + 70), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle([35, 40, 35 + size, 40 + size], radius=34, fill=(0, 0, 0, 170))
-    panel.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(18)), ((ART_W - size) // 2 - 35, 100 - 40))
-    panel.alpha_composite(plate, ((ART_W - size) // 2, 100))
+    ImageDraw.Draw(shadow).rounded_rectangle([35, 42, 35 + size, 42 + size], radius=28, fill=(0, 0, 0, 180))
+    panel.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(18)), ((ART_W - size) // 2 - 35, 98 - 42))
+    panel.alpha_composite(plate, ((ART_W - size) // 2, 98))
 
     d = ImageDraw.Draw(panel)
-    draw_arabic(d, (ART_W // 2, 268), "CASH ME", BOLD, 30, WHITE, "ma")
-    draw_arabic(d, (ART_W // 2, 314), title, REG, 15, SOFT, "ma")
-    d.line([(70, 356), (ART_W - 70, 356)], fill=GOLD, width=2)
+    draw_arabic(d, (ART_W // 2, 260), "CASH ME", BOLD, 30, WHITE, "ma")
+    draw_arabic(d, (ART_W // 2, 306), title, REG, 15, SOFT, "ma")
+    d.line([(72, 348), (ART_W - 72, 348)], fill=WIN11_BORDER, width=1)
 
-    y = 380
+    y = 372
     for line in subtitle.split("\n"):
         draw_arabic(d, (ART_W // 2, y), line, REG, 12, BODY, "ma")
         y += 26
 
-    d.rounded_rectangle([ART_W // 2 - 72, y + 24, ART_W // 2 + 72, y + 62], radius=19, fill=GOLD)
-    draw_arabic(d, (ART_W // 2, y + 34), badge, BOLD, 12, INK, "ma")
+    d.rounded_rectangle(
+        [ART_W // 2 - 74, y + 22, ART_W // 2 + 74, y + 58],
+        radius=18,
+        fill=WIN11_ACCENT,
+        outline=WIN11_ACCENT_LT,
+        width=1,
+    )
+    draw_arabic(d, (ART_W // 2, y + 31), badge, BOLD, 12, WHITE, "ma")
 
     draw_arabic(d, (ART_W // 2, PANEL_H - 58), f"إصدار {VERSION}", REG, 10, FOOT, "ma")
-    draw_arabic(d, (ART_W // 2, PANEL_H - 36), "تنفيذ م/ وائل الجمال | 01222355769", REG, 10, GOLD, "ma")
+    draw_arabic(d, (ART_W // 2, PANEL_H - 36), "تنفيذ م/ وائل الجمال | 01222355769", REG, 10, WIN11_ACCENT_LT, "ma")
+    # حد فاصل رفيع بأسلوب Windows 11
+    d.line([(ART_W - 1, 0), (ART_W - 1, PANEL_H)], fill=WIN11_BORDER, width=1)
     return panel
 
 
 def header_strip():
-    """الشريط العلوي 1000×64 — تدرّج كحلي مع خط ذهبي."""
-    bar = horizontal(W, HDR_H, NAVY_TOP, NAVY_BOT)
+    """الشريط العلوي 1000×64 — نمط Windows 11 Dark مع حد سفلي رفيع."""
+    bar = Image.new("RGBA", (W, HDR_H), WIN11_HDR + (255,))
     d = ImageDraw.Draw(bar)
-    d.rectangle([0, HDR_H - 3, W, HDR_H], fill=GOLD)
+    d.line([(0, HDR_H - 1), (W, HDR_H - 1)], fill=WIN11_BORDER, width=1)
     icon = LOGO.copy()
-    icon.thumbnail((36, 36), Image.LANCZOS)
-    bar.alpha_composite(icon, (W - 56, (HDR_H - icon.height) // 2))
-    draw_arabic(d, (W - 68, 20), f"CASH ME — Setup {VERSION}", BOLD, 16, WHITE, "ra")
-    draw_arabic(d, (20, 24), "تنفيذ م/ وائل الجمال", REG, 11, SOFT, "la")
-    d.ellipse([W - 30, 8, W - 26, 12], fill=GOLD)
+    icon.thumbnail((34, 34), Image.LANCZOS)
+    bar.alpha_composite(icon, (W - 54, (HDR_H - icon.height) // 2))
+    draw_arabic(d, (W - 66, 20), f"CASH ME — Setup {VERSION}", BOLD, 15, WHITE, "ra")
+    draw_arabic(d, (22, 23), "تنفيذ م/ وائل الجمال", REG, 11, FOOT, "la")
     return bar
 
 
 def content_background():
-    """خلفية منطقة المحتوى الفاتحة 620×636 مع توهج خفيف."""
-    bg = vertical(CONTENT_W, PANEL_H, LIGHT_TOP, LIGHT_BOT)
-    bg = glow(bg, (CONTENT_W - 70, PANEL_H - 80), 220, SKY, 22)
-    bg = glow(bg, (70, 70), 170, GOLD, 18)
+    """خلفية منطقة المحتوى الداكنة 620×636 (#202020 Windows 11 Mica Dark)."""
+    bg = Image.new("RGBA", (CONTENT_W, PANEL_H), WIN11_BG + (255,))
+    d = ImageDraw.Draw(bg)
+    # خط فاصل رفيع أعلى شريط الأزرار السفلي
+    d.line([(36, PANEL_H - 88), (CONTENT_W - 36, PANEL_H - 88)], fill=(45, 45, 45), width=1)
     return bg
 
 
 def button(text, width=150, height=48, primary=True):
-    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    img = Image.new("RGBA", (width, height), WIN11_BG + (255,))
     d = ImageDraw.Draw(img)
     if primary:
-        d.rounded_rectangle([0, 0, width - 1, height - 1], radius=12, fill=GOLD)
-        draw_arabic(d, (width // 2, height // 2 - 11), text, BOLD, 16, INK, "ma")
+        d.rounded_rectangle(
+            [0, 0, width - 1, height - 1],
+            radius=8,
+            fill=WIN11_ACCENT,
+            outline=(36, 146, 230),
+            width=1,
+        )
+        draw_arabic(d, (width // 2, height // 2 - 11), text, BOLD, 15, (255, 255, 255), "ma")
     else:
-        d.rounded_rectangle([0, 0, width - 1, height - 1], radius=12, fill=(255, 255, 255), outline=(203, 213, 225))
-        draw_arabic(d, (width // 2, height // 2 - 11), text, BOLD, 15, (51, 65, 85), "ma")
+        d.rounded_rectangle(
+            [0, 0, width - 1, height - 1],
+            radius=8,
+            fill=BTN_SEC_BG,
+            outline=BTN_SEC_BORDER,
+            width=1,
+        )
+        draw_arabic(d, (width // 2, height // 2 - 10), text, REG, 14, WHITE, "ma")
     return img.convert("RGB")
 
 
@@ -164,9 +194,11 @@ def main():
     header_strip().convert("RGB").save(OUT / "hdr.bmp", "BMP")
     content_background().convert("RGB").save(OUT / "content.bmp", "BMP")
 
-    track = Image.new("RGB", (BAR_W, BAR_H), (226, 232, 240))
+    track = Image.new("RGB", (BAR_W, BAR_H), WIN11_BG)
+    td = ImageDraw.Draw(track)
+    td.rounded_rectangle([0, 0, BAR_W - 1, BAR_H - 1], radius=5, fill=TRACK_BG)
     track.save(OUT / "bar-track.bmp", "BMP")
-    fill = horizontal(BAR_W, BAR_H, GOLD, GOLD_DEEP)
+    fill = horizontal(BAR_W, BAR_H, WIN11_ACCENT, WIN11_ACCENT_LT)
     fill.convert("RGB").save(OUT / "bar-fill.bmp", "BMP")
 
     button("تثبيت الآن").save(OUT / "btn-primary.bmp", "BMP")
@@ -174,7 +206,8 @@ def main():
     button("إنهاء").save(OUT / "btn-finish.bmp", "BMP")
     button("إلغاء", width=100, primary=False).save(OUT / "btn-secondary.bmp", "BMP")
     button("رجوع", width=90, primary=False).save(OUT / "btn-back.bmp", "BMP")
-    print(f"[installer-ui] {VERSION} -> panels {ART_W}x{PANEL_H}, hdr {W}x{HDR_H}, content {CONTENT_W}x{PANEL_H}")
+    button("تغيير…", width=94, height=44, primary=False).save(OUT / "btn-browse.bmp", "BMP")
+    print(f"[installer-ui] {VERSION} (Windows 11 Dark) -> panels {ART_W}x{PANEL_H}, hdr {W}x{HDR_H}, content {CONTENT_W}x{PANEL_H}")
 
 
 if __name__ == "__main__":
