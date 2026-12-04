@@ -93,7 +93,7 @@ export function ActivationTool() {
     {error && <div className="form-error">{error}</div>}
     <p className="activation-note">النسخة التجريبية مدتها {TRIAL_DAYS} يوماً وبحد أقصى 20 صنفاً و20 فاتورة و20 عميلاً و20 مورداً و20 مستخدماً و20 تصنيفاً و20 سجلّاً و20 طريقة دفع. التفعيل يزيل الحدود والمدة فوراً.</p>
     <AnimatePresence>{celebrate && <motion.div className="license-celebration" initial={{ opacity: 0, y: 24, scale: .92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: .95 }}>
-      <img src="/auth-logo.png" alt="" />
+      <img src="/app-logo.png" alt="" />
       <div><strong>ألف مبروك! تم تفعيل CASH ME</strong><span>{settings.license.plan} — {settings.license.expiry}</span><small>كل حدود النسخة التجريبية أُلغيت الآن. شكراً لثقتك بنا.</small></div>
       <button onClick={() => setCelebrate(false)}>تم</button>
     </motion.div>}</AnimatePresence>

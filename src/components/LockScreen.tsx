@@ -24,7 +24,7 @@ export function LockScreen() {
   return (
     <div className="lock-screen" role="dialog" aria-label="الشاشة مقفولة">
       <div className="lock-card">
-        <img className="lock-logo" src="/auth-logo.png" alt="CASH ME" />
+        <img className="lock-logo" src="/logo-glossy.png" alt="CASH ME" />
         <div className="lock-icon"><Lock size={26} /></div>
         <h1>الشاشة مقفولة</h1>
         <p>مرحباً <strong>{currentUser?.name ?? ""}</strong> — أدخل {pin ? "الرقم السري" : "كلمة المرور"} لفتح البرنامج</p>
