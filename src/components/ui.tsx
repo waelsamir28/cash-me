@@ -34,7 +34,7 @@ export function Modal({ open, onClose, title, subtitle, children, width = 620, c
 }
 
 export function StoreLogo({ src, size = 52, light = false }: { src?: string; size?: number; light?: boolean }) {
-  const logoSrc = src || "/logo-glossy.png";
+  const logoSrc = src || "/auth-logo.png";
   if (logoSrc) return <img src={logoSrc} alt="شعار CASH ME" className="store-logo-image" style={{ width: size, height: size }} />;
   return (
     <span className={`store-logo ${light ? "light" : ""}`} style={{ width: size, height: size }} aria-label="شعار CASH ME">
@@ -56,7 +56,7 @@ export function EmptyState({ title = "لا توجد بيانات للعرض", te
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="brand-mark">
-      <img src="/logo-glossy.png" alt="" className="brand-mark-logo" style={{ height: compact ? 20 : 30, width: "auto" }} />
+      <img src="/auth-logo.png" alt="" className="brand-mark-logo" style={{ height: compact ? 20 : 30, width: "auto" }} />
     </span>
   );
 }
