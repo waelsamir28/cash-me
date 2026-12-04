@@ -13,9 +13,6 @@
 !ifndef CASHME_CUSTOM_NSI
 !define CASHME_CUSTOM_NSI
 
-Icon "${BUILD_RESOURCES_DIR}\icon.ico"
-UninstallIcon "${BUILD_RESOURCES_DIR}\icon.ico"
-
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
 !include "FileFunc.nsh"
