@@ -46,7 +46,7 @@ function TrialLock() {
   if (!trialExpired(settings.license) || screen === "module:activation") return null;
   return <div className="trial-lock" role="alertdialog" aria-label="انتهت مدة النسخة التجريبية">
     <div className="trial-lock-card">
-      <img src="/app-logo.png" alt="CASH ME" />
+      <img src="/auth-logo.png" alt="CASH ME" />
       <h1>انتهت مدة النسخة التجريبية</h1>
       <p>مرت {TRIAL_DAYS} يوماً على التجربة وتوقفت إضافة البيانات (الأصناف والفواتير والعملاء…). فعّل أحد الأنظمة الثلاث للمتابعة بلا أي حدود.</p>
       <div className="trial-lock-actions">
