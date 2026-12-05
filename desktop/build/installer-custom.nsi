@@ -60,6 +60,12 @@ Var BtnBrowse
 Var DirBox
 Var BarTrack
 Var BarFill
+Var BmpNext
+Var BmpInstall
+Var BmpFinish
+Var BmpBack
+Var BmpCancel
+Var BmpBrowse
 
 ; دالة مساعدة لتحميل صورة زر وتعيينها عبر BM_SETIMAGE (0x00F7)
 Function LoadBtnBmp
