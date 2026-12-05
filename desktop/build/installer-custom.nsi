@@ -1,11 +1,10 @@
 ; ============================================================================
-;  CASH ME — مثبّت كامل الواجهة (لا MUI إطلاقاً)
-;
+;  CASH ME — مثبّت عادي (الشكل القياسي لـ NSIS، بدون تصميم مخصص غامق)
 ;  يُستخدم عبر electron-builder:   nsis.script = build/installer-custom.nsi
 ;  electron-builder يمرّر: APP_64, BUILD_RESOURCES_DIR, APP_EXECUTABLE_FILENAME,
 ;  PRODUCT_NAME, VERSION، و -X OutFile / -X Unicode على سطر الأوامر.
 ;
-;  شاشة واحدة تدير أربع حالات: ترحيب → مكان التثبيت → التثبيت → النهاية
+;  شاشات قياسية: ترحيب → مكان التثبيت → التثبيت → النهاية
 ; ============================================================================
 
 ; ملاحظة: electron-builder يضمّن هذا الملف أكثر من مرة في نفس التصريف،
@@ -17,16 +16,27 @@
 !include "nsDialogs.nsh"
 !include "FileFunc.nsh"
 
-!define CASHME_W 1000
-!define CASHME_H 700
-!define CASHME_ART 380
-!define CASHME_HDR 64
+; ---------- يمكن تغيير هذه القيم بسهولة ----------
+!define CASHME_W 1100
+!define CASHME_H 750
+!define CASHME_ART 360
+!define CASHME_HDR 60
 !define CASHME_BARW 528
 !define CASHME_SIGN "تنفيذ م/ وائل الجمال | 01222355769"
 
-; أيقونة ملف التثبيت وملف إزالة التثبيت — بدونها ينزل الملف بأيقونة ويندوز الافتراضية
-Icon "${BUILD_RESOURCES_DIR}\icon.ico"
-UninstallIcon "${BUILD_RESOURCES_DIR}\icon.ico"
+; أيقونة ملف التثبيت وملف إزالة التثبيت — CashMe أيقونة النظام
+Icon "${BUILD_RESOURCES_DIR}\\icon.ico"
+UninstallIcon "${BUILD_RESOURCES_DIR}\\icon.ico"
+
+; ألوان المثبت (افتراضي فاتح — غيّر القيم أدناه حسب ما تريده)
+!define CASHME_BG      0xF5F5F5   ; خلفية النافذة
+!define CASHME_HEADER  0xFFFFFF   ; خلفية الهيدر
+!define CASHME_PANEL   0xFFFFFF   ; خلفية اللوحة الجانبية
+!define CASHME_TEXT    0x333333   ; لون النصوص الأساسية
+!define CASHME_SUB     0x666666   ; لون النصوص الثانوية
+!define CASHME_STATUS  0x1A73E8   ; لون شريط الحالة / الأزرق الافتراضي
+!define CASHME_EDITBG  0xFFFFFF   ; خلفية حقل النص
+!define CASHME_EDITFG  0x333333   ; لون نص الحقل
 
 !define ID_NEXT 1201
 !define ID_BACK 1202
@@ -50,9 +60,6 @@ Var BtnBrowse
 Var DirBox
 Var BarTrack
 Var BarFill
-Var FontSize
-Var FontWeight
-Var FontHandle
 Var BmpNext
 Var BmpInstall
 Var BmpFinish
@@ -62,31 +69,7 @@ Var BmpBrowse
 
 ; دالة مساعدة لتحميل صورة زر وتعيينها عبر BM_SETIMAGE (0x00F7)
 Function LoadBtnBmp
-  ; $0 = path -> $1 = HBITMAP
   System::Call 'user32::LoadImage(p 0, t "$0", i 0, i 0, i 0, i 0x10) p .$1'
-FunctionEnd
-
-; ---------------------------------------------------------------------------
-;  الخطوط والألوان
-; ---------------------------------------------------------------------------
-Function MakeFont
-  System::Call 'gdi32::CreateFont(i $FontSize, i 0, i 0, i 0, i $FontWeight, i 0, i 0, i 0, i 1, i 0, i 0, i 5, i 0, t "$0") p .$FontHandle'
-FunctionEnd
-
-; $0 = x, $1 = y, $2 = w, $3 = h, $4 = font size, $5 = weight, $6 = text, $7 = font name
-; → $8 = hwnd
-Function MakeLabel
-  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "$6", i 0x50000000, i $0, i $1, i $2, i $3, p $HWNDPARENT, p 0, p 0, p 0) p .$8'
-  StrCpy $FontSize $4
-  StrCpy $FontWeight $5
-  StrCpy $0 $7
-  Call MakeFont
-  System::Call 'user32::SendMessage(p $8, i ${WM_SETFONT}, p $FontHandle, i 1)'
-FunctionEnd
-
-Function SetLabelText
-  ; $9 = hwnd، $6 = text
-  System::Call 'user32::SetWindowText(p $9, t "$6")'
 FunctionEnd
 
 ; ---------------------------------------------------------------------------
@@ -97,145 +80,131 @@ Function CreateUi
   SetOutPath "$PLUGINSDIR"
   StrCpy $ArtDir "$PLUGINSDIR"
 
-  File /oname=hdr.bmp          "${BUILD_RESOURCES_DIR}\art\hdr.bmp"
-  File /oname=panel-0.bmp      "${BUILD_RESOURCES_DIR}\art\panel-welcome.bmp"
-  File /oname=panel-1.bmp      "${BUILD_RESOURCES_DIR}\art\panel-directory.bmp"
-  File /oname=panel-2.bmp      "${BUILD_RESOURCES_DIR}\art\panel-install.bmp"
-  File /oname=panel-3.bmp      "${BUILD_RESOURCES_DIR}\art\panel-finish.bmp"
-  File /oname=content.bmp      "${BUILD_RESOURCES_DIR}\art\content.bmp"
-  File /oname=bar-track.bmp    "${BUILD_RESOURCES_DIR}\art\bar-track.bmp"
-  File /oname=bar-fill.bmp     "${BUILD_RESOURCES_DIR}\art\bar-fill.bmp"
-  File /oname=btn-next.bmp     "${BUILD_RESOURCES_DIR}\art\btn-next.bmp"
-  File /oname=btn-primary.bmp  "${BUILD_RESOURCES_DIR}\art\btn-primary.bmp"
-  File /oname=btn-finish.bmp   "${BUILD_RESOURCES_DIR}\art\btn-finish.bmp"
-  File /oname=btn-back.bmp     "${BUILD_RESOURCES_DIR}\art\btn-back.bmp"
-  File /oname=btn-secondary.bmp "${BUILD_RESOURCES_DIR}\art\btn-secondary.bmp"
-  File /oname=btn-browse.bmp   "${BUILD_RESOURCES_DIR}\art\btn-browse.bmp"
-  File /oname=cairo-regular.ttf "${BUILD_RESOURCES_DIR}\fonts\cairo-regular.ttf"
-  File /oname=cairo-bold.ttf    "${BUILD_RESOURCES_DIR}\fonts\cairo-bold.ttf"
-  File /oname=7za.exe          "${BUILD_RESOURCES_DIR}\tools\7za.exe"
-  System::Call 'gdi32::AddFontResourceEx(t "$PLUGINSDIR\cairo-regular.ttf", i 0, i 0)'
-  System::Call 'gdi32::AddFontResourceEx(t "$PLUGINSDIR\cairo-bold.ttf", i 0, i 0)'
+  File /oname=hdr.bmp          "${BUILD_RESOURCES_DIR}\\art\\hdr.bmp"
+  File /oname=panel-0.bmp      "${BUILD_RESOURCES_DIR}\\art\\panel-welcome.bmp"
+  File /oname=panel-1.bmp      "${BUILD_RESOURCES_DIR}\\art\\panel-directory.bmp"
+  File /oname=panel-2.bmp      "${BUILD_RESOURCES_DIR}\\art\\panel-install.bmp"
+  File /oname=panel-3.bmp      "${BUILD_RESOURCES_DIR}\\art\\panel-finish.bmp"
+  File /oname=content.bmp      "${BUILD_RESOURCES_DIR}\\art\\content.bmp"
+  File /oname=bar-track.bmp    "${BUILD_RESOURCES_DIR}\\art\\bar-track.bmp"
+  File /oname=bar-fill.bmp     "${BUILD_RESOURCES_DIR}\\art\\bar-fill.bmp"
+  File /oname=btn-next.bmp     "${BUILD_RESOURCES_DIR}\\art\\btn-next.bmp"
+  File /oname=btn-primary.bmp  "${BUILD_RESOURCES_DIR}\\art\\btn-primary.bmp"
+  File /oname=btn-finish.bmp   "${BUILD_RESOURCES_DIR}\\art\\btn-finish.bmp"
+  File /oname=btn-back.bmp     "${BUILD_RESOURCES_DIR}\\art\\btn-back.bmp"
+  File /oname=btn-secondary.bmp "${BUILD_RESOURCES_DIR}\\art\\btn-secondary.bmp"
+  File /oname=btn-browse.bmp   "${BUILD_RESOURCES_DIR}\\art\\btn-browse.bmp"
 
-  ; النافذة بحجم 1000×700 وغير قابلة للتحجيم + تفعيل الوضع الداكن وحواف Windows 11
+  ; النافذة بحجم CASHME_W × CASHME_H وغير قابلة للتحجيم
   System::Call 'user32::SetWindowPos(p $HWNDPARENT, p 0, i 0, i 0, i ${CASHME_W}, i ${CASHME_H}, i 0x0002|0x0004)'
-  System::Call 'user32::SetWindowLong(p $HWNDPARENT, i -16, i 0x10CF0000)'
-  System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 20, *i 1, i 4)'
-  System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 33, *i 2, i 4)'
-  System::Call 'uxtheme::SetWindowTheme(p $HWNDPARENT, w "DarkMode_Explorer", p 0)'
-  SetCtlColors $HWNDPARENT 0xF3F3F3 0x202020
+  SetCtlColors $HWNDPARENT ${CASHME_BG} ${CASHME_TEXT}
 
-  ; خلفية منطقة المحتوى (أول عنصر ليظهر خلف الباقي)
-  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i ${CASHME_ART}, i ${CASHME_HDR}, i 620, i 636, p $HWNDPARENT, p 0, p 0, p 0) p .$Bg'
-  System::Call 'user32::SendMessage(p $Bg, i ${WM_SETTEXT}, i 0, t "$ArtDir\content.bmp")'
+  ; خلفية منطقة المحتوى
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i ${CASHME_ART}, i ${CASHME_HDR}, i 700, i 650, p $HWNDPARENT, p 0, p 0, p 0) p .$Bg'
+  System::Call 'user32::SendMessage(p $Bg, i ${WM_SETTEXT}, i 0, t "$ArtDir\\content.bmp")'
 
   ; الشريط العلوي
   System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 0, i 0, i ${CASHME_W}, i ${CASHME_HDR}, p $HWNDPARENT, p 0, p 0, p 0) p .$Hdr'
-  System::Call 'user32::SendMessage(p $Hdr, i ${WM_SETTEXT}, i 0, t "$ArtDir\hdr.bmp")'
+  System::Call 'user32::SendMessage(p $Hdr, i ${WM_SETTEXT}, i 0, t "$ArtDir\\hdr.bmp")'
 
-  ; لوحة الصورة
-  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 0, i ${CASHME_HDR}, i ${CASHME_ART}, i 636, p $HWNDPARENT, p 0, p 0, p 0) p .$Panel'
+  ; لوحة الصورة الجانبية
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 0, i ${CASHME_HDR}, i ${CASHME_ART}, i 690, p $HWNDPARENT, p 0, p 0, p 0) p .$Panel'
 
-  ; النصوص (ألوان Windows 11 Dark متطابقة مع خلفية #202020)
-  StrCpy $0 422
-  StrCpy $1 120
-  StrCpy $2 540
-  StrCpy $3 52
-  StrCpy $4 30
+  ; العنوان الرئيسي
+  StrCpy $0 410
+  StrCpy $1 130
+  StrCpy $2 620
+  StrCpy $3 56
+  StrCpy $4 26
   StrCpy $5 700
   StrCpy $6 "مرحباً بك في CASH ME"
-  StrCpy $7 "Cairo ME"
+  StrCpy $7 "Tahoma"
   Call MakeLabel
   StrCpy $LblTitle $8
-  SetCtlColors $LblTitle 0xF3F3F3 0x202020
+  SetCtlColors $LblTitle ${CASHME_TEXT} ${CASHME_BG}
 
-  StrCpy $0 422
-  StrCpy $1 182
-  StrCpy $2 540
-  StrCpy $3 140
-  StrCpy $4 15
+  ; العنوان الفرعي
+  StrCpy $0 410
+  StrCpy $1 196
+  StrCpy $2 620
+  StrCpy $3 150
+  StrCpy $4 14
   StrCpy $5 400
   StrCpy $6 ""
-  StrCpy $7 "Cairo ME"
+  StrCpy $7 "Tahoma"
   Call MakeLabel
   StrCpy $LblSub $8
-  SetCtlColors $LblSub 0xC8CCD4 0x202020
+  SetCtlColors $LblSub ${CASHME_SUB} ${CASHME_BG}
 
   ; شريط التقدّم
-  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 422, i 544, i ${CASHME_BARW}, i 10, p $HWNDPARENT, p 0, p 0, p 0) p .$BarTrack'
-  System::Call 'user32::SendMessage(p $BarTrack, i ${WM_SETTEXT}, i 0, t "$ArtDir\bar-track.bmp")'
-  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 422, i 544, i 0, i 10, p $HWNDPARENT, p 0, p 0, p 0) p .$BarFill'
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 410, i 560, i ${CASHME_BARW}, i 12, p $HWNDPARENT, p 0, p 0, p 0) p .$BarTrack'
+  System::Call 'user32::SendMessage(p $BarTrack, i ${WM_SETTEXT}, i 0, t "$ArtDir\\bar-track.bmp")'
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 410, i 560, i 0, i 12, p $HWNDPARENT, p 0, p 0, p 0) p .$BarFill'
 
-  StrCpy $0 422
-  StrCpy $1 506
-  StrCpy $2 540
-  StrCpy $3 26
+  StrCpy $0 410
+  StrCpy $1 524
+  StrCpy $2 620
+  StrCpy $3 28
   StrCpy $4 13
   StrCpy $5 400
   StrCpy $6 "جاري التحضير…"
-  StrCpy $7 "Cairo ME"
+  StrCpy $7 "Tahoma"
   Call MakeLabel
   StrCpy $LblStatus $8
-  SetCtlColors $LblStatus 0x60CDFF 0x202020
+  SetCtlColors $LblStatus ${CASHME_STATUS} ${CASHME_BG}
 
-  StrCpy $0 422
-  StrCpy $1 598
-  StrCpy $2 540
+  StrCpy $0 410
+  StrCpy $1 610
+  StrCpy $2 620
   StrCpy $3 24
   StrCpy $4 12
   StrCpy $5 400
   StrCpy $6 "★ شاشة بيع بالباركود وأصناف غير محدودة"
-  StrCpy $7 "Cairo ME"
+  StrCpy $7 "Tahoma"
   Call MakeLabel
   StrCpy $LabStep $8
-  SetCtlColors $LabStep 0x8C919B 0x202020
+  SetCtlColors $LabStep ${CASHME_SUB} ${CASHME_BG}
 
-  ; تحميل صور الأزرار بأسلوب Windows 11 Dark
-  StrCpy $0 "$ArtDir\btn-next.bmp"
+  ; تحميل صور الأزرار
+  StrCpy $0 "$ArtDir\\btn-next.bmp"      ; Call LoadBtnBmp → $BmpNext
   Call LoadBtnBmp
   StrCpy $BmpNext $1
-  StrCpy $0 "$ArtDir\btn-primary.bmp"
+  StrCpy $0 "$ArtDir\\btn-primary.bmp"
   Call LoadBtnBmp
   StrCpy $BmpInstall $1
-  StrCpy $0 "$ArtDir\btn-finish.bmp"
+  StrCpy $0 "$ArtDir\\btn-finish.bmp"
   Call LoadBtnBmp
   StrCpy $BmpFinish $1
-  StrCpy $0 "$ArtDir\btn-back.bmp"
+  StrCpy $0 "$ArtDir\\btn-back.bmp"
   Call LoadBtnBmp
   StrCpy $BmpBack $1
-  StrCpy $0 "$ArtDir\btn-secondary.bmp"
+  StrCpy $0 "$ArtDir\\btn-secondary.bmp"
   Call LoadBtnBmp
   StrCpy $BmpCancel $1
-  StrCpy $0 "$ArtDir\btn-browse.bmp"
+  StrCpy $0 "$ArtDir\\btn-browse.bmp"
   Call LoadBtnBmp
   StrCpy $BmpBrowse $1
 
-  ; الأزرار (BS_BITMAP = 0x0080 → 0x50010080)
-  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "متابعة", i 0x50010080, i 806, i 630, i 150, i 48, p $HWNDPARENT, i ${ID_NEXT}, p 0, p 0) p .$BtnNext'
-  SetCtlColors $BtnNext 0xF3F3F3 0x202020
+  ; الأزرار
+  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "متابعة", i 0x50010080, i 870, i 660, i 160, i 46, p $HWNDPARENT, i ${ID_NEXT}, p 0, p 0) p .$BtnNext'
+  SetCtlColors $BtnNext ${CASHME_TEXT} ${CASHME_BG}
   System::Call 'user32::SendMessage(p $BtnNext, i 0x00F7, i 0, p $BmpNext)'
 
-  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "رجوع", i 0x50010080, i 706, i 630, i 90, i 48, p $HWNDPARENT, i ${ID_BACK}, p 0, p 0) p .$BtnBack'
-  SetCtlColors $BtnBack 0xF3F3F3 0x202020
+  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "رجوع", i 0x50010080, i 750, i 660, i 100, i 46, p $HWNDPARENT, i ${ID_BACK}, p 0, p 0) p .$BtnBack'
+  SetCtlColors $BtnBack ${CASHME_TEXT} ${CASHME_BG}
   System::Call 'user32::SendMessage(p $BtnBack, i 0x00F7, i 0, p $BmpBack)'
 
-  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "إلغاء", i 0x50010080, i 596, i 630, i 100, i 48, p $HWNDPARENT, i ${ID_CANCEL}, p 0, p 0) p .$BtnCancel'
-  SetCtlColors $BtnCancel 0xF3F3F3 0x202020
+  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "إلغاء", i 0x50010080, i 620, i 660, i 110, i 46, p $HWNDPARENT, i ${ID_CANCEL}, p 0, p 0) p .$BtnCancel'
+  SetCtlColors $BtnCancel ${CASHME_TEXT} ${CASHME_BG}
   System::Call 'user32::SendMessage(p $BtnCancel, i 0x00F7, i 0, p $BmpCancel)'
 
-  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "تغيير…", i 0x50010080, i 858, i 352, i 94, i 44, p $HWNDPARENT, i ${ID_BROWSE}, p 0, p 0) p .$BtnBrowse'
-  SetCtlColors $BtnBrowse 0xF3F3F3 0x202020
+  System::Call 'user32::CreateWindowEx(i 0, t "BUTTON", t "تغيير…", i 0x50010080, i 930, i 362, i 110, i 44, p $HWNDPARENT, i ${ID_BROWSE}, p 0, p 0) p .$BtnBrowse'
+  SetCtlColors $BtnBrowse ${CASHME_TEXT} ${CASHME_BG}
   System::Call 'user32::SendMessage(p $BtnBrowse, i 0x00F7, i 0, p $BmpBrowse)'
 
-  ; حقل مجلد التثبيت (مسطّح داكن بأسلوب Windows 11)
-  System::Call 'user32::CreateWindowEx(i 0, t "EDIT", t "$INSTDIR", i 0x50800080, i 422, i 352, i 424, i 44, p $HWNDPARENT, p 0, p 0, p 0) p .$DirBox'
-  StrCpy $FontSize 14
-  StrCpy $FontWeight 400
-  StrCpy $0 "Cairo ME"
-  Call MakeFont
-  System::Call 'user32::SendMessage(p $DirBox, i ${WM_SETFONT}, p $FontHandle, i 1)'
-  SetCtlColors $DirBox 0xF3F3F3 0x2B2B2B
-  System::Call 'uxtheme::SetWindowTheme(p $DirBox, w "DarkMode_Explorer", p 0)'
+  ; حقل مجلد التثبيت
+  System::Call 'user32::CreateWindowEx(i 0, t "EDIT", t "$INSTDIR", i 0x50800080, i 410, i 362, i 500, i 46, p $HWNDPARENT, p 0, p 0, p 0) p .$DirBox'
+  SetCtlColors $DirBox ${CASHME_EDITFG} ${CASHME_EDITBG}
 
   ; ربط الأزرار بالمعالجات
   ${NSD_OnClick} $BtnNext   OnNext
@@ -244,13 +213,19 @@ Function CreateUi
   ${NSD_OnClick} $BtnBrowse OnBrowse
 FunctionEnd
 
+; دالة إنشاء نص (مستخدمة داخل CreateUi)
+Function MakeLabel
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "$6", i 0x50000000, i $0, i $1, i $2, i $3, p $HWNDPARENT, p 0, p 0, p 0) p .$8'
+  System::Call 'user32::SendMessage(p $8, i ${WM_SETFONT}, p 0, i 1)'
+FunctionEnd
+
 ; ---------------------------------------------------------------------------
 ;  رسم الحالة الحالية
 ; ---------------------------------------------------------------------------
 Function PaintStep
-  System::Call 'user32::SendMessage(p $Panel, i ${WM_SETTEXT}, i 0, t "$ArtDir\panel-$Step.bmp")'
-  System::Call 'user32::SetWindowPos(p $Panel, p 0, i 0, i ${CASHME_HDR}, i ${CASHME_ART}, i 636, i 0x0014)'
-  System::Call 'user32::SendMessage(p $Hdr, i ${WM_SETTEXT}, i 0, t "$ArtDir\hdr.bmp")'
+  System::Call 'user32::SendMessage(p $Panel, i ${WM_SETTEXT}, i 0, t "$ArtDir\\panel-$Step.bmp")'
+  System::Call 'user32::SetWindowPos(p $Panel, p 0, i 0, i ${CASHME_HDR}, i ${CASHME_ART}, i 690, i 0x0014)'
+  System::Call 'user32::SendMessage(p $Hdr, i ${WM_SETTEXT}, i 0, t "$ArtDir\\hdr.bmp")'
 
   ${If} $Step == 0
     System::Call 'user32::ShowWindow(p $DirBox, i 0)'
@@ -309,11 +284,10 @@ Function PaintStep
 FunctionEnd
 
 Function SetProgress
-  ; $R0 = percent
-  System::Call 'user32::SendMessage(p $BarFill, i ${WM_SETTEXT}, i 0, t "$ArtDir\bar-fill.bmp")'
+  System::Call 'user32::SendMessage(p $BarFill, i ${WM_SETTEXT}, i 0, t "$ArtDir\\bar-fill.bmp")'
   IntOp $R1 $R0 * ${CASHME_BARW}
   IntOp $R1 $R1 / 100
-  System::Call 'user32::SetWindowPos(p $BarFill, p 0, i 422, i 544, i $R1, i 10, i 0x0014)'
+  System::Call 'user32::SetWindowPos(p $BarFill, p 0, i 410, i 560, i $R1, i 12, i 0x0014)'
   System::Call 'user32::UpdateWindow(p $HWNDPARENT)'
 FunctionEnd
 
@@ -322,10 +296,10 @@ FunctionEnd
 ; ---------------------------------------------------------------------------
 Function OnBrowse
   ${If} $Step == 1
-    nsDialogs::SelectFolderDialog "اختر مجلد التثبيت" "$LOCALAPPDATA\Programs"
+    nsDialogs::SelectFolderDialog "اختر مجلد التثبيت" "$LOCALAPPDATA\\Programs"
     Pop $R2
     ${If} $R2 != "error"
-      StrCpy $INSTDIR "$R2\CASH ME"
+      StrCpy $INSTDIR "$R2\\CASH ME"
       System::Call 'user32::SetWindowText(p $DirBox, t "$INSTDIR")'
     ${EndIf}
   ${EndIf}
@@ -354,7 +328,7 @@ Function OnNext
     Call DoInstall
   ${ElseIf} $Step == 3
     HideWindow
-    Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --tour'
+    Exec '"$INSTDIR\\${APP_EXECUTABLE_FILENAME}" --tour'
     Quit
   ${EndIf}
 FunctionEnd
@@ -372,29 +346,29 @@ Function DoInstall
   File /oname=cashme-app.7z "${APP_64}"
 
   HideWindow
-  ExecWait '"$PLUGINSDIR\7za.exe" x "$PLUGINSDIR\cashme-app.7z" -o"$INSTDIR" -y' $R3
+  ExecWait '"$PLUGINSDIR\\7za.exe" x "$PLUGINSDIR\\cashme-app.7z" -o"$INSTDIR" -y' $R3
   BringToFront
-  Delete "$PLUGINSDIR\cashme-app.7z"
+  Delete "$PLUGINSDIR\\cashme-app.7z"
   StrCpy $0 80
   Call SetProgress
 
   System::Call 'user32::SetWindowText(p $LblStatus, t "إنشاء الاختصارات…")'
-  CreateShortCut "$DESKTOP\CASH ME.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
-  CreateDirectory "$SMPROGRAMS\CASH ME"
-  CreateShortCut "$SMPROGRAMS\CASH ME\CASH ME.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
-  WriteUninstaller "$INSTDIR\Uninstall CASH ME.exe"
-  CreateShortCut "$SMPROGRAMS\CASH ME\إزالة CASH ME.lnk" "$INSTDIR\Uninstall CASH ME.exe"
+  CreateShortCut "$DESKTOP\\CASH ME.lnk" "$INSTDIR\\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\\${APP_EXECUTABLE_FILENAME}" 0
+  CreateDirectory "$SMPROGRAMS\\CASH ME"
+  CreateShortCut "$SMPROGRAMS\\CASH ME\\CASH ME.lnk" "$INSTDIR\\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\\${APP_EXECUTABLE_FILENAME}" 0
+  WriteUninstaller "$INSTDIR\\Uninstall CASH ME.exe"
+  CreateShortCut "$SMPROGRAMS\\CASH ME\\إزالة CASH ME.lnk" "$INSTDIR\\Uninstall CASH ME.exe"
 
   System::Call 'user32::SetWindowText(p $LblStatus, t "تسجيل البرنامج في النظام…")'
-  WriteRegStr HKCU "Software\CASH ME" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "DisplayName" "${PRODUCT_NAME} ${VERSION}"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "Publisher" "${CASHME_SIGN}"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "DisplayIcon" "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "UninstallString" '"$INSTDIR\Uninstall CASH ME.exe"'
-  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "NoModify" 1
-  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME" "NoRepair" 1
+  WriteRegStr HKCU "Software\\CASH ME" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\CASH ME" "DisplayName" "${PRODUCT_NAME} ${VERSION}"
+  WriteRegStr HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\CASH ME" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\CASH ME" "Publisher" "${CASHME_SIGN}"
+  WriteRegStr HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\CASH ME" "DisplayIcon" "$INSTDIR\\${APP_EXECUTABLE_FILENAME}"
+  WriteRegStr HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\CASH ME" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\CASH ME" "UninstallString" '"$INSTDIR\\Uninstall CASH ME.exe"'
+  WriteRegDWORD HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\CASH ME" "NoModify" 1
+  WriteRegDWORD HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\CASH ME" "NoRepair" 1
 
   StrCpy $0 100
   Call SetProgress
@@ -432,10 +406,10 @@ Section "Install"
 SectionEnd
 
 Section "Uninstall"
-  Delete "$DESKTOP\CASH ME.lnk"
-  RMDir /r "$SMPROGRAMS\CASH ME"
-  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CASH ME"
-  DeleteRegKey HKCU "Software\CASH ME"
+  Delete "$DESKTOP\\CASH ME.lnk"
+  RMDir /r "$SMPROGRAMS\\CASH ME"
+  DeleteRegKey HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\CASH ME"
+  DeleteRegKey HKCU "Software\\CASH ME"
   RMDir /r "$INSTDIR"
 SectionEnd
 
