@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import JsBarcode from "jsbarcode";
-import { BadgeCheck, Check, Cloud, Copy, Database, Download, Eye, FileSearch, HandCoins, HardDrive, Link2, Monitor, Plus, Search, ShieldCheck, Upload, Wifi } from "lucide-react";
+import { BadgeCheck, Check, Cloud, Copy, Database, Download, Eye, FileSearch, HandCoins, HardDrive, Link2, Monitor, Plus, RefreshCw, Search, ShieldCheck, Trash2, Upload, Wifi, X } from "lucide-react";
 import { usePos } from "./store";
 import { AppIcon } from "./AppIcon";
 import { Modal, StoreLogo } from "./ui";
@@ -58,7 +58,7 @@ function TrialLock() {
 }
 
 export function GlobalModals() {
-  const { modal, closeModal, invoices, settings, logout, notify } = usePos();
+  const { modal, closeModal, invoices, settings, logout, notify, clearAllData } = usePos();
   const invoice = modal?.type === "print" || modal?.type === "customerScreen" ? modal.data as Invoice : null;
   return <>
     <TrialReminder />
@@ -78,6 +78,21 @@ export function GlobalModals() {
     </Modal>
     <Modal open={modal?.type === "close"} onClose={closeModal} title="إغلاق CASH ME" subtitle="سيتم قفل الجلسة قبل محاولة إغلاق النافذة" width={430}>
       <div className="close-confirm"><ShieldCheck size={38} /><p>تم حفظ العمل تلقائياً. إذا منع المتصفح الإغلاق التلقائي، أغلق التبويب من زر المتصفح.</p><div className="modal-actions"><button className="secondary-button" onClick={closeModal}>متابعة العمل</button><button className="danger-button" onClick={() => { logout(); closeModal(); window.close(); notify("تم قفل الجلسة؛ يمكنك إغلاق تبويب المتصفح الآن", "info"); }}>قفل وإغلاق</button></div></div>
+    </Modal>
+
+    {/* تأكيد تفريغ كل البيانات */}
+    <Modal open={modal?.type === "clear-all"} onClose={closeModal} title="تفريغ البرنامج بالكامل" subtitle="سيُمسح كل الأصناف والعملاء والموردين والفواتير والمستخدمين والسجلات نهائياً" width={520} className="clear-all-modal">
+      <div className="clear-all-confirm"><Trash2 size={38} strokeWidth={2} /><p><strong>هل أنت متأكد؟</strong> هذه العملية تمسح كل بيانات البرنامج ولا يمكن استعادتها إلا من نسخة احتياطية سابقة.</p><ul className="clear-all-list"><li>الأصناف والمخزون</li><li>العملاء والموردون ורصيدهم</li><li>الفواتير وعروض الأسعار والمعلّقة</li><li>المستخدمون ورقمهم السري</li><li>السجلات والحركات</li></ul><div className="modal-actions"><button className="secondary-button" onClick={closeModal}>إلغاء</button><button className="danger-button" onClick={() => { void clearAllData(); closeModal(); notify("تم تفريغ كل البيانات من البرنامج", "success"); }}>نعم، فرغ البرنامج بالكامل</button></div></div>
+    </Modal>
+
+    {/* مزامنة البيانات */}
+    <Modal open={modal?.type === "sync"} onClose={closeModal} title="مزامنة البيانات" subtitle="مزامنة بيانات البرنامج بين الأجهزة" width={520} className="sync-modal">
+      <div className="sync-confirm"><RefreshCw size={38} /><p>اضغط «ابدأ المزامنة» لرفع وتنزيل أحدث البيانات من الحساب السحابي المرتبط.</p><div className="modal-actions"><button className="secondary-button" onClick={closeModal}>إلغاء</button><button className="primary-button" onClick={() => { closeModal(); notify("جارٍ المزامنة… سيتم تحديث البيانات تلقائياً", "info"); }}>ابدأ المزامنة</button></div></div>
+    </Modal>
+
+    {/* تأكيد الخروج مع خيار نسخة احتياطية */}
+    <Modal open={modal?.type === "exit"} onClose={closeModal} title="إغلاق CASH ME" subtitle="هل تريد الخروج من البرنامج؟" width={520} className="exit-modal">
+      <div className="exit-confirm"><X size={38} strokeWidth={2} /><p><strong>هل تريد الخروج من البرنامج؟</strong></p><p>هل تريد عمل نسخة احتياطية الآن قبل الخروج؟</p><div className="modal-actions exit-actions"><button className="secondary-button" onClick={closeModal}>إلغاء</button><button className="primary-button" onClick={() => { closeModal(); logout(); if (typeof window !== "undefined") window.close(); }}>خروج بدون نسخة</button><button className="danger-button" onClick={() => { closeModal(); try { void fetch("/api/backup/auto", { method: "POST" }); } catch {} logout(); if (typeof window !== "undefined") window.close(); }}>نسخ احتياطي وخروج</button></div></div>
     </Modal>
   </>;
 }

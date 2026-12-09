@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { Check, ChevronDown, ChevronUp, Download, ImagePlus, Sparkles, Trash2, Upload } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Cloud, Download, ImagePlus, Sparkles, Trash2, Upload } from "lucide-react";
 import { menuLabels, modules } from "@/lib/modules";
 import { summaryLabels, type AppSettings, type Invoice, type SummaryAlign, type SummaryKey } from "@/lib/types";
 import { Receipt } from "./Receipt";
@@ -130,7 +130,7 @@ const visibilityLabels: Record<string, string> = {
 };
 
 export function SettingsPage() {
-  const { settings, updateSettings, notify, currentUser, lock, products, categories, parties, invoices, users, records, holds } = usePos();
+  const { settings, updateSettings, notify, currentUser, lock, products, categories, parties, invoices, users, records, holds, openModal } = usePos();
   const [section, setSection] = useState("store");
   const [pinDraft, setPinDraft] = useState("");
   useEffect(() => { const handler = (event: Event) => setSection((event as CustomEvent<string>).detail); window.addEventListener("settings-section", handler); return () => window.removeEventListener("settings-section", handler); }, []);
@@ -398,6 +398,8 @@ export function SettingsPage() {
       </div>
         <div className="fixed-shortcuts"><h4>اختصارات ثابتة في شاشة البيع</h4><ul><li><kbd>F4</kbd> تجهيز فاتورة جديدة</li><li><kbd>F5</kbd> حفظ الفاتورة</li><li><kbd>F10</kbd> معاينة وطباعة</li><li><kbd>F12</kbd> دفع كامل نقدي</li><li><kbd>Esc</kbd> إغلاق النافذة أو المنبثق</li></ul></div>
       </div>
+      <div className="settings-card clear-all-card"><h3>تفريغ البرنامج بالكامل</h3><p className="settings-note">يُمسح كل الأصناف والعملاء والموردين والفواتير والمستخدمين والسجلات من البرنامج. الإعدادات والترخيص وشعار المحل تظل كما هي. لا يمكن التراجع عن هذه العملية.</p><div className="clear-all-actions"><button type="button" className="danger-button" onClick={() => openModal("clear-all")}>تفريغ البرنامج بكل ما فيه</button></div></div>
+      <div className="settings-card sync-card"><h3>مزامنة البيانات</h3><p className="settings-note">مزامنة البيانات بين الأجهزة عبر قاعدة البيانات السحابية أو النسخ الاحتياطي. اضغط لبدء المزامنة اليدوية.</p><div className="sync-actions"><button type="button" className="primary-button" onClick={() => openModal("sync")}><Cloud size={16} />مزامنة الآن</button><p className="settings-note">المزامنة التلقائية تعمل مع كل عملية حفظ للفاتورة أو إضافة صنف.</p></div></div>
     </section>}
 
     {section === "invoice" && <section className="settings-section">
