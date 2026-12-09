@@ -101,9 +101,9 @@ Function CreateUi
   StrCpy $ArtDir "$PLUGINSDIR"
 
   File /oname=hdr.bmp          "${BUILD_RESOURCES_DIR}\art\hdr.bmp"
-  File /oname=panel-0.bmp      "${BUILD_RESOURCES_DIR}\art\panel-welcome.bmp"
+  File /oname=panel-0.bmp      "${BUILD_RESOURCES_DIR}\art\page-welcome.bmp"
   File /oname=panel-1.bmp      "${BUILD_RESOURCES_DIR}\art\panel-directory.bmp"
-  File /oname=panel-2.bmp      "${BUILD_RESOURCES_DIR}\art\panel-install.bmp"
+  File /oname=panel-2.bmp      "${BUILD_RESOURCES_DIR}\art\page-install.bmp"
   File /oname=panel-3.bmp      "${BUILD_RESOURCES_DIR}\art\panel-finish.bmp"
   File /oname=content.bmp      "${BUILD_RESOURCES_DIR}\art\content.bmp"
   File /oname=bar-track.bmp    "${BUILD_RESOURCES_DIR}\art\bar-track.bmp"
