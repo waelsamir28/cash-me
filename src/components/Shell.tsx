@@ -151,6 +151,18 @@ export function Header({ onMinimize }: { onMinimize: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const handleExit = async (mode: "backup" | "direct") => {
+    if (mode === "backup") {
+      try {
+        const response = await fetch("/api/backup/auto", { method: "POST" });
+        const result = await response.json() as { message?: string };
+        notify(result.message ?? "تمت النسخة الاحتياطية قبل الخروج", "success");
+      } catch { notify("تم تجاهل النسخة الاحتياطية والخروج مباشرة", "info"); }
+    }
+    logout();
+    if (typeof window !== "undefined") window.close();
+  };
   const variant = menuVariants[settings.animations.menu] ?? menuVariants.dropdown;
   useEffect(() => {
     const change = () => setFullscreen(Boolean(document.fullscreenElement));
@@ -201,7 +213,7 @@ export function Header({ onMinimize }: { onMinimize: () => void }) {
       <div className="header-left">
         {settings.visibility.windowControls && <div className="window-controls">
           <button onClick={onMinimize} title="تصغير"><Minus size={15} /></button>
-          <button className="window-close" onClick={() => openModal("close", { logout })} title="إغلاق"><X size={15} /></button>
+          <button className="window-close" onClick={() => openModal("exit")} title="إغلاق"><X size={15} /></button>
         </div>}
         {!online && <span className="offline-dot" title="غير متصل"><Wifi size={15} /></span>}
       </div>

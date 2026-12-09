@@ -39,6 +39,8 @@ type PosContextValue = BootstrapData & {
   clearSaleDraft: () => void;
   saveHold: (hold: { id?: string; docType: InvoiceType; partyId: string; partyName: string; paymentMethod: string; paymentType: "نقدي" | "آجل"; items: InvoiceLine[]; net: number; userName: string }) => Promise<unknown>;
   deleteHold: (id: string) => Promise<unknown>;
+  /** مسح كل بيانات البرنامج مع إبقاء الإعدادات والترخيص */
+  clearAllData: () => Promise<void>;
   /** القفل التلقائي بعد فترة خمول */
   locked: boolean;
   lock: () => void;
@@ -262,6 +264,15 @@ export function PosProvider({ children }: { children: ReactNode }) {
     if (!response.ok) throw new Error("تعذر حذف الفاتورة المعلقة");
     await refresh();
   }, [refresh]);
+
+  /** مسح كل البيانات من البرنامج (الأصناف، العملاء، الفواتير، المستخدمين...) مع إبقاء الإعدادات والترخيص. */
+  const clearAllData = useCallback(async () => {
+    const response = await fetch("/api/clear-all", { method: "DELETE" });
+    const result = await response.json() as { error?: string };
+    if (!response.ok) throw new Error(result.error ?? "تعذر مسح البيانات");
+    await refresh();
+    notify("تم تفريغ كل البيانات — الأصناف والفواتير والعملاء والمستخدمين والمحذوفات", "success");
+  }, [refresh, notify]);
   useEffect(() => {
     if (!currentUser || locked) return;
     const activity = () => { lastActivityRef.current = Date.now(); };
@@ -274,7 +285,7 @@ export function PosProvider({ children }: { children: ReactNode }) {
     return () => { events.forEach((event) => window.removeEventListener(event, activity)); window.clearInterval(timer); };
   }, [currentUser, locked]);
 
-  const value = useMemo<PosContextValue>(() => ({ ...data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, setSound, navigate, openModal, openUrl, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft, saleDraft, prepareSaleDraft, clearSaleDraft, saveHold, deleteHold, locked, lock, unlock, touchActivity }), [data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, navigate, openModal, openUrl, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft, saleDraft, prepareSaleDraft, clearSaleDraft, saveHold, deleteHold, locked, lock, unlock, touchActivity]);
+  const value = useMemo<PosContextValue>(() => ({ ...data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, setSound, navigate, openModal, openUrl, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft, saleDraft, prepareSaleDraft, clearSaleDraft, saveHold, deleteHold, clearAllData, locked, lock, unlock, touchActivity }), [data, hydrated, phase, screen, currentUser, modal, toasts, saving, online, sound, navigate, openModal, openUrl, closeModal, updateSettings, notify, mutate, saveInvoice, refresh, login, logout, beep, smartDraft, prepareSmartPurchase, clearSmartDraft, saleDraft, prepareSaleDraft, clearSaleDraft, saveHold, deleteHold, clearAllData, locked, lock, unlock, touchActivity]);
   return <PosContext.Provider value={value}>{children}</PosContext.Provider>;
 }
 
