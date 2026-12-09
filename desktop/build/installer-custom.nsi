@@ -100,12 +100,7 @@ Function CreateUi
   SetOutPath "$PLUGINSDIR"
   StrCpy $ArtDir "$PLUGINSDIR"
 
-  File /oname=hdr.bmp          "${BUILD_RESOURCES_DIR}\art\hdr.bmp"
-  File /oname=panel-0.bmp      "${BUILD_RESOURCES_DIR}\art\page-welcome.bmp"
-  File /oname=panel-1.bmp      "${BUILD_RESOURCES_DIR}\art\panel-directory.bmp"
-  File /oname=panel-2.bmp      "${BUILD_RESOURCES_DIR}\art\page-install.bmp"
-  File /oname=panel-3.bmp      "${BUILD_RESOURCES_DIR}\art\panel-finish.bmp"
-  File /oname=content.bmp      "${BUILD_RESOURCES_DIR}\art\content.bmp"
+  File /oname=installer-bg.bmp  "${BUILD_RESOURCES_DIR}\art\installer-bg-v2.bmp"
   File /oname=bar-track.bmp    "${BUILD_RESOURCES_DIR}\art\bar-track.bmp"
   File /oname=bar-fill.bmp     "${BUILD_RESOURCES_DIR}\art\bar-fill.bmp"
   File /oname=btn-next.bmp     "${BUILD_RESOURCES_DIR}\art\btn-next.bmp"
@@ -128,16 +123,9 @@ Function CreateUi
   System::Call 'uxtheme::SetWindowTheme(p $HWNDPARENT, w "DarkMode_Explorer", p 0)'
   SetCtlColors $HWNDPARENT 0xF3F3F3 0x202020
 
-  ; خلفية منطقة المحتوى (أول عنصر ليظهر خلف الباقي)
-  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i ${CASHME_ART}, i ${CASHME_HDR}, i 620, i 636, p $HWNDPARENT, p 0, p 0, p 0) p .$Bg'
-  System::Call 'user32::SendMessage(p $Bg, i ${WM_SETTEXT}, i 0, t "$ArtDir\content.bmp")'
-
-  ; الشريط العلوي
-  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 0, i 0, i ${CASHME_W}, i ${CASHME_HDR}, p $HWNDPARENT, p 0, p 0, p 0) p .$Hdr'
-  System::Call 'user32::SendMessage(p $Hdr, i ${WM_SETTEXT}, i 0, t "$ArtDir\hdr.bmp")'
-
-  ; لوحة الصورة
-  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 0, i ${CASHME_HDR}, i ${CASHME_ART}, i 636, p $HWNDPARENT, p 0, p 0, p 0) p .$Panel'
+  ; خلفية كاملة لنافذة المثبت (التصميم الجديد - الخيار 2)
+  System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 0, i 0, i ${CASHME_W}, i ${CASHME_H}, p $HWNDPARENT, p 0, p 0, p 0) p .$Bg'
+  System::Call 'user32::SendMessage(p $Bg, i ${WM_SETTEXT}, i 0, t "$ArtDir\installer-bg.bmp")'
 
   ; النصوص (ألوان Windows 11 Dark متطابقة مع خلفية #202020)
   StrCpy $0 422
@@ -151,6 +139,7 @@ Function CreateUi
   Call MakeLabel
   StrCpy $LblTitle $8
   SetCtlColors $LblTitle 0xF3F3F3 0x202020
+  System::Call 'user32::ShowWindow(p $LblTitle, i 0)'
 
   StrCpy $0 422
   StrCpy $1 182
@@ -163,6 +152,7 @@ Function CreateUi
   Call MakeLabel
   StrCpy $LblSub $8
   SetCtlColors $LblSub 0xC8CCD4 0x202020
+  System::Call 'user32::ShowWindow(p $LblSub, i 0)'
 
   ; شريط التقدّم
   System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x5000000D, i 422, i 544, i ${CASHME_BARW}, i 10, p $HWNDPARENT, p 0, p 0, p 0) p .$BarTrack'
@@ -180,6 +170,7 @@ Function CreateUi
   Call MakeLabel
   StrCpy $LblStatus $8
   SetCtlColors $LblStatus 0x60CDFF 0x202020
+  System::Call 'user32::ShowWindow(p $LblStatus, i 0)'
 
   StrCpy $0 422
   StrCpy $1 598
@@ -192,6 +183,7 @@ Function CreateUi
   Call MakeLabel
   StrCpy $LabStep $8
   SetCtlColors $LabStep 0x8C919B 0x202020
+  System::Call 'user32::ShowWindow(p $LabStep, i 0)'
 
   ; تحميل صور الأزرار بأسلوب Windows 11 Dark
   StrCpy $0 "$ArtDir\btn-next.bmp"
@@ -251,9 +243,7 @@ FunctionEnd
 ;  رسم الحالة الحالية
 ; ---------------------------------------------------------------------------
 Function PaintStep
-  System::Call 'user32::SendMessage(p $Panel, i ${WM_SETTEXT}, i 0, t "$ArtDir\panel-$Step.bmp")'
-  System::Call 'user32::SetWindowPos(p $Panel, p 0, i 0, i ${CASHME_HDR}, i ${CASHME_ART}, i 636, i 0x0014)'
-  System::Call 'user32::SendMessage(p $Hdr, i ${WM_SETTEXT}, i 0, t "$ArtDir\hdr.bmp")'
+  ; الخلفية ثابتة (الصورة الكاملة)، لا نحتاج لتحديث اللوحات
 
   ${If} $Step == 0
     System::Call 'user32::ShowWindow(p $DirBox, i 0)'
