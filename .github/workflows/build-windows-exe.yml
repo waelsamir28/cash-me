@@ -88,6 +88,14 @@ jobs:
           if ($pipCode -eq 0 -and $artCode -ne 0) { Write-Host "::warning::using the BMPs committed in desktop/build" }
           exit $(if ($pipCode -ne 0) { $pipCode } else { $artCode })
 
+      - name: Restore committed installer art (keep working BMPs from repo)
+        shell: pwsh
+        run: |
+          # التوليد التلقائي للصور في CI قد ينتج BMPs مختلفة عن اللي شغالة في الإصدار المنشور،
+          # لذا نعيد الصور المقبولة من المستودع لنستخدمها في المثبت.
+          git checkout -- desktop/build/art/ desktop/build/icon.ico desktop/build/installerHeader.bmp desktop/build/installerSidebar.bmp
+          Get-ChildItem desktop/build/art | Select-Object Name, Length | Format-Table
+
       - name: Bundle 7za.exe for the installer
         shell: pwsh
         run: |
