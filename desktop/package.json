@@ -66,8 +66,7 @@
       ],
       "uninstallDisplayName": "CASH ME ${version}",
       "artifactName": "CASH-ME-${version}-Setup.${ext}",
-      "warningsAsErrors": false,
-      "script": "build/installer-custom.nsi"
+      "warningsAsErrors": false
     },
     "portable": {
       "artifactName": "CASH-ME-${version}-Portable.${ext}"
