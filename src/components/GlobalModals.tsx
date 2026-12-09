@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import JsBarcode from "jsbarcode";
-import { BadgeCheck, Check, Cloud, Copy, Database, Download, Eye, FileSearch, HandCoins, HardDrive, Link2, Monitor, Plus, RefreshCw, Search, ShieldCheck, Trash2, Upload, Wifi } from "lucide-react";
+import { BadgeCheck, Check, Cloud, Copy, Database, Download, Eye, FileSearch, HandCoins, HardDrive, Link2, Monitor, Plus, RefreshCw, Search, ShieldCheck, Trash2, Upload, Wifi, X } from "lucide-react";
 import { usePos } from "./store";
 import { AppIcon } from "./AppIcon";
 import { Modal, StoreLogo } from "./ui";

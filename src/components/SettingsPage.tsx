@@ -130,7 +130,7 @@ const visibilityLabels: Record<string, string> = {
 };
 
 export function SettingsPage() {
-  const { settings, updateSettings, notify, currentUser, lock, products, categories, parties, invoices, users, records, holds } = usePos();
+  const { settings, updateSettings, notify, currentUser, lock, products, categories, parties, invoices, users, records, holds, openModal } = usePos();
   const [section, setSection] = useState("store");
   const [pinDraft, setPinDraft] = useState("");
   useEffect(() => { const handler = (event: Event) => setSection((event as CustomEvent<string>).detail); window.addEventListener("settings-section", handler); return () => window.removeEventListener("settings-section", handler); }, []);
